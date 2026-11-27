@@ -19,7 +19,7 @@ export default function GroomingPage() {
   const Tile = ({ i, tall }: { i: GroomingItem; tall?: boolean }) => (
     <button onClick={() => setEdit(i)} className="group text-left">
       <SmartImage src={i.image_url} alt={i.name} fallbackLabel={i.name} className={cx('rounded-xl2', tall ? 'aspect-[3/4]' : 'aspect-square')} imgClassName="group-hover:scale-[1.03]" />
-      <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/45">{i.brand}</p>
+      <p className="mt-2 text-[11px] font-semibold wide uppercase tracking-[0.12em] text-ink/45">{i.brand}</p>
       <p className="text-[14px] font-medium leading-snug">{i.name}</p>
       {i.notes && <p className="text-[12px] text-ink/50">{i.notes}</p>}
     </button>

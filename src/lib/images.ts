@@ -7,6 +7,26 @@
 const u = (id: string, w = 1000) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 
 export const img = {
+  // 2026 editorial refresh — street style & tailoring
+  denimPlatform: u('1781489675985-1a7057f6afa9', 1800),
+  suitsHats: u('1772758333730-1b93c80504ed', 1600),
+  greenGarden: u('1772450235995-ecd6b9c17aab', 1400),
+  blueSuit: u('1754485115876-9221149ccc19', 1400),
+  bwSuit: u('1732464517792-7385024242a6', 1400),
+  tieStreet: u('1682045060389-06026da6ecd7', 1400),
+  blackCoatPavement: u('1617137977259-bb83e191f377', 1400),
+  blackJacketWalk: u('1515938736719-95b568dc8dd8', 1400),
+  storefrontWalk: u('1713943189183-c5a9dde63b45', 1400),
+  crosswalk: u('1648489732715-07f1de6cfd0f', 1400),
+  tanJacketWall: u('1617114919297-3c8ddb01f599', 1400),
+  leatherJacket: u('1602346693719-c1c05078679e', 1400),
+  hallway: u('1656695977917-2f0178abc8df', 1400),
+  stairs: u('1711477270962-5bd8fd212540', 1400),
+  hoodiePost: u('1617331647819-2495792e53e4', 1200),
+  coatShoulder: u('1518717283029-d622d998185a', 1400),
+  streetCrossing: u('1645466478692-400ad5122b84', 1400),
+  brownShirtLeaves: u('1602346733051-b660c8747610', 1200),
+  againstWall: u('1550995694-3f5f4a7e1bd2', 1200),
   // editorial
   suedeJacket: u('1776843370483-4f793bc14739', 1600),
   blackSuitConcrete: u('1618886614638-80e3c103d31a', 1400),

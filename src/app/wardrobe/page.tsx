@@ -87,7 +87,7 @@ function Wardrobe() {
           </div>
 
           {!items.length ? (
-            <EmptyState image={img.rackWarm} title="Start your wardrobe" body="Snap a photo, paste a product link, or type it in. Ten pieces is enough for FORM to start styling you." action={<Button onClick={() => setFormOpen(true)}><Plus className="h-4 w-4" /> Add your first piece</Button>} />
+            <EmptyState image={img.stairs} title="Start your wardrobe" body="Snap a photo, paste a product link, or type it in. Ten pieces is enough for FORM to start styling you." action={<Button onClick={() => setFormOpen(true)}><Plus className="h-4 w-4" /> Add your first piece</Button>} />
           ) : !filtered.length ? (
             <div className="card p-10 text-center"><p className="h-serif text-3xl">Nothing matches.</p><button onClick={clearFilters} className="mt-3 text-sm font-semibold link-underline">Clear filters</button></div>
           ) : (
@@ -102,7 +102,7 @@ function Wardrobe() {
                     </div>
                     {i.is_sample && <SampleBadge label="Demo" className="absolute left-2 top-2" />}
                   </div>
-                  <p className="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/45">{i.brand ?? i.category}</p>
+                  <p className="mt-2.5 text-[11px] font-semibold wide uppercase tracking-[0.12em] text-ink/45">{i.brand ?? i.category}</p>
                   <p className={cx('font-medium leading-snug', idx === 0 && !cat && !q ? 'h-serif text-2xl' : 'text-[14px]')}>{i.name}</p>
                 </button>
               ))}

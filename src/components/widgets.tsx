@@ -20,7 +20,7 @@ export function WeatherWidget({ className, weatherState }: { className?: string;
   return (
     <section className={cx('relative flex flex-col overflow-hidden rounded-xl2 bg-ink p-6 text-paper', className)} aria-label="Weather">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-paper/50">Weather</p>
+        <p className="text-[11px] font-semibold wide uppercase tracking-[0.14em] text-paper/50">Weather</p>
         <button onClick={() => setPicking((p) => !p)} className="inline-flex items-center gap-1.5 rounded-full bg-paper/10 px-3 py-1.5 text-[12px] font-medium hover:bg-paper/20">
           <MapPin className="h-3.5 w-3.5" /> {weather?.place ?? 'Set location'}
         </button>
@@ -52,7 +52,7 @@ export function WeatherWidget({ className, weatherState }: { className?: string;
             <Icon className="h-14 w-14 text-olive-soft" strokeWidth={1.1} />
           </div>
           <div className="mt-auto pt-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-paper/45">What it means</p>
+            <p className="text-[11px] font-semibold wide uppercase tracking-[0.14em] text-paper/45">What it means</p>
             <p className="mt-1.5 text-[14px] leading-relaxed text-paper/85">{outfitAdvice(weather)}</p>
             <p className="mt-3 text-[11px] text-paper/35">Rain chance {weather.rainChance}% · Open-Meteo</p>
           </div>

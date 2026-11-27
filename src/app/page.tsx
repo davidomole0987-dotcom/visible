@@ -19,7 +19,7 @@ const WIDGETS = [
 type WidgetId = (typeof WIDGETS)[number]['id'];
 
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
-const HERO_BY_MONTH = [img.greyCoatScarf, img.trenchStreet, img.streetBag, img.whiteShirtJeans, img.whiteShirtJeans, img.stadium, img.stadium, img.streetBag, img.suedeJacket, img.suedeJacket, img.trenchStreet, img.greyCoatScarf];
+const HERO_BY_MONTH = [img.blackCoatPavement, img.coatShoulder, img.storefrontWalk, img.tieStreet, img.crosswalk, img.streetCrossing, img.streetCrossing, img.denimPlatform, img.tanJacketWall, img.leatherJacket, img.denimPlatform, img.blackCoatPavement];
 
 export default function HomePage() {
   const { data } = useData();
@@ -59,6 +59,16 @@ export default function HomePage() {
         <button onClick={() => setCustomise(true)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold text-ink/55 hover:bg-stone hover:text-ink"><Settings2 className="h-3.5 w-3.5" /> Customise</button>
       </div>
 
+      {stories.length > 0 && (
+        <Link href="/hot" className="group -mx-4 block overflow-hidden border-y border-ink bg-ink py-2.5 text-paper sm:-mx-6 lg:-mx-10" aria-label="Latest from What’s Hot">
+          <div className="flex w-max animate-marquee gap-10 whitespace-nowrap group-hover:[animation-play-state:paused]">
+            {[...stories.slice(0, 8), ...stories.slice(0, 8)].map((s, i) => (
+              <span key={i} className="statement flex items-center gap-10 text-[22px]"><span>{s.headline}</span><span className="text-olive">●</span></span>
+            ))}
+          </div>
+        </Link>
+      )}
+
       {/* ── Row 1: hero + weather/budget ─────────────────────── */}
       <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
         {show('edit') && (
@@ -66,7 +76,7 @@ export default function HomePage() {
             <SmartImage src={HERO_BY_MONTH[new Date().getMonth()]} alt="Editorial menswear photograph" className="absolute inset-0 h-full w-full" />
             <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/10" />
             <div className="relative flex min-h-[560px] flex-col justify-end p-6 sm:p-10">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-paper/60">The Daily Edit</p>
+              <p className="text-[11px] font-semibold wide uppercase tracking-[0.18em] text-paper/60">The Daily Edit</p>
               <h1 className="h-serif mt-3 text-display">{greeting()},<br /><em className="text-olive-soft">{profile.display_name ?? 'there'}.</em></h1>
               <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-paper/80">{briefing}</p>
               <p className="mt-2 text-[13px] text-paper/50">Your style: {summary}</p>
@@ -109,7 +119,7 @@ export default function HomePage() {
       {/* ── Row 2: What's Hot ─────────────────────────────────── */}
       {show('hot') && lead && (
         <section aria-label="What’s Hot">
-          <SectionTitle kicker="Culture & trends" title="What’s Hot?" action={<Link href="/hot" className="inline-flex items-center gap-1 text-[13px] font-semibold link-underline">The full feed <ArrowRight className="h-3.5 w-3.5" /></Link>} />
+          <SectionTitle kicker="Culture & trends" title="What’s Hot?" statement action={<Link href="/hot" className="inline-flex items-center gap-1 text-[13px] font-semibold link-underline">The full feed <ArrowRight className="h-3.5 w-3.5" /></Link>} />
           <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
             <a href={lead.source_url} target="_blank" rel="noopener noreferrer" className="group relative overflow-hidden rounded-xl2 lg:col-span-7">
               <SmartImage src={lead.image} alt="" className="aspect-[4/3] w-full lg:aspect-auto lg:h-full lg:min-h-[440px]" imgClassName="group-hover:scale-[1.02]" />
@@ -126,7 +136,7 @@ export default function HomePage() {
                 <a key={s.id} href={s.source_url} target="_blank" rel="noopener noreferrer" className="card group grid grid-cols-[112px_1fr] gap-4 p-3 transition hover:bg-ivory sm:grid-cols-[140px_1fr]">
                   <SmartImage src={s.image} alt="" className="aspect-square rounded-xl" />
                   <div className="min-w-0 py-1 pr-2">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-olive-deep">{s.kind} · {s.trend}</p>
+                    <p className="text-[11px] font-semibold wide uppercase tracking-[0.12em] text-olive-deep">{s.kind} · {s.trend}</p>
                     <h3 className="h-serif mt-1 line-clamp-2 text-[22px] leading-[1.08]">{s.headline}</h3>
                     <p className="mt-1.5 text-[12px] text-ink/45">{s.source_name} · {fmtDate(s.published_at)}</p>
                   </div>

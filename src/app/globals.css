@@ -4,14 +4,17 @@
 
 :root { color-scheme: light; }
 html { -webkit-text-size-adjust: 100%; }
-body { @apply bg-paper text-ink font-sans antialiased; font-feature-settings: 'ss01', 'cv11'; }
+body { @apply bg-paper text-ink font-sans antialiased; font-variation-settings: 'wdth' 100; }
 ::selection { background: #A1A68F55; }
 
 @layer components {
   .card { @apply bg-ivory/70 border border-mist/70 rounded-xl2; }
   .card-solid { @apply bg-[#FBFAF7] border border-mist/70 rounded-xl2 shadow-soft; }
-  .label { @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-olive-deep; }
-  .h-serif { @apply font-serif font-normal tracking-tight; }
+  .label { @apply text-[10.5px] font-semibold uppercase tracking-[0.12em] text-olive-deep; font-stretch: 125%; font-variation-settings: 'wdth' 125; }
+  .wide { font-stretch: 125%; font-variation-settings: 'wdth' 125; }
+  .cond { font-stretch: 62%; font-variation-settings: 'wdth' 62; }
+  .statement { @apply font-sans font-extrabold uppercase leading-[0.82] tracking-[-0.01em]; font-stretch: 62%; font-variation-settings: 'wdth' 62; }
+  .h-serif { @apply font-serif font-medium tracking-[-0.02em]; }
   .link-underline { @apply underline decoration-mist underline-offset-4 hover:decoration-ink transition-colors; }
   .input { @apply w-full rounded-xl border border-mist bg-[#FBFAF7] px-3.5 py-2.5 text-[16px] sm:text-sm text-ink placeholder:text-ink/35 outline-none transition focus:border-ink/40 focus:ring-4 focus:ring-olive/15; }
   .scroller { @apply flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2; scrollbar-width: none; }

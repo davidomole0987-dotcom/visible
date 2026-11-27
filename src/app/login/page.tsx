@@ -38,7 +38,7 @@ export default function LoginPage() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="relative hidden lg:block">
-        <SmartImage src={img.trenchStreet} alt="" className="absolute inset-0 h-full w-full" />
+        <SmartImage src={img.denimPlatform} alt="" className="absolute inset-0 h-full w-full" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/80 to-transparent" />
         <p className="h-serif absolute bottom-12 left-12 max-w-md text-5xl leading-[1.02] text-paper">Your style,<br />figured out.</p>
       </div>

@@ -48,7 +48,7 @@ export default function BudgetPage() {
 
       <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
         <section className="relative overflow-hidden rounded-xl2 bg-ink p-7 text-paper lg:col-span-7">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-paper/50">{new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</p>
+          <p className="text-[11px] font-semibold wide uppercase tracking-[0.16em] text-paper/50">{new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</p>
           <div className="mt-4 flex flex-wrap items-end gap-x-10 gap-y-4">
             <div><p className="h-serif text-[88px] leading-[0.85] tabular-nums">{gbp(spend.remaining)}</p><p className="mt-2 text-sm text-paper/60">remaining of {gbp(spend.limit)}</p></div>
             <div className="space-y-1 pb-2 text-sm"><p><span className="text-paper/50">Spent</span> <b className="tabular-nums">{gbp(spend.month, 2)}</b></p><p><span className="text-paper/50">Planned</span> <b className="tabular-nums">{gbp(spend.planned)}</b></p></div>

@@ -30,7 +30,7 @@ export function ProductCard({ rec, onReact, active, size = 'md', className }: { 
       </button>
       <div className="mt-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/50">{p.brand}{r && r.name !== p.brand ? ` · ${r.name}` : ''}</p>
+          <p className="text-[11px] font-semibold wide uppercase tracking-[0.12em] text-ink/50">{p.brand}{r && r.name !== p.brand ? ` · ${r.name}` : ''}</p>
           <h3 className="mt-0.5 line-clamp-2 text-[14px] font-medium leading-snug">{p.name}</h3>
           <p className="mt-1 text-[14px] font-semibold tabular-nums">
             {p.sale_price ? <><span className="text-[#8A3B34]">{gbp(p.sale_price, 2)}</span> <span className="ml-1 font-normal text-ink/40 line-through">{gbp(p.price, 2)}</span></> : gbp(p.price, p.price % 1 ? 2 : 0)}

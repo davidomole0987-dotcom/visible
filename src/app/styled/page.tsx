@@ -78,10 +78,10 @@ function Styled() {
     <div className="mx-auto max-w-4xl">
       {!msgs.length ? (
         <div className="relative mb-8 overflow-hidden rounded-xl2 bg-ink text-paper">
-          <SmartImage src={img.libraryChair} alt="" className="absolute inset-0 h-full w-full opacity-60" />
+          <SmartImage src={img.hallway} alt="" className="absolute inset-0 h-full w-full opacity-60" />
           <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-ink/20" />
           <div className="relative p-7 sm:p-10">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-paper/55">Get Styled</p>
+            <p className="text-[11px] font-semibold wide uppercase tracking-[0.18em] text-paper/55">Get Styled</p>
             <h1 className="h-serif mt-3 max-w-lg text-display">Your stylist knows your wardrobe.</h1>
             <p className="mt-4 max-w-md text-[15px] text-paper/75">Every outfit is built from the {data.wardrobe_items.length} pieces you own, the weather{weather ? ` (${Math.round(weather.temp)}° in ${weather.place})` : ''}, and your style. Purchase ideas are always labelled as such.</p>
           </div>

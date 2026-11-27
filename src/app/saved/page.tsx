@@ -39,7 +39,7 @@ export default function SavedPage() {
                       <div className="absolute left-2.5 top-2.5 flex gap-1.5"><Badge tone={w.priority === 'high' ? 'dark' : 'neutral'} className="capitalize">{w.priority}</Badge>{atTarget && <Badge tone="good">At target</Badge>}</div>
                       {w.is_sample && <SampleBadge className="absolute bottom-2.5 left-2.5" />}
                     </button>
-                    <p className="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/45">{w.brand ?? w.retailer}</p>
+                    <p className="mt-2.5 text-[11px] font-semibold wide uppercase tracking-[0.12em] text-ink/45">{w.brand ?? w.retailer}</p>
                     <p className="text-[14px] font-medium leading-snug">{w.name}</p>
                     <div className="mt-1 flex items-baseline gap-2"><span className="font-semibold tabular-nums">{gbp(w.current_price, 2)}</span>{w.target_price && <span className="flex items-center gap-1 text-[12px] text-ink/50"><Target className="h-3 w-3" />{gbp(w.target_price)}</span>}</div>
                     <div className="mt-2 flex items-center gap-1">

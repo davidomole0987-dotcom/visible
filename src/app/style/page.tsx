@@ -13,9 +13,9 @@ import { Button, Chip, Field, Progress, SmartImage, cx } from '@/components/ui';
 import { Wordmark } from '@/components/shell';
 
 const AESTHETICS = [
-  { name: 'Minimal', image: img.greyWall }, { name: 'Classic', image: img.suitTie }, { name: 'Smart casual', image: img.suedeJacket },
-  { name: 'Streetwear', image: img.puffer }, { name: 'Rugged', image: img.brownBoots }, { name: 'Directional', image: img.blackSuitConcrete },
-  { name: 'Preppy', image: img.libraryChair }, { name: 'Sporty', image: img.stadium },
+  { name: 'Minimal', image: img.againstWall }, { name: 'Classic', image: img.blueSuit }, { name: 'Smart casual', image: img.tanJacketWall },
+  { name: 'Streetwear', image: img.hoodiePost }, { name: 'Rugged', image: img.brownBoots }, { name: 'Directional', image: img.blackJacketWalk },
+  { name: 'Preppy', image: img.tieStreet }, { name: 'Sporty', image: img.stadium },
 ];
 const COLOURS = ['White', 'Black', 'Grey', 'Navy', 'Blue', 'Brown', 'Camel', 'Olive', 'Green', 'Burgundy', 'Aubergine', 'Mustard', 'Orange', 'Pink', 'Neon'];
 const swatch = (c: string) => FAMILY_SWATCH[{ White: 'white', Black: 'black', Grey: 'grey', Navy: 'navy', Blue: 'blue', Brown: 'brown', Camel: 'beige', Olive: 'green', Green: 'green', Burgundy: 'red', Aubergine: 'purple', Mustard: 'yellow', Orange: 'orange', Pink: 'pink', Neon: 'orange' }[c] ?? 'other'];
@@ -129,10 +129,10 @@ function StylePage() {
   return (
     <div>
       <header className="relative mb-10 overflow-hidden rounded-xl2 bg-ink text-paper">
-        <div className="absolute inset-y-0 right-0 hidden w-1/2 grid-cols-3 gap-1 sm:grid">{(s.inspiration_images.length ? s.inspiration_images : [img.suedeJacket, img.greyCoatScarf, img.chelsea]).slice(0, 3).map((u, i) => <SmartImage key={i} src={u} alt="" className="h-full opacity-80" />)}</div>
+        <div className="absolute inset-y-0 right-0 hidden w-1/2 grid-cols-3 gap-1 sm:grid">{(s.inspiration_images.length ? s.inspiration_images : [img.denimPlatform, img.coatShoulder, img.leatherJacket]).slice(0, 3).map((u, i) => <SmartImage key={i} src={u} alt="" className="h-full opacity-80" />)}</div>
         <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-transparent" />
         <div className="relative max-w-xl p-8 sm:p-12">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-paper/55">My Style</p>
+          <p className="text-[11px] font-semibold wide uppercase tracking-[0.18em] text-paper/55">My Style</p>
           <h1 className="h-serif mt-3 text-display">{s.aesthetics.length ? s.aesthetics.slice(0, 2).join(' & ') : 'Your style profile'}</h1>
           <p className="mt-4 text-[15px] text-paper/70">{s.favourite_colours.length ? `${s.favourite_colours.slice(0, 4).join(', ')}.` : ''} {s.preferred_fits.length ? `${s.preferred_fits.join(', ')} fits.` : ''} {s.inspiration ?? ''}</p>
           <div className="mt-6 flex gap-2"><Button variant="secondary" onClick={() => router.push('/style?onboarding=1')}>Retake quiz</Button></div>

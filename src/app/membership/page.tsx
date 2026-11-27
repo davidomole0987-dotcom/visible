@@ -41,7 +41,7 @@ function Membership() {
 
       <div className="grid overflow-hidden rounded-xl2 bg-ink text-paper lg:grid-cols-[1.1fr_1fr]">
         <div className="p-8 sm:p-12">
-          <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-paper/55"><Crown className="h-3.5 w-3.5" /> Membership</p>
+          <p className="flex items-center gap-2 text-[11px] font-semibold wide uppercase tracking-[0.16em] text-paper/55"><Crown className="h-3.5 w-3.5" /> Membership</p>
           <h1 className="h-serif mt-4 text-display">FORM Intelligence.</h1>
           <p className="mt-4 max-w-md text-[15px] text-paper/70">One membership. The stylist without limits, the purchase adviser, price alerts and your full wardrobe report.</p>
           {isMember ? (
@@ -66,7 +66,7 @@ function Membership() {
             </>
           )}
         </div>
-        <SmartImage src={img.blackCoat} alt="" className="min-h-[300px]" />
+        <SmartImage src={img.bwSuit} alt="" className="min-h-[300px]" />
       </div>
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">

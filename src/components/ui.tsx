@@ -118,12 +118,12 @@ export function PageHeader({ kicker, title, intro, actions }: { kicker?: string;
   );
 }
 
-export function SectionTitle({ title, action, kicker }: { title: string; action?: ReactNode; kicker?: string }) {
+export function SectionTitle({ title, action, kicker, statement }: { title: string; action?: ReactNode; kicker?: string; statement?: boolean }) {
   return (
     <div className="mb-4 flex items-end justify-between gap-4">
       <div>
         {kicker && <p className="label mb-1.5">{kicker}</p>}
-        <h2 className="h-serif text-[28px] leading-none sm:text-[34px]">{title}</h2>
+        <h2 className={statement ? 'statement text-[44px] sm:text-[64px]' : 'h-serif text-[28px] leading-none sm:text-[34px]'}>{title}</h2>
       </div>
       {action}
     </div>

@@ -29,7 +29,7 @@ const MOBILE_TABS = ['/', '/wardrobe', '/styled', '/discover'];
 const isActive = (path: string, href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
 
 export function Wordmark({ className }: { className?: string }) {
-  return <span className={cx('h-serif leading-none tracking-tight', className)}>FORM<span className="text-olive">.</span></span>;
+  return <span className={cx('font-serif font-black leading-none tracking-[-0.04em]', className)}>FORM<span className="text-olive">.</span></span>;
 }
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -69,7 +69,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 {(i === 5 || i === 8) && <div className={cx('my-3 h-px bg-mist/70', collapsed ? 'mx-3' : 'mx-3')} />}
                 <Link href={href} title={collapsed ? label : undefined} className={cx('group relative mb-0.5 flex h-11 items-center gap-3 rounded-xl px-3 text-[14px] font-medium transition', active ? 'bg-ink text-paper' : 'text-ink/65 hover:bg-stone/70 hover:text-ink', collapsed && 'justify-center px-0')}>
                   <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.6} />
-                  {!collapsed && <span className="truncate">{label}</span>}
+                  {!collapsed && <span className="truncate tracking-[-0.005em]">{label}</span>}
                 </Link>
               </div>
             );

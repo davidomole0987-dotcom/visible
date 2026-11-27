@@ -31,7 +31,7 @@ export default function HotPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="label mb-2">The FORM feed</p>
-            <h1 className="h-serif text-[clamp(3.4rem,9vw,8rem)] leading-[0.86] tracking-tight">What’s Hot?</h1>
+            <h1 className="statement text-[clamp(4.2rem,13vw,11rem)]">What’s Hot?</h1>
           </div>
           <p className="max-w-xs text-[13px] leading-relaxed text-ink/55">
             {live ? 'Live stories from connected news sources, refreshed hourly, alongside FORM’s researched edit.' : `Researched edit compiled ${fmtDate(SNAPSHOT_COMPILED)} from the publications linked on each story.`} Trend stages are editorial judgements, not measured popularity.
@@ -52,7 +52,7 @@ export default function HotPage() {
               <div className="flex flex-wrap gap-2"><Badge className="!bg-paper !text-ink">{lead.kind}</Badge><Badge className="!bg-paper/15 !text-paper capitalize">{lead.trend_stage}</Badge></div>
               <h2 className="h-serif mt-5 text-[clamp(2.2rem,4vw,3.6rem)] leading-[1]">{lead.headline}</h2>
               <p className="mt-5 text-[15px] leading-relaxed text-paper/75">{lead.summary}</p>
-              {lead.why_it_matters && <div className="mt-6 border-l-2 border-olive pl-4"><p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-olive-soft">Why it matters to you</p><p className="mt-1.5 text-[14px] text-paper/85">{lead.why_it_matters}</p></div>}
+              {lead.why_it_matters && <div className="mt-6 border-l-2 border-olive pl-4"><p className="text-[11px] font-semibold wide uppercase tracking-[0.14em] text-olive-soft">Why it matters to you</p><p className="mt-1.5 text-[14px] text-paper/85">{lead.why_it_matters}</p></div>}
               <div className="mt-auto flex items-center justify-between pt-8 text-[12px] text-paper/50"><span>{lead.source_name} · {fmtDate(lead.published_at)}</span><span className="inline-flex items-center gap-1 font-semibold text-paper">Read <ArrowUpRight className="h-3.5 w-3.5" /></span></div>
               <p className="mt-2 text-[11px] text-paper/35">{lead.image_credit}</p>
             </div>
@@ -64,7 +64,7 @@ export default function HotPage() {
                 <article key={s.id} className={cx(i % 5 === 0 && 'sm:col-span-2')}>
                   <a href={s.source_url} target="_blank" rel="noopener noreferrer" className="group block">
                     <SmartImage src={s.image} alt="" className={cx('rounded-xl2', i % 5 === 0 ? 'aspect-[16/9]' : 'aspect-[4/3]')} imgClassName="group-hover:scale-[1.03]" />
-                    <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-olive-deep"><span>{s.kind}</span><span className="text-ink/25">/</span><span>{s.trend}</span><Badge className="!normal-case !tracking-normal capitalize">{s.trend_stage}</Badge></div>
+                    <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-semibold wide uppercase tracking-[0.12em] text-olive-deep"><span>{s.kind}</span><span className="text-ink/25">/</span><span>{s.trend}</span><Badge className="!normal-case !tracking-normal capitalize">{s.trend_stage}</Badge></div>
                     <h3 className={cx('h-serif mt-2 leading-[1.04] group-hover:underline decoration-1 underline-offset-4', i % 5 === 0 ? 'text-[clamp(2rem,3.4vw,2.8rem)]' : 'text-[28px]')}>{s.headline}</h3>
                   </a>
                   <p className="mt-3 text-[14px] leading-relaxed text-ink/70">{s.summary}</p>
@@ -97,7 +97,7 @@ export default function HotPage() {
                       if (!ts.length) return null;
                       return (
                         <div key={st}>
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-olive-deep capitalize">{st}</p>
+                          <p className="text-[11px] font-semibold wide uppercase tracking-[0.14em] text-olive-deep capitalize">{st}</p>
                           <p className="text-[11px] text-ink/45">{STAGE_COPY[st]}</p>
                           <div className="mt-2 flex flex-wrap gap-1.5">{ts.map((t) => <Badge key={t.trend} tone={st === 'declining' ? 'neutral' : 'olive'}>{t.trend}</Badge>)}</div>
                         </div>
