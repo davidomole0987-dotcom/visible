@@ -1,0 +1,33 @@
+import { NextResponse } from 'next/server';
+import { getStripe, PRICE_IDS } from '@/lib/stripe';
+import { getServerSupabase, getAdminSupabase } from '@/lib/supabase/server';
+import { SITE_URL } from '@/lib/config';
+
+export const runtime = 'nodejs';
+
+export async function POST(req: Request) {
+  const stripe = getStripe();
+  const { plan } = (await req.json().catch(() => ({}))) as { plan?: 'monthly' | 'annual' };
+  const price = plan ? PRICE_IDS[plan] : undefined;
+  if (!stripe || !price) return NextResponse.json({ error: 'Payments aren’t configured yet (STRIPE_SECRET_KEY / STRIPE_PRICE_*).' }, { status: 501 });
+  const sb = await getServerSupabase();
+  const { data } = (await sb?.auth.getUser()) ?? { data: { user: null } };
+  const user = data.user;
+  if (!user) return NextResponse.json({ error: 'Sign in to subscribe.' }, { status: 401 });
+
+  const admin = getAdminSupabase();
+  const { data: sub } = (await admin?.from('subscriptions').select('stripe_customer_id').eq('user_id', user.id).maybeSingle()) ?? { data: null };
+
+  const session = await stripe.checkout.sessions.create({
+    mode: 'subscription',
+    line_items: [{ price, quantity: 1 }],
+    customer: sub?.stripe_customer_id ?? undefined,
+    customer_email: sub?.stripe_customer_id ? undefined : user.email,
+    client_reference_id: user.id,
+    subscription_data: { metadata: { user_id: user.id, plan: plan! } },
+    allow_promotion_codes: true,
+    success_url: `${SITE_URL}/membership?status=success`,
+    cancel_url: `${SITE_URL}/membership?status=cancelled`,
+  });
+  return NextResponse.json({ url: session.url });
+}
