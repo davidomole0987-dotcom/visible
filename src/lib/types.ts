@@ -174,10 +174,15 @@ export interface Product {
   fit: string | null;
   is_sample: boolean;
   discovered_at: string;
+  currency?: string; // ISO code, default GBP
+  source?: 'sample' | 'affiliate' | 'brand_feed';
 }
 
 export interface Retailer {
   id: string;
+  kind: 'retailer' | 'brand';
+  logo_url?: string | null;      // official asset only (e.g. from an affiliate programme)
+  shopify_domain?: string;       // brand's own storefront, for the public product feed
   name: string;
   url: string;
   price_tier: string;

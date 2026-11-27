@@ -2,6 +2,7 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowUpRight, Check, Plus, Radio } from 'lucide-react';
+import type { Retailer } from '@/lib/types';
 import { CATEGORIES } from '@/lib/types';
 import { RETAILERS } from '@/lib/catalogue/retailers';
 import { useData, useStyle } from '@/lib/data/store';
@@ -14,6 +15,7 @@ type View = 'foryou' | 'new' | 'sale' | 'trending';
 const RETAILER_IMG: Record<string, string> = {
   cos: img.greyWall, arket: img.knit, uniqlo: img.foldedStack, zara: img.puffer, weekday: img.jeansRack, mango: img.whiteShirt, asos: img.rackColour,
   end: img.suedeJacket, flannels: img.whiteSneaker, selfridges: img.houndstooth, mrporter: img.watchWrist, reiss: img.suitJackets, abercrombie: img.clothesPile, ssense: img.blackSuitConcrete,
+  buckmason: img.tanJacketWall, ald: img.tieStreet, vivet: img.leatherJacket, represent: img.hoodiePost,
 };
 
 export default function Page() { return <Suspense><Discover /></Suspense>; }
@@ -22,7 +24,7 @@ function Discover() {
   const params = useSearchParams();
   const style = useStyle();
   const { upsertSingleton } = useData();
-  const { scored, live, react, feedbackFor } = useRecommendations();
+  const { scored, live, sources, refreshed_at, react, feedbackFor } = useRecommendations();
   const [view, setView] = useState<View>('foryou');
   const [cat, setCat] = useState<string | null>(params.get('category'));
   const [retailer, setRetailer] = useState<string | null>(null);
@@ -30,7 +32,7 @@ function Discover() {
   const [status, setStatus] = useState<Record<string, string>>({});
 
   useEffect(() => { fetch('/api/integrations').then((r) => (r.ok ? r.json() : null)).then((j) => j?.retailers && setStatus(j.retailers)).catch(() => {}); }, []);
-  const statusOf = (id: string) => status[id] ?? RETAILERS.find((r) => r.id === id)?.integration_status ?? 'not_connected';
+  const statusOf = (id: string) => (sources?.[id]?.status === 'live' ? 'live' : status[id] ?? RETAILERS.find((r) => r.id === id)?.integration_status ?? 'not_connected');
 
   const following = style.favourite_retailers;
   const follow = (id: string) => upsertSingleton('style_preferences', { favourite_retailers: following.includes(id) ? following.filter((x) => x !== id) : [...following, id] });
@@ -48,32 +50,8 @@ function Discover() {
       <PageHeader kicker="Discover" title={<>Shop smarter,<br /><em className="text-ink/45">not more.</em></>}
         intro="Every product is ranked against your style, what you already own, your budget, current trends and how much it would get worn. Commission never affects the order." />
 
-      <section className="mb-12">
-        <div className="mb-4 flex items-end justify-between"><h2 className="h-serif text-3xl">Retailers</h2><p className="text-[12px] text-ink/50">Following {following.length}</p></div>
-        <div className="scroller">
-          {RETAILERS.map((r) => {
-            const st = statusOf(r.id);
-            return (
-              <article key={r.id} className={cx('relative w-[220px] overflow-hidden rounded-xl2 border transition', retailer === r.id ? 'border-ink' : 'border-mist/70')}>
-                <button onClick={() => setRetailer(retailer === r.id ? null : r.id)} className="block w-full text-left">
-                  <SmartImage src={RETAILER_IMG[r.id]} alt="" className="aspect-[4/3]" />
-                  <div className="absolute inset-x-0 top-0 flex justify-between p-2.5"><Badge className="!bg-paper/90">{r.price_tier}</Badge></div>
-                </button>
-                <div className="bg-[#FBFAF7] p-3.5">
-                  <div className="flex items-center justify-between gap-2"><h3 className="h-serif text-2xl leading-none">{r.name}</h3>
-                    <button onClick={() => follow(r.id)} aria-label={following.includes(r.id) ? `Unfollow ${r.name}` : `Follow ${r.name}`} className={cx('flex h-8 w-8 items-center justify-center rounded-full border', following.includes(r.id) ? 'border-ink bg-ink text-paper' : 'border-mist')}>{following.includes(r.id) ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}</button>
-                  </div>
-                  <p className="mt-1.5 line-clamp-2 text-[12px] text-ink/55">{r.blurb}</p>
-                  <div className="mt-2.5 flex items-center justify-between text-[11px]">
-                    <span className={cx('inline-flex items-center gap-1 font-semibold', st === 'live' ? 'text-[#3F5A2B]' : 'text-ink/45')}><Radio className="h-3 w-3" />{st === 'live' ? 'Live feed' : st === 'awaiting_credentials' ? 'Integration ready' : 'Not connected'}</span>
-                    <a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-semibold link-underline">Visit <ArrowUpRight className="h-3 w-3" /></a>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+      <Directory title="Retailers" list={RETAILERS.filter((r) => r.kind === 'retailer')} following={following} follow={follow} active={retailer} setActive={setRetailer} statusOf={statusOf} />
+      <Directory title="Brands" list={RETAILERS.filter((r) => r.kind === 'brand')} following={following} follow={follow} active={retailer} setActive={setRetailer} statusOf={statusOf} />
 
       <div className="sticky top-14 z-30 -mx-4 mb-6 space-y-3 border-b border-mist/60 bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-10 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -86,6 +64,7 @@ function Discover() {
         </div>
       </div>
 
+      {live && refreshed_at && <p className="mb-6 text-[12px] text-ink/50">Live products from {Object.entries(sources ?? {}).filter(([, v]) => v.status === 'live').map(([k]) => RETAILERS.find((r) => r.id === k)?.name ?? k).join(', ')} · refreshed {new Date(refreshed_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · updates every 6 hours. Other retailers show labelled samples until their feeds connect.</p>}
       {!live && <p className="mb-6 rounded-xl bg-stone/60 px-4 py-3 text-[13px] text-ink/65">Showing <b>sample listings</b>: no retailer feed is connected yet, so FORM is not monitoring any retailer. Names and prices are illustrative and links open each retailer’s men’s page. Connect an affiliate feed in Settings to switch to live products.</p>}
 
       {list.length ? (
@@ -94,5 +73,39 @@ function Discover() {
         </div>
       ) : <p className="h-serif py-16 text-center text-3xl text-ink/45">Nothing here with these filters.</p>}
     </div>
+  );
+}
+
+function Directory({ title, list, following, follow, active, setActive, statusOf }: { title: string; list: Retailer[]; following: string[]; follow: (id: string) => void; active: string | null; setActive: (id: string | null) => void; statusOf: (id: string) => string }) {
+  return (
+    <section className="mb-12">
+      <div className="mb-4 flex items-end justify-between"><h2 className="statement text-[40px] sm:text-[52px]">{title}</h2><p className="text-[12px] text-ink/50">{list.filter((r) => following.includes(r.id)).length} followed</p></div>
+      <div className="scroller">
+        {list.map((r, i) => {
+          const st = statusOf(r.id);
+          return (
+            <article key={r.id} className={cx('relative w-[230px] overflow-hidden rounded-xl2 border transition sm:w-[250px]', active === r.id ? 'border-ink ring-2 ring-ink' : 'border-mist/70')}>
+              <button onClick={() => setActive(active === r.id ? null : r.id)} className="group relative block w-full text-left" aria-label={`Show ${r.name} products`}>
+                <SmartImage src={RETAILER_IMG[r.id]} alt="" className="aspect-[4/5]" imgClassName="group-hover:scale-[1.04]" />
+                <div className="absolute inset-0 bg-gradient-to-b from-ink/10 via-ink/25 to-ink/80" />
+                {r.logo_url
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={r.logo_url} alt={r.name} className="absolute inset-x-6 top-1/2 mx-auto max-h-14 -translate-y-1/2 object-contain invert" />
+                  : <span className={cx('absolute inset-x-4 top-1/2 -translate-y-1/2 text-center text-paper drop-shadow-sm', i % 2 ? 'statement text-[44px]' : 'font-serif text-[40px] font-semibold italic leading-none tracking-[-0.03em]')}>{r.name}</span>}
+                <span className="absolute left-3 top-3"><Badge className="!bg-paper/90">{r.price_tier}</Badge></span>
+                <span className={cx('wide absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.1em]', st === 'live' ? 'bg-olive-soft text-ink' : 'bg-paper/20 text-paper backdrop-blur')}><Radio className="h-3 w-3" />{st === 'live' ? 'Live feed' : st === 'awaiting_credentials' ? 'Feed ready' : 'Not connected'}</span>
+              </button>
+              <div className="flex items-start justify-between gap-2 bg-[#FBFAF7] p-3.5">
+                <p className="line-clamp-2 text-[12px] text-ink/60">{r.blurb}</p>
+                <div className="flex shrink-0 items-center gap-1">
+                  <a href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${r.name}`} className="flex h-8 w-8 items-center justify-center rounded-full border border-mist hover:bg-stone"><ArrowUpRight className="h-3.5 w-3.5" /></a>
+                  <button onClick={() => follow(r.id)} aria-label={following.includes(r.id) ? `Unfollow ${r.name}` : `Follow ${r.name}`} className={cx('flex h-8 w-8 items-center justify-center rounded-full border', following.includes(r.id) ? 'border-ink bg-ink text-paper' : 'border-mist')}>{following.includes(r.id) ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}</button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
   );
 }

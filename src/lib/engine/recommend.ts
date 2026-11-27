@@ -29,7 +29,9 @@ export interface RecContext {
 }
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
-const price = (p: Product) => p.sale_price ?? p.price;
+// Approximate rates, only used to compare foreign prices with a GBP budget.
+const APPROX_GBP: Record<string, number> = { GBP: 1, USD: 0.79, EUR: 0.85 };
+const price = (p: Product) => (p.sale_price ?? p.price) * (APPROX_GBP[p.currency ?? 'GBP'] ?? 1);
 
 /** Signals learned from likes/saves/rejections, keyed `cat:`, `col:`, `ret:`. */
 export function learnSignals(feedback: Feedback[], products: Product[]) {
@@ -92,7 +94,7 @@ export function scoreProducts(ctx: RecContext): Scored[] {
       let budget: number;
       let budgetNote: string;
       const max = ctx.style.price_max ?? Infinity, min = ctx.style.price_min ?? 0;
-      if (pr <= ctx.remainingBudget) { budget = 0.75 + 0.25 * (1 - pr / Math.max(ctx.remainingBudget, 1)); budgetNote = `£${pr.toFixed(0)} leaves £${(ctx.remainingBudget - pr).toFixed(0)} of this month’s budget.`; }
+      if (pr <= ctx.remainingBudget) { budget = 0.75 + 0.25 * (1 - pr / Math.max(ctx.remainingBudget, 1)); budgetNote = `${p.currency && p.currency !== 'GBP' ? '≈' : ''}£${pr.toFixed(0)} leaves £${(ctx.remainingBudget - pr).toFixed(0)} of this month’s budget.`; }
       else { budget = clamp(0.5 - (pr - ctx.remainingBudget) / Math.max(ctx.remainingBudget + pr, 1)); budgetNote = `£${(pr - ctx.remainingBudget).toFixed(0)} over what’s left this month.`; }
       if (pr > max) budget *= 0.6;
       if (pr < min) budget *= 0.9;

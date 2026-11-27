@@ -9,13 +9,14 @@ import { scoreProducts } from '@/lib/engine/recommend';
 import { fetchWeather, type Weather } from '@/lib/integrations/weather';
 
 // ─── Catalogue ──────────────────────────────────────────────────
-let productCache: { products: Product[]; live: boolean } | null = null;
+type ProductState = { products: Product[]; live: boolean; sources?: Record<string, { status: string; count: number }>; refreshed_at?: string };
+let productCache: ProductState | null = null;
 export function useProducts() {
-  const [state, setState] = useState(productCache ?? { products: SAMPLE_PRODUCTS, live: false });
+  const [state, setState] = useState<ProductState>(productCache ?? { products: SAMPLE_PRODUCTS, live: false });
   useEffect(() => {
     if (productCache) return;
     fetch('/api/products').then((r) => (r.ok ? r.json() : null)).then((j) => {
-      if (j?.products) { productCache = { products: j.products, live: j.live }; setState(productCache); }
+      if (j?.products) { productCache = { products: j.products, live: j.live, sources: j.sources, refreshed_at: j.refreshed_at }; setState(productCache); }
     }).catch(() => {});
   }, []);
   return state;
@@ -56,7 +57,7 @@ export function useRecommendations() {
   const { data, add, remove } = useData();
   const style = useStyle();
   const profile = useProfile();
-  const { products, live } = useProducts();
+  const { products, live, sources, refreshed_at } = useProducts();
   const { remaining } = useSpend();
   const scored = useMemo(() => scoreProducts({
     style, wardrobe: data.wardrobe_items, favouriteBrands: data.user_favourite_brands.map((b) => b.brand), remainingBudget: remaining,
@@ -77,7 +78,7 @@ export function useRecommendations() {
     }
     return true;
   }, [data.recommendation_feedback, data.wishlist_items, add, remove]);
-  return { scored, live, react, feedbackFor };
+  return { scored, live, sources, refreshed_at, react, feedbackFor };
 }
 
 // ─── Weather ───────────────────────────────────────────────────

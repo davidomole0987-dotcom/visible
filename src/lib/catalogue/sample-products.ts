@@ -50,5 +50,7 @@ export const SAMPLE_PRODUCTS: Product[] = seeds.map((s, i) => {
     availability: 'unknown',
     is_sample: true,
     discovered_at: d(days),
+    currency: 'GBP',
+    source: 'sample' as const,
   };
 });

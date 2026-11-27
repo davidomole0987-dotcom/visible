@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { integrationStatus } from '@/lib/integrations/retailers';
 import { newsProvider } from '@/lib/integrations/news';
 import { isSupabaseConfigured } from '@/lib/config';
+import { RETAILERS } from '@/lib/catalogue/retailers';
+import { brandFeedsDisabled } from '@/lib/integrations/retailers/shopify';
 
 export const dynamic = 'force-dynamic';
 // Reports which integrations are genuinely live. Never returns secret values.
@@ -14,6 +16,6 @@ export async function GET() {
     stripeWebhook: Boolean(process.env.STRIPE_WEBHOOK_SECRET),
     news: newsProvider(),
     weather: 'open-meteo',
-    retailers: integrationStatus(),
+    retailers: { ...integrationStatus(), ...Object.fromEntries(RETAILERS.filter((r) => r.shopify_domain).map((r) => [r.id, brandFeedsDisabled(r.id) ? 'not_connected' : 'awaiting_credentials'])) },
   });
 }

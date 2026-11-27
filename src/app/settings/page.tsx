@@ -79,7 +79,7 @@ export default function SettingsPage() {
             <p className="mb-3 text-sm font-semibold">Retailer feeds</p>
             <div className="grid gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-2">{RETAILERS.map((r) => {
               const st = status?.retailers[r.id] ?? r.integration_status;
-              return <div key={r.id} className="flex justify-between"><span>{r.name}</span><span className={cx(st === 'live' ? 'font-semibold text-[#3F5A2B]' : 'text-ink/45')}>{st === 'live' ? 'Live' : st === 'awaiting_credentials' ? `${r.integration === 'affiliate_awin' ? 'Awin' : r.integration === 'affiliate_rakuten' ? 'Rakuten' : 'Feed'} — needs credentials` : 'No integration yet'}</span></div>;
+              return <div key={r.id} className="flex justify-between"><span>{r.name}</span><span className={cx(st === 'live' ? 'font-semibold text-[#3F5A2B]' : 'text-ink/45')}>{st === 'live' ? 'Live' : st === 'awaiting_credentials' ? `${r.integration === 'affiliate_awin' ? 'Awin' : r.integration === 'affiliate_rakuten' ? 'Rakuten' : r.shopify_domain ? 'Brand feed' : 'Feed'}${r.shopify_domain ? ' — connects on deploy' : ' — needs credentials'}` : 'No integration yet'}</span></div>;
             })}</div>
           </div>
         </section>

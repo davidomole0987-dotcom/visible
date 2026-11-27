@@ -23,6 +23,7 @@ With no keys set, FORM runs in **demo mode**. Data is stored in the browser and 
 | AI stylist | FORM's rule-based outfit engine (uses only owned items) | Claude, given wardrobe, profile, weather, budget and occasions as context; returned item IDs are checked against the wardrobe | `ANTHROPIC_API_KEY` (`ANTHROPIC_MODEL` optional) |
 | Payments | Demo membership toggle (no charge) | Stripe Checkout, Billing Portal (cancel and update card) and a webhook that syncs `subscriptions` | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_ANNUAL`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_SITE_URL` |
 | What's Hot? news | Researched snapshot of 14 real stories with source links, compiled 27 Nov 2026 | Live NewsAPI or GNews articles merged in, refreshed hourly | `NEWSAPI_KEY` or `GNEWS_API_KEY` |
+| Brand products (Buck Mason, Aimé Leon Dore, VIVET, Represent) | **Live automatically on deploy** where the brand publishes a public Shopify catalogue (`/products.json`): real product photos, prices, in-stock sizes, links back to the brand. Refreshed every 6 hours. Brands without a public feed fall back to samples | Optional `BRAND_FEEDS_DISABLED=buckmason,ald` or `all` |
 | Retailer products | Clearly labelled **sample listings**. No retailer is shown as monitored | Awin product feeds → `retailer_products` → price history, plus price-drop and restock notifications | `AWIN_API_TOKEN`, `AWIN_PUBLISHER_ID`, `AWIN_ADV_<RETAILER>` per approved advertiser, `CRON_SECRET` |
 | Rakuten (MR PORTER, Selfridges, A&F) | Adapter stub | Needs field mapping after the programme approves you | `RAKUTEN_API_TOKEN` |
 | URL import | Works on the server (reads public JSON-LD / Open Graph data; SSRF-guarded). If a site blocks it, the manual form opens | — | — |
@@ -63,6 +64,7 @@ Free: wardrobe, outfits, calendar, budget, saved, feed, discover, and 5 stylist 
 - [ ] Stripe in test mode end to end (checkout → webhook → gated features → portal cancel), then live keys.
 - [ ] **Enforce membership on the server:** check `subscriptions` for the stylist message limit inside `/api/stylist` (it is currently client-side), and add rate limiting to `/api/stylist` and `/api/import-url`.
 - [ ] Terms, privacy policy (UK GDPR: wardrobe photos are personal data), cookie notice, affiliate disclosure page, account-deletion flow (currently "contact support").
+- [ ] Confirm each brand is happy with FORM showing its catalogue (or move them to an affiliate feed). Add official logo files to `logo_url` once you have brand assets.
 - [ ] Apply to the Awin / Rakuten programmes; map advertiser IDs. Until then Discover stays on labelled sample data.
 - [ ] News provider licence: check whether it allows showing publisher images. If not, keep the licensed mood photography.
 - [ ] Register with the ICO; check VAT treatment of the £5.99 price.

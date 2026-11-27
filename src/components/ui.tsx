@@ -187,6 +187,12 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
 }
 
 export const gbp = (n?: number | null, dp = 0) => (n === null || n === undefined || Number.isNaN(n) ? '—' : `£${n.toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp })}`);
+const SYM: Record<string, string> = { GBP: '£', USD: '$', EUR: '€' };
+export const money = (n?: number | null, currency = 'GBP', dp?: number) => {
+  if (n === null || n === undefined || Number.isNaN(n)) return '—';
+  const d = dp ?? (n % 1 ? 2 : 0);
+  return `${SYM[currency] ?? currency + ' '}${n.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
+};
 export const fmtDate = (d?: string | null, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) => {
   if (!d) return 'Date not stated';
   const parsed = d.length === 7 ? new Date(`${d}-01`) : new Date(d);

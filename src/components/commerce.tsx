@@ -6,7 +6,7 @@ import type { Scored } from '@/lib/engine/recommend';
 import type { WardrobeItem } from '@/lib/types';
 import { retailerById } from '@/lib/catalogue/retailers';
 import { useData, useItemImages } from '@/lib/data/store';
-import { Badge, Button, IconButton, Modal, SampleBadge, ScoreRing, SmartImage, cx, gbp, Progress } from './ui';
+import { Badge, Button, IconButton, Modal, SampleBadge, ScoreRing, SmartImage, cx, money, Progress } from './ui';
 import { PREMIUM_FEATURES, type PremiumFeature } from '@/lib/config';
 
 const LABEL_TONE: Record<string, 'dark' | 'olive' | 'warn' | 'good' | 'neutral'> = {
@@ -27,13 +27,14 @@ export function ProductCard({ rec, onReact, active, size = 'md', className }: { 
         </div>
         <div className="absolute right-3 top-3"><ScoreRing score={rec.score} /></div>
         {p.is_sample && <SampleBadge className="absolute bottom-3 left-3" />}
+        {p.source === 'brand_feed' && <span className="wide absolute bottom-3 left-3 rounded-full bg-paper/90 px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-ink backdrop-blur">Live · {p.availability === 'out_of_stock' ? 'Sold out' : p.availability === 'low_stock' ? 'Low stock' : 'In stock'}</span>}
       </button>
       <div className="mt-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold wide uppercase tracking-[0.12em] text-ink/50">{p.brand}{r && r.name !== p.brand ? ` · ${r.name}` : ''}</p>
           <h3 className="mt-0.5 line-clamp-2 text-[14px] font-medium leading-snug">{p.name}</h3>
           <p className="mt-1 text-[14px] font-semibold tabular-nums">
-            {p.sale_price ? <><span className="text-[#8A3B34]">{gbp(p.sale_price, 2)}</span> <span className="ml-1 font-normal text-ink/40 line-through">{gbp(p.price, 2)}</span></> : gbp(p.price, p.price % 1 ? 2 : 0)}
+            {p.sale_price ? <><span className="text-[#8A3B34]">{money(p.sale_price, p.currency)}</span> <span className="ml-1 font-normal text-ink/40 line-through">{money(p.price, p.currency)}</span></> : money(p.price, p.currency)}
           </p>
         </div>
       </div>
@@ -44,7 +45,7 @@ export function ProductCard({ rec, onReact, active, size = 'md', className }: { 
         <IconButton label="Not for me" onClick={() => onReact('reject')} className="!h-9 !w-9"><X className="h-4 w-4" /></IconButton>
         <IconButton label="Hide" onClick={() => onReact('hide')} className="!h-9 !w-9"><EyeOff className="h-4 w-4" /></IconButton>
         <a href={p.product_url} target="_blank" rel="noopener noreferrer sponsored" className="ml-auto inline-flex h-9 items-center gap-1 rounded-full px-3 text-[12px] font-semibold text-ink/70 hover:bg-stone">
-          {p.is_sample ? 'Retailer' : 'Shop'} <ArrowUpRight className="h-3.5 w-3.5" />
+          {p.is_sample ? 'Retailer' : `Shop ${r?.kind === 'brand' ? r.name : ''}`} <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
       </div>
       <WhyModal rec={rec} open={open} onClose={() => setOpen(false)} />
@@ -59,7 +60,7 @@ export function WhyModal({ rec, open, onClose }: { rec: Scored; open: boolean; o
   return (
     <Modal open={open} onClose={onClose} title="Why this?" wide footer={
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-ink/50">{p.is_sample ? 'Sample listing for demonstration — price and stock not verified. Link opens the retailer’s men’s page.' : `Discovered ${new Date(p.discovered_at).toLocaleDateString('en-GB')}. Availability: ${p.availability.replace('_', ' ')}.`}{p.sponsored && ' Sponsored placement — ranking is never affected by payment.'}</p>
+        <p className="text-xs text-ink/50">{p.is_sample ? 'Sample listing for demonstration — price and stock not verified. Link opens the retailer’s men’s page.' : `${p.source === 'brand_feed' ? 'From the brand’s live catalogue' : 'From the retailer feed'} · released ${new Date(p.discovered_at).toLocaleDateString('en-GB')} · ${p.availability.replace('_', ' ')}.`}{p.sponsored && ' Sponsored placement — ranking is never affected by payment.'}</p>
         <a href={p.product_url} target="_blank" rel="noopener noreferrer sponsored"><Button size="sm">Go to {retailerById(p.retailer_id)?.name ?? 'retailer'} <ArrowUpRight className="h-4 w-4" /></Button></a>
       </div>
     }>
@@ -70,7 +71,7 @@ export function WhyModal({ rec, open, onClose }: { rec: Scored; open: boolean; o
             <div>
               <p className="label">{p.brand}</p>
               <h3 className="h-serif mt-1 text-3xl leading-tight">{p.name}</h3>
-              <p className="mt-1 text-sm text-ink/60">{p.colour} · {p.category} · {gbp(p.sale_price ?? p.price, 2)}</p>
+              <p className="mt-1 text-sm text-ink/60">{p.colour ? `${p.colour} · ` : ''}{p.category} · {money(p.sale_price ?? p.price, p.currency, 2)}</p>
             </div>
             <ScoreRing score={rec.score} size={58} />
           </div>
