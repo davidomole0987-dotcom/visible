@@ -264,11 +264,11 @@ export function LandingHero() {
 
       <div className="relative z-20 mx-auto max-w-[1320px] px-6 pt-6 text-center sm:px-10 sm:pt-10">
         <p className="hero-enter hero-up text-[13px] font-semibold uppercase tracking-[0.26em] text-ink/85 sm:text-[15px]" style={{ animationDelay: '120ms' }}>The Fashion Intelligence Platform</p>
-        <h1 className="hero-enter hero-up mt-6 text-[clamp(2.9rem,6.4vw,5.6rem)] font-bold leading-[0.98] tracking-[-0.045em]" style={{ animationDelay: '220ms' }}>
-          Fashion moves fast.<br /><span className="text-[#4D4E54]">Stay ahead of it.</span>
+        <h1 className="hero-enter hero-up mt-6 mx-auto max-w-[900px] text-[clamp(2.3rem,3.6vw,3.1rem)] font-bold leading-[1.04] tracking-[-0.045em]" style={{ animationDelay: '220ms' }}>
+          Your personal fashion dashboard.<br /><span className="text-[#4D4E54]">Style, trends and shopping, <span className="whitespace-nowrap">figured out.</span></span>
         </h1>
         <p className="hero-enter hero-up mx-auto mt-7 max-w-[640px] text-[17px] leading-[1.55] text-ink/80 sm:text-[19px]" style={{ animationDelay: '340ms' }}>
-          Your personal fashion intelligence platform. Discover emerging trends, understand what’s happening in the industry and make smarter style decisions.
+          Your wardrobe, an AI stylist, live trend intelligence and recommendations ranked for you, not for commission. All in one place.
         </p>
         <div className="hero-enter hero-scale mt-9" style={{ animationDelay: '460ms' }}><PromptBar /></div>
       </div>
