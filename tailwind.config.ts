@@ -16,7 +16,7 @@ const config: Config = {
       },
       fontFamily: {
         serif: ['"Bodoni Moda Variable"', '"Bodoni Moda"', 'Didot', 'Georgia', 'serif'],
-        sans: ['"Archivo Variable"', 'Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['"Inter Tight Variable"', '"Archivo Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         display: ['clamp(2.25rem, 4vw, 3.5rem)', { lineHeight: '1.02', letterSpacing: '-0.02em' }],

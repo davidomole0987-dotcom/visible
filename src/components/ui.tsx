@@ -166,7 +166,7 @@ export function SmartImage({ src, alt, className, fallbackLabel, imgClassName }:
       {state === 'loading' && <div className="absolute inset-0 shimmer" />}
       {state === 'error' ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#EEEDEB] via-[#F4F3F1] to-[#E6E5E9] p-4 text-center">
-          <span className="font-serif text-[13px] uppercase tracking-[0.3em] text-ink/25">Dvyze</span>
+          <span className="text-[13px] font-extrabold tracking-[-0.02em] text-ink/20">DVYZE</span>
           {fallbackLabel && <span className="mt-2 line-clamp-2 text-[11px] text-ink/40">{fallbackLabel}</span>}
         </div>
       ) : (

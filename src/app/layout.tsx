@@ -3,6 +3,7 @@ import '@fontsource-variable/bodoni-moda/opsz.css';
 import '@fontsource-variable/bodoni-moda/opsz-italic.css';
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/archivo/wdth-italic.css';
+import '@fontsource-variable/inter-tight/wght.css';
 import './globals.css';
 import { DataProvider } from '@/lib/data/store';
 import { Shell } from '@/components/shell';
