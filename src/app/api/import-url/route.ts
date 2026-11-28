@@ -44,7 +44,7 @@ export async function POST(req: Request) {
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 8000);
-    const r = await fetch(target, { signal: ctrl.signal, redirect: 'follow', headers: { 'User-Agent': 'FORM-LinkPreview/1.0 (+https://form.style/bot)', Accept: 'text/html' } });
+    const r = await fetch(target, { signal: ctrl.signal, redirect: 'follow', headers: { 'User-Agent': 'DVYZE-LinkPreview/1.0 (+https://form.style/bot)', Accept: 'text/html' } });
     clearTimeout(timer);
     if (!r.ok) return NextResponse.json({ error: `The retailer returned ${r.status}. Enter the details manually.`, partial: { purchase_url: target.toString() } }, { status: 422 });
     const reader = r.body?.getReader();

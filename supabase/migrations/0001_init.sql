@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════
--- FORM — initial schema
+-- DVYZE — initial schema
 -- Every user-owned table carries user_id and is protected by RLS so a
 -- user can only ever read or write their own rows.
 -- Catalogue tables (retailers, retailer_products, trend_stories…) are

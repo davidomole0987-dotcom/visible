@@ -27,14 +27,14 @@ export default function HotPage() {
 
   return (
     <div>
-      <header className="mb-8 border-b border-ink pb-6">
+      <header className="mb-12 border-b border-mist pb-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="label mb-2">The FORM feed</p>
-            <h1 className="statement text-[clamp(4.2rem,13vw,11rem)]">What’s Hot?</h1>
+            <p className="label mb-2">The DVYZE feed</p>
+            <h1 className="statement text-[clamp(2.8rem,7vw,5.5rem)]">What’s Hot</h1>
           </div>
           <p className="max-w-xs text-[13px] leading-relaxed text-ink/55">
-            {live ? 'Live stories from connected news sources, refreshed hourly, alongside FORM’s researched edit.' : `Researched edit compiled ${fmtDate(SNAPSHOT_COMPILED)} from the publications linked on each story.`} Trend stages are editorial judgements, not measured popularity.
+            {live ? 'Live stories from connected news sources, refreshed hourly, alongside DVYZE’s researched edit.' : `Researched edit compiled ${fmtDate(SNAPSHOT_COMPILED)} from the publications linked on each story.`} Trend stages are editorial judgements, not measured popularity.
           </p>
         </div>
         <div className="scroller mt-6 !gap-2 !pb-0">
@@ -46,38 +46,38 @@ export default function HotPage() {
 
       {loading && !stories.length ? <div className="shimmer h-[500px] rounded-xl2" /> : !lead ? <p className="h-serif py-20 text-center text-3xl text-ink/50">No stories in this filter.</p> : (
         <>
-          <a href={lead.source_url} target="_blank" rel="noopener noreferrer" className="group grid overflow-hidden rounded-xl2 bg-ink text-paper lg:grid-cols-[1.35fr_1fr]">
-            <SmartImage src={lead.image} alt="" className="aspect-[4/3] lg:aspect-auto lg:min-h-[560px]" imgClassName="group-hover:scale-[1.02]" />
-            <div className="flex flex-col p-7 sm:p-10">
-              <div className="flex flex-wrap gap-2"><Badge className="!bg-paper !text-ink">{lead.kind}</Badge><Badge className="!bg-paper/15 !text-paper capitalize">{lead.trend_stage}</Badge></div>
-              <h2 className="h-serif mt-5 text-[clamp(2.2rem,4vw,3.6rem)] leading-[1]">{lead.headline}</h2>
-              <p className="mt-5 text-[15px] leading-relaxed text-paper/75">{lead.summary}</p>
-              {lead.why_it_matters && <div className="mt-6 border-l-2 border-olive pl-4"><p className="text-[11px] font-semibold wide uppercase tracking-[0.14em] text-olive-soft">Why it matters to you</p><p className="mt-1.5 text-[14px] text-paper/85">{lead.why_it_matters}</p></div>}
-              <div className="mt-auto flex items-center justify-between pt-8 text-[12px] text-paper/50"><span>{lead.source_name} · {fmtDate(lead.published_at)}</span><span className="inline-flex items-center gap-1 font-semibold text-paper">Read <ArrowUpRight className="h-3.5 w-3.5" /></span></div>
-              <p className="mt-2 text-[11px] text-paper/35">{lead.image_credit}</p>
+          <a href={lead.source_url} target="_blank" rel="noopener noreferrer" className="group grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-14">
+            <SmartImage src={lead.image} alt="" className="aspect-[4/3] lg:aspect-[5/4]" imgClassName="group-hover:scale-[1.015]" />
+            <div className="flex flex-col lg:py-2">
+              <p className="label">{lead.kind} · {lead.trend_stage}</p>
+              <h2 className="h-serif mt-5 text-[clamp(2rem,3.4vw,3rem)] leading-[1.05] group-hover:underline decoration-1 underline-offset-[6px]">{lead.headline}</h2>
+              <p className="mt-5 text-[15px] leading-relaxed text-ink/65">{lead.summary}</p>
+              {lead.why_it_matters && <div className="mt-7 border-t border-mist pt-5"><p className="label">Why it matters to you</p><p className="mt-2 text-[15px] leading-relaxed text-ink/80">{lead.why_it_matters}</p></div>}
+              <div className="mt-auto flex items-center justify-between pt-8 text-[12px] text-ink/45"><span>{lead.source_name} · {fmtDate(lead.published_at)}</span><span className="inline-flex items-center gap-1 text-ink">Read <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} /></span></div>
+              <p className="mt-2 text-[11px] text-ink/35">{lead.image_credit}</p>
             </div>
           </a>
 
-          <div className="mt-10 grid gap-x-6 gap-y-12 lg:grid-cols-12">
+          <div className="mt-20 grid gap-x-14 gap-y-16 lg:grid-cols-12">
             <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:col-span-8">
               {rest.map((s, i) => (
                 <article key={s.id} className={cx(i % 5 === 0 && 'sm:col-span-2')}>
                   <a href={s.source_url} target="_blank" rel="noopener noreferrer" className="group block">
-                    <SmartImage src={s.image} alt="" className={cx('rounded-xl2', i % 5 === 0 ? 'aspect-[16/9]' : 'aspect-[4/3]')} imgClassName="group-hover:scale-[1.03]" />
-                    <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-semibold wide uppercase tracking-[0.12em] text-olive-deep"><span>{s.kind}</span><span className="text-ink/25">/</span><span>{s.trend}</span><Badge className="!normal-case !tracking-normal capitalize">{s.trend_stage}</Badge></div>
-                    <h3 className={cx('h-serif mt-2 leading-[1.04] group-hover:underline decoration-1 underline-offset-4', i % 5 === 0 ? 'text-[clamp(2rem,3.4vw,2.8rem)]' : 'text-[28px]')}>{s.headline}</h3>
+                    <SmartImage src={s.image} alt="" className={cx(i % 5 === 0 ? 'aspect-[16/9]' : 'aspect-[4/5]')} imgClassName="group-hover:scale-[1.015]" />
+                    <p className="label mt-5">{s.kind} · {s.trend} · {s.trend_stage}</p>
+                    <h3 className={cx('h-serif mt-2 leading-[1.04] group-hover:underline decoration-1 underline-offset-4', i % 5 === 0 ? 'text-[clamp(1.9rem,3vw,2.5rem)]' : 'text-[24px]')}>{s.headline}</h3>
                   </a>
                   <p className="mt-3 text-[14px] leading-relaxed text-ink/70">{s.summary}</p>
-                  {s.why_it_matters && <p className="mt-3 text-[13.5px] leading-relaxed"><b className="font-semibold">Why it matters:</b> <span className="text-ink/70">{s.why_it_matters}</span></p>}
-                  <p className="mt-3 text-[12px] text-ink/45"><a href={s.source_url} target="_blank" rel="noopener noreferrer" className="link-underline font-semibold text-ink/70">{s.source_name}</a> · {fmtDate(s.published_at)} · {s.image_credit}</p>
+                  {s.why_it_matters && <p className="mt-3 text-[13.5px] leading-relaxed"><span className="text-ink">Why it matters — </span><span className="text-ink/65">{s.why_it_matters}</span></p>}
+                  <p className="mt-3 text-[12px] text-ink/45"><a href={s.source_url} target="_blank" rel="noopener noreferrer" className="link-underline text-ink/65">{s.source_name}</a> · {fmtDate(s.published_at)} · {s.image_credit}</p>
                   {related(s).length > 0 && (
                     <div className="mt-4 flex gap-2.5">
                       {related(s).map((r) => (
                         <a key={r.product.id} href={r.product.product_url} target="_blank" rel="noopener noreferrer sponsored" className="relative w-[30%] max-w-[120px]">
-                          <SmartImage src={r.product.image_url} alt={r.product.name} className="aspect-[3/4] rounded-lg" />
-                          {r.product.is_sample && <SampleBadge className="absolute left-1 top-1 !text-[9px]" />}
+                          <SmartImage src={r.product.image_url} alt={r.product.name} className="aspect-[3/4]" />
+                          {r.product.is_sample && <SampleBadge className="absolute left-1 top-1 !text-[10px]" />}
                           <p className="mt-1 line-clamp-1 text-[11px]">{r.product.name}</p>
-                          <p className="text-[11px] font-semibold">{gbp(r.product.sale_price ?? r.product.price)}</p>
+                          <p className="text-[11px] font-medium">{gbp(r.product.sale_price ?? r.product.price)}</p>
                         </a>
                       ))}
                     </div>
@@ -88,8 +88,8 @@ export default function HotPage() {
 
             <aside className="lg:col-span-4">
               <div className="sticky top-6 space-y-6">
-                <section className="card-solid p-6">
-                  <h2 className="h-serif text-3xl">Trend board</h2>
+                <section className="glass p-6">
+                  <h2 className="h-serif text-[26px]">Trend board</h2>
                   <p className="mt-1 text-[12px] text-ink/50">Where each movement sits right now.</p>
                   <div className="mt-5 space-y-5">
                     {STAGES.map((st) => {
@@ -97,17 +97,17 @@ export default function HotPage() {
                       if (!ts.length) return null;
                       return (
                         <div key={st}>
-                          <p className="text-[11px] font-semibold wide uppercase tracking-[0.14em] text-olive-deep capitalize">{st}</p>
+                          <p className="label">{st}</p>
                           <p className="text-[11px] text-ink/45">{STAGE_COPY[st]}</p>
-                          <div className="mt-2 flex flex-wrap gap-1.5">{ts.map((t) => <Badge key={t.trend} tone={st === 'declining' ? 'neutral' : 'olive'}>{t.trend}</Badge>)}</div>
+                          <p className="mt-2 text-[14px] leading-relaxed text-ink/80">{ts.map((t) => t.trend).join(' · ')}</p>
                         </div>
                       );
                     })}
                   </div>
                 </section>
-                <section className="flex gap-3 rounded-xl2 bg-stone/60 p-5 text-[12.5px] leading-relaxed text-ink/65">
+                <section className="flex gap-3 border-t border-mist pt-5 text-[12px] leading-relaxed text-ink/50">
                   <Info className="mt-0.5 h-4 w-4 shrink-0" />
-                  <p>FORM summarises each story in its own words and links to the original. Photography is licensed mood imagery, not the event itself. Viral statistics are only shown when a verified source provides them — currently none are connected, so social signals here are qualitative.</p>
+                  <p>DVYZE summarises each story in its own words and links to the original. Photography is licensed mood imagery, not the event itself. Viral statistics are only shown when a verified source provides them — currently none are connected, so social signals here are qualitative.</p>
                 </section>
               </div>
             </aside>

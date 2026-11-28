@@ -53,7 +53,7 @@ function Discover() {
       <Directory title="Retailers" list={RETAILERS.filter((r) => r.kind === 'retailer')} following={following} follow={follow} active={retailer} setActive={setRetailer} statusOf={statusOf} />
       <Directory title="Brands" list={RETAILERS.filter((r) => r.kind === 'brand')} following={following} follow={follow} active={retailer} setActive={setRetailer} statusOf={statusOf} />
 
-      <div className="sticky top-14 z-30 -mx-4 mb-6 space-y-3 border-b border-mist/60 bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-10 lg:px-10">
+      <div className="sticky top-14 z-30 -mx-4 mb-6 space-y-3 glass-bar border-b border-white/70 px-4 py-3 sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-10 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Segmented<View> value={view} onChange={setView} options={[{ value: 'foryou', label: 'For you' }, { value: 'new', label: 'New in' }, { value: 'sale', label: 'Reductions' }, { value: 'trending', label: 'Trending' }]} />
           <label className="flex items-center gap-3 text-[13px]"><span className="text-ink/60">Up to <b className="tabular-nums text-ink">£{maxPrice}</b></span><input type="range" min={20} max={800} step={10} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="w-36 accent-ink" aria-label="Maximum price" /></label>
@@ -65,7 +65,7 @@ function Discover() {
       </div>
 
       {live && refreshed_at && <p className="mb-6 text-[12px] text-ink/50">Live products from {Object.entries(sources ?? {}).filter(([, v]) => v.status === 'live').map(([k]) => RETAILERS.find((r) => r.id === k)?.name ?? k).join(', ')} · refreshed {new Date(refreshed_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · updates every 6 hours. Other retailers show labelled samples until their feeds connect.</p>}
-      {!live && <p className="mb-6 rounded-xl bg-stone/60 px-4 py-3 text-[13px] text-ink/65">Showing <b>sample listings</b>: no retailer feed is connected yet, so FORM is not monitoring any retailer. Names and prices are illustrative and links open each retailer’s men’s page. Connect an affiliate feed in Settings to switch to live products.</p>}
+      {!live && <p className="mb-6 rounded-xl bg-stone/60 px-4 py-3 text-[13px] text-ink/65">Showing <b>sample listings</b>: no retailer feed is connected yet, so DVYZE is not monitoring any retailer. Names and prices are illustrative and links open each retailer’s men’s page. Connect an affiliate feed in Settings to switch to live products.</p>}
 
       {list.length ? (
         <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 xl:grid-cols-4">
@@ -78,28 +78,26 @@ function Discover() {
 
 function Directory({ title, list, following, follow, active, setActive, statusOf }: { title: string; list: Retailer[]; following: string[]; follow: (id: string) => void; active: string | null; setActive: (id: string | null) => void; statusOf: (id: string) => string }) {
   return (
-    <section className="mb-12">
-      <div className="mb-4 flex items-end justify-between"><h2 className="statement text-[40px] sm:text-[52px]">{title}</h2><p className="text-[12px] text-ink/50">{list.filter((r) => following.includes(r.id)).length} followed</p></div>
+    <section className="mb-16">
+      <div className="mb-6 flex items-end justify-between border-b border-mist pb-3"><h2 className="statement text-[24px] sm:text-[28px]">{title}</h2><p className="text-[12px] text-ink/45">{list.filter((r) => following.includes(r.id)).length} followed</p></div>
       <div className="scroller">
         {list.map((r, i) => {
           const st = statusOf(r.id);
           return (
-            <article key={r.id} className={cx('relative w-[230px] overflow-hidden rounded-xl2 border transition sm:w-[250px]', active === r.id ? 'border-ink ring-2 ring-ink' : 'border-mist/70')}>
+            <article key={r.id} className="relative w-[200px] sm:w-[232px]">
               <button onClick={() => setActive(active === r.id ? null : r.id)} className="group relative block w-full text-left" aria-label={`Show ${r.name} products`}>
-                <SmartImage src={RETAILER_IMG[r.id]} alt="" className="aspect-[4/5]" imgClassName="group-hover:scale-[1.04]" />
-                <div className="absolute inset-0 bg-gradient-to-b from-ink/10 via-ink/25 to-ink/80" />
+                <SmartImage src={RETAILER_IMG[r.id]} alt="" className={cx('aspect-[4/5] transition-opacity', active && active !== r.id && 'opacity-50')} imgClassName="group-hover:scale-[1.025]" />
                 {r.logo_url
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={r.logo_url} alt={r.name} className="absolute inset-x-6 top-1/2 mx-auto max-h-14 -translate-y-1/2 object-contain invert" />
-                  : <span className={cx('absolute inset-x-4 top-1/2 -translate-y-1/2 text-center text-paper drop-shadow-sm', i % 2 ? 'statement text-[44px]' : 'font-serif text-[40px] font-semibold italic leading-none tracking-[-0.03em]')}>{r.name}</span>}
-                <span className="absolute left-3 top-3"><Badge className="!bg-paper/90">{r.price_tier}</Badge></span>
-                <span className={cx('wide absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.1em]', st === 'live' ? 'bg-olive-soft text-ink' : 'bg-paper/20 text-paper backdrop-blur')}><Radio className="h-3 w-3" />{st === 'live' ? 'Live feed' : st === 'awaiting_credentials' ? 'Feed ready' : 'Not connected'}</span>
+                  ? <img src={r.logo_url} alt={r.name} className="mt-4 h-6 object-contain" />
+                  : <span className={cx('mt-4 block statement text-[20px]', active === r.id && 'underline decoration-1 underline-offset-[6px]')}>{r.name}</span>}
+                <span className="mt-1.5 flex items-center gap-2 text-[11px] text-ink/45"><span>{r.price_tier}</span><span className="text-ink/20">·</span><span className={cx('inline-flex items-center gap-1', st === 'live' && 'text-[#435636]')}><Radio className="h-3 w-3" strokeWidth={1.5} />{st === 'live' ? 'Live feed' : st === 'awaiting_credentials' ? 'Feed ready' : 'Not connected'}</span></span>
               </button>
-              <div className="flex items-start justify-between gap-2 bg-[#FBFAF7] p-3.5">
-                <p className="line-clamp-2 text-[12px] text-ink/60">{r.blurb}</p>
+              <div className="mt-2 flex items-start justify-between gap-2">
+                <p className="line-clamp-2 text-[12px] leading-snug text-ink/50">{r.blurb}</p>
                 <div className="flex shrink-0 items-center gap-1">
-                  <a href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${r.name}`} className="flex h-8 w-8 items-center justify-center rounded-full border border-mist hover:bg-stone"><ArrowUpRight className="h-3.5 w-3.5" /></a>
-                  <button onClick={() => follow(r.id)} aria-label={following.includes(r.id) ? `Unfollow ${r.name}` : `Follow ${r.name}`} className={cx('flex h-8 w-8 items-center justify-center rounded-full border', following.includes(r.id) ? 'border-ink bg-ink text-paper' : 'border-mist')}>{following.includes(r.id) ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}</button>
+                  <a href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${r.name}`} className="flex h-8 w-8 items-center justify-center text-ink/45 hover:text-ink"><ArrowUpRight className="h-4 w-4" strokeWidth={1.5} /></a>
+                  <button onClick={() => follow(r.id)} aria-label={following.includes(r.id) ? `Unfollow ${r.name}` : `Follow ${r.name}`} className={cx('flex h-8 w-8 items-center justify-center', following.includes(r.id) ? 'text-ink' : 'text-ink/45 hover:text-ink')}>{following.includes(r.id) ? <Check className="h-4 w-4" strokeWidth={1.5} /> : <Plus className="h-4 w-4" strokeWidth={1.5} />}</button>
                 </div>
               </div>
             </article>

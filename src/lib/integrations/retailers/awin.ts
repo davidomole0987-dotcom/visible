@@ -4,7 +4,7 @@ import type { Product, Category } from '@/lib/types';
 
 // Awin product feeds (https://wiki.awin.com/index.php/Product_Feeds_for_Publishers).
 // Requires an approved publisher account and per-advertiser approval.
-// Map FORM retailer ids → Awin advertiser ids once you're approved.
+// Map DVYZE retailer ids → Awin advertiser ids once you're approved.
 export const AWIN_ADVERTISERS: Record<string, string | undefined> = {
   cos: process.env.AWIN_ADV_COS, arket: process.env.AWIN_ADV_ARKET, uniqlo: process.env.AWIN_ADV_UNIQLO,
   weekday: process.env.AWIN_ADV_WEEKDAY, mango: process.env.AWIN_ADV_MANGO, asos: process.env.AWIN_ADV_ASOS,

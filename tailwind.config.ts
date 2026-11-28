@@ -5,12 +5,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        paper: '#F7F6F2',
-        ivory: '#F1EFE9',
-        stone: '#E9E5DC',
-        ink: '#252622',
-        olive: { DEFAULT: '#A1A68F', deep: '#6E7360', soft: '#C9CCBC' },
-        mist: '#D9D8D2',
+        paper: '#F5F4F1',   // pearl — page
+        ivory: '#FBFAF7',   // raised surface
+        white: '#FFFFFF',
+        stone: '#ECE8E0',   // muted stone — fills, placeholders
+        ink: '#1C1C1A',     // charcoal
+        olive: { DEFAULT: '#A49C8E', deep: '#6F685D', soft: '#D9D3C7' }, // stone accents (name kept for compatibility)
+        mist: '#E3DFD6',    // hairlines
         clay: '#8C6F56',
       },
       fontFamily: {
@@ -18,14 +19,14 @@ const config: Config = {
         sans: ['"Archivo Variable"', 'Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       fontSize: {
-        display: ['clamp(2.5rem, 5.2vw, 4.75rem)', { lineHeight: '0.98', letterSpacing: '-0.03em' }],
-        headline: ['clamp(1.8rem, 3vw, 2.8rem)', { lineHeight: '1.02', letterSpacing: '-0.025em' }],
+        display: ['clamp(2.25rem, 4vw, 3.5rem)', { lineHeight: '1.02', letterSpacing: '-0.02em' }],
+        headline: ['clamp(1.6rem, 2.4vw, 2.25rem)', { lineHeight: '1.08', letterSpacing: '-0.015em' }],
       },
       boxShadow: {
-        soft: '0 1px 2px rgba(37,38,34,0.04), 0 8px 24px -12px rgba(37,38,34,0.12)',
-        lift: '0 2px 4px rgba(37,38,34,0.05), 0 22px 48px -20px rgba(37,38,34,0.28)',
+        soft: 'none',
+        lift: '0 30px 80px -40px rgba(28,28,26,0.35)',
       },
-      borderRadius: { xl2: '1.25rem' },
+      borderRadius: { xl2: '6px', '2xl': '8px', xl: '6px', lg: '4px' },
       keyframes: {
         rise: { '0%': { opacity: '0', transform: 'translateY(8px)' }, '100%': { opacity: '1', transform: 'none' } },
         marquee: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(-50%)' } },
@@ -33,7 +34,7 @@ const config: Config = {
       },
       animation: {
         rise: 'rise .5s cubic-bezier(.2,.7,.2,1) both',
-        marquee: 'marquee 60s linear infinite',
+        marquee: 'marquee 90s linear infinite',
         shimmer: 'shimmer 1.4s linear infinite',
       },
     },

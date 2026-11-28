@@ -39,12 +39,12 @@ export default function SavedPage() {
                       <div className="absolute left-2.5 top-2.5 flex gap-1.5"><Badge tone={w.priority === 'high' ? 'dark' : 'neutral'} className="capitalize">{w.priority}</Badge>{atTarget && <Badge tone="good">At target</Badge>}</div>
                       {w.is_sample && <SampleBadge className="absolute bottom-2.5 left-2.5" />}
                     </button>
-                    <p className="mt-2.5 text-[11px] font-semibold wide uppercase tracking-[0.12em] text-ink/45">{w.brand ?? w.retailer}</p>
+                    <p className="mt-2.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/45">{w.brand ?? w.retailer}</p>
                     <p className="text-[14px] font-medium leading-snug">{w.name}</p>
-                    <div className="mt-1 flex items-baseline gap-2"><span className="font-semibold tabular-nums">{gbp(w.current_price, 2)}</span>{w.target_price && <span className="flex items-center gap-1 text-[12px] text-ink/50"><Target className="h-3 w-3" />{gbp(w.target_price)}</span>}</div>
+                    <div className="mt-1 flex items-baseline gap-2"><span className="font-medium tabular-nums">{gbp(w.current_price, 2)}</span>{w.target_price && <span className="flex items-center gap-1 text-[12px] text-ink/50"><Target className="h-3 w-3" />{gbp(w.target_price)}</span>}</div>
                     <div className="mt-2 flex items-center gap-1">
-                      {w.product_url && <a href={w.product_url} target="_blank" rel="noopener noreferrer sponsored" className="inline-flex h-8 items-center gap-1 rounded-full bg-stone px-3 text-[12px] font-semibold">Shop <ArrowUpRight className="h-3 w-3" /></a>}
-                      <button aria-label="Remove" onClick={() => { remove('wishlist_items', w.id); toast('Removed from saved'); }} className="ml-auto rounded-full p-2 text-ink/35 hover:bg-stone hover:text-ink"><Trash2 className="h-4 w-4" /></button>
+                      {w.product_url && <a href={w.product_url} target="_blank" rel="noopener noreferrer sponsored" className="inline-flex h-8 items-center gap-1 rounded-[3px] bg-stone px-3 text-[12px] font-medium">Shop <ArrowUpRight className="h-3 w-3" /></a>}
+                      <button aria-label="Remove" onClick={() => { remove('wishlist_items', w.id); toast('Removed from saved'); }} className="ml-auto rounded-[3px] p-2 text-ink/35 hover:bg-stone hover:text-ink"><Trash2 className="h-4 w-4" /></button>
                     </div>
                   </article>
                 );
@@ -55,16 +55,16 @@ export default function SavedPage() {
 
         <aside className="space-y-4 lg:col-span-4">
           <PremiumGate feature="priceAlerts" compact>
-            <section className="card-solid p-5">
-              <div className="flex items-center gap-2"><Bell className="h-4 w-4" /><h2 className="h-serif text-2xl">Alerts</h2></div>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-ink/55">Price drops, restocks and size availability are checked when a retailer feed is connected. FORM never guesses stock — with no live feed, there are no alerts.</p>
-              <ul className="mt-4 divide-y divide-mist/70">{notes.length ? notes.slice(0, 8).map((n) => (
+            <section className="glass p-6">
+              <div className="flex items-center gap-2"><Bell className="h-4 w-4" /><h2 className="h-serif text-[22px]">Alerts</h2></div>
+              <p className="mt-1 text-[13px] leading-relaxed text-ink/55">Price drops, restocks and size availability are checked when a retailer feed is connected. DVYZE never guesses stock — with no live feed, there are no alerts.</p>
+              <ul className="mt-4 divide-y divide-mist">{notes.length ? notes.slice(0, 8).map((n) => (
                 <li key={n.id} className={cx('py-3 text-sm', !n.read && 'font-medium')}><button className="text-left" onClick={() => update('notifications', n.id, { read: true })}>{n.title}<span className="block text-[12px] font-normal text-ink/45">{n.body} {fmtDate(n.created_at, { day: 'numeric', month: 'short' })}</span></button></li>
               )) : <li className="py-3 text-[13px] text-ink/50">No alerts yet.</li>}</ul>
             </section>
           </PremiumGate>
-          <section className="card p-5 text-[13px] text-ink/65">
-            <p className="font-semibold text-ink">Watching</p>
+          <section className="glass p-6 text-[13px] text-ink/65">
+            <p className="font-medium text-ink">Watching</p>
             <p className="mt-1">{data.wishlist_items.filter((w) => w.alert_price_drop).length} for price drops · {data.wishlist_items.filter((w) => w.alert_back_in_stock).length} for restocks</p>
           </section>
         </aside>

@@ -24,41 +24,41 @@ export default function ShopPage() {
 
   return (
     <div>
-      <header className="mb-10 grid overflow-hidden rounded-xl2 bg-stone/60 lg:grid-cols-2">
-        <div className="flex flex-col justify-center p-8 sm:p-12">
-          <p className="label">Shop <Wordmark className="text-[15px] normal-case tracking-normal" /></p>
+      <header className="mb-20 grid gap-10 lg:grid-cols-2 lg:gap-14">
+        <div className="flex flex-col justify-center">
+          <p className="label">Shop DVYZE</p>
           <h1 className="h-serif mt-4 text-display">Edited, not endless.</h1>
-          <p className="mt-4 max-w-md text-[15px] text-ink/65">A short list of what’s worth buying, filtered through what you already own. <b className="font-semibold text-ink">Independent picks</b> are chosen on merit. <b className="font-semibold text-ink">Paid placements</b> are always labelled and never change the order.</p>
+          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink/60">A short list of what’s worth buying, filtered through what you already own. <span className="text-ink">Independent picks</span> are chosen on merit. <span className="text-ink">Paid placements</span> are always labelled and never change the order.</p>
           {!live && <p className="mt-4 text-[12px] text-ink/50">Sample listings until retailer feeds are live.</p>}
         </div>
         {featured && (
-          <a href={featured.product.product_url} target="_blank" rel="noopener noreferrer sponsored" className="group relative min-h-[380px]">
-            <SmartImage src={featured.product.image_url} alt={featured.product.name} className="absolute inset-0 h-full w-full" imgClassName="group-hover:scale-[1.02]" />
-            <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-paper/95 p-4 backdrop-blur">
-              <div className="flex items-center gap-2"><Badge tone="dark">Featured · Independent pick</Badge>{featured.product.is_sample && <SampleBadge />}</div>
-              <div className="mt-2 flex items-end justify-between gap-3"><div><p className="text-[11px] font-semibold wide uppercase tracking-[0.12em] text-ink/45">{featured.product.brand}</p><p className="h-serif text-2xl leading-tight">{featured.product.name}</p></div><span className="flex items-center gap-1 font-semibold">{gbp(featured.product.sale_price ?? featured.product.price)} <ArrowUpRight className="h-4 w-4" /></span></div>
+          <a href={featured.product.product_url} target="_blank" rel="noopener noreferrer sponsored" className="group relative block">
+            <SmartImage src={featured.product.image_url} alt={featured.product.name} className="aspect-[4/5]" imgClassName="group-hover:scale-[1.015]" />
+            <div className="mt-4">
+              <p className="label">Featured · independent pick{featured.product.is_sample ? ' · sample' : ''}</p>
+              <div className="mt-2 flex items-end justify-between gap-3"><div><p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink/45">{featured.product.brand}</p><p className="h-serif text-[22px] leading-tight">{featured.product.name}</p></div><span className="flex items-center gap-1 tabular-nums">{gbp(featured.product.sale_price ?? featured.product.price)} <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} /></span></div>
             </div>
           </a>
         )}
       </header>
 
-      <div className="space-y-14">
+      <div className="space-y-24">
         {edits.filter((e) => e.items.length).map((e, idx) => (
           <section key={e.id}>
-            <div className={cx('mb-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between', idx % 2 && 'sm:flex-row-reverse sm:text-right')}>
-              <h2 className="h-serif text-[clamp(2rem,3.4vw,3rem)] leading-none">{e.title}</h2>
-              <p className="max-w-sm text-[13px] text-ink/55">{e.blurb}</p>
+            <div className="mb-6 flex flex-col gap-2 border-b border-mist pb-4 sm:flex-row sm:items-end sm:justify-between">
+              <h2 className="h-serif text-[clamp(1.75rem,2.6vw,2.25rem)] leading-none">{e.title}</h2>
+              <p className="max-w-sm text-[13px] text-ink/50">{e.blurb}</p>
             </div>
             <div className="scroller">{e.items.map((r) => <ProductCard key={r.product.id} rec={r} active={feedbackFor(r.product.id)} onReact={(a) => react(r.product, a)} className="w-[220px] sm:w-[250px]" />)}</div>
           </section>
         ))}
 
-        <section className="grid overflow-hidden rounded-xl2 bg-ink text-paper md:grid-cols-[1fr_1.2fr]">
-          <SmartImage src={img.serumShelf} alt="" className="min-h-[280px]" />
-          <div className="flex flex-col justify-center p-8 sm:p-12">
-            <p className="text-[11px] font-semibold wide uppercase tracking-[0.16em] text-paper/50">Coming soon</p>
-            <h2 className="h-serif mt-3 text-[clamp(2.2rem,4vw,3.4rem)] leading-none">FORM own-label.</h2>
-            <p className="mt-4 max-w-md text-[15px] text-paper/70">A small run of FORM essentials and grooming is in development. The shop is built to connect to Shopify when it launches — nothing is for sale yet.</p>
+        <section className="grid gap-10 border-t border-mist pt-12 md:grid-cols-[1fr_1.2fr] md:gap-14">
+          <SmartImage src={img.serumShelf} alt="" className="aspect-[4/3]" />
+          <div className="flex flex-col justify-center">
+            <p className="label">Coming soon</p>
+            <h2 className="h-serif mt-4 text-[clamp(2rem,3.4vw,2.75rem)] leading-none">DVYZE own-label</h2>
+            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink/60">A small run of DVYZE essentials and grooming is in development. The shop is built to connect to Shopify when it launches — nothing is for sale yet.</p>
           </div>
         </section>
       </div>

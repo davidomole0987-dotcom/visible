@@ -18,44 +18,37 @@ export function WeatherWidget({ className, weatherState }: { className?: string;
   const Icon = weather ? icon(weather.code) : CloudSun;
 
   return (
-    <section className={cx('relative flex flex-col overflow-hidden rounded-xl2 bg-ink p-6 text-paper', className)} aria-label="Weather">
+    <section className={cx('flex flex-col', className)} aria-label="Weather">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] font-semibold wide uppercase tracking-[0.14em] text-paper/50">Weather</p>
-        <button onClick={() => setPicking((p) => !p)} className="inline-flex items-center gap-1.5 rounded-full bg-paper/10 px-3 py-1.5 text-[12px] font-medium hover:bg-paper/20">
-          <MapPin className="h-3.5 w-3.5" /> {weather?.place ?? 'Set location'}
+        <p className="label">Weather</p>
+        <button onClick={() => setPicking((p) => !p)} className="inline-flex items-center gap-1 text-[12px] text-ink/50 hover:text-ink">
+          <MapPin className="h-3 w-3" strokeWidth={1.5} /> {weather?.place ?? 'Set location'}
         </button>
       </div>
 
       {picking || status === 'needs-location' ? (
-        <div className="mt-5 space-y-3">
-          <p className="text-sm text-paper/70">{status === 'needs-location' ? 'Allow location for local weather, or choose a city.' : 'Change location'}</p>
-          <Button variant="secondary" size="sm" onClick={() => { locate(); setPicking(false); }}><Navigation className="h-4 w-4" /> Use my location</Button>
+        <div className="mt-4 space-y-3">
+          <button onClick={() => { locate(); setPicking(false); }} className="inline-flex items-center gap-1.5 text-[13px] link-underline"><Navigation className="h-3.5 w-3.5" strokeWidth={1.5} /> Use my location</button>
           <div className="flex gap-2">
-            <input className="input !bg-paper/10 !border-paper/20 !text-paper placeholder:!text-paper/40" placeholder="Search a city" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && search()} />
-            <button onClick={search} aria-label="Search" className="rounded-xl bg-paper/10 px-3 hover:bg-paper/20"><Search className="h-4 w-4" /></button>
+            <input className="input !h-10" placeholder="Or search a city" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && search()} />
+            <button onClick={search} aria-label="Search" className="px-2 text-ink/50 hover:text-ink"><Search className="h-4 w-4" strokeWidth={1.5} /></button>
           </div>
           {results.map((r) => (
-            <button key={`${r.lat}${r.lon}`} onClick={() => { setPlace(r.lat, r.lon, r.name); setPicking(false); setResults([]); setQ(''); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-paper/10">{r.name}<span className="text-paper/45"> · {r.country}</span></button>
+            <button key={`${r.lat}${r.lon}`} onClick={() => { setPlace(r.lat, r.lon, r.name); setPicking(false); setResults([]); setQ(''); }} className="block w-full py-1.5 text-left text-[13px] hover:text-ink/60">{r.name}<span className="text-ink/40"> · {r.country}</span></button>
           ))}
         </div>
       ) : status === 'loading' || status === 'idle' ? (
-        <div className="mt-6 space-y-3"><div className="h-14 w-32 rounded-lg bg-paper/10" /><div className="h-4 w-full rounded bg-paper/10" /><div className="h-4 w-2/3 rounded bg-paper/10" /></div>
+        <div className="mt-4 space-y-3"><div className="shimmer h-12 w-24" /><div className="shimmer h-3 w-full" /></div>
       ) : status === 'error' || !weather ? (
-        <div className="mt-6"><p className="text-sm text-paper/70">Weather is unavailable right now.</p><Button variant="secondary" size="sm" className="mt-3" onClick={() => setPicking(true)}>Choose a city</Button></div>
+        <div className="mt-4"><p className="text-[13px] text-ink/55">Weather is unavailable right now.</p><button className="mt-2 text-[13px] link-underline" onClick={() => setPicking(true)}>Choose a city</button></div>
       ) : (
         <>
-          <div className="mt-5 flex items-end justify-between">
-            <div>
-              <p className="h-serif text-[76px] leading-[0.85] tabular-nums">{Math.round(weather.temp)}°</p>
-              <p className="mt-2 text-sm text-paper/70">{weather.summary} · feels {Math.round(weather.feels)}° · {Math.round(weather.low)}–{Math.round(weather.high)}°</p>
-            </div>
-            <Icon className="h-14 w-14 text-olive-soft" strokeWidth={1.1} />
+          <div className="mt-4 flex items-start justify-between">
+            <p className="font-serif text-[52px] leading-[0.9] tabular-nums">{Math.round(weather.temp)}°</p>
+            <Icon className="mt-1 h-7 w-7 text-ink/40" strokeWidth={1.1} />
           </div>
-          <div className="mt-auto pt-6">
-            <p className="text-[11px] font-semibold wide uppercase tracking-[0.14em] text-paper/45">What it means</p>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-paper/85">{outfitAdvice(weather)}</p>
-            <p className="mt-3 text-[11px] text-paper/35">Rain chance {weather.rainChance}% · Open-Meteo</p>
-          </div>
+          <p className="mt-2 text-[13px] text-ink/55">{weather.summary} · {Math.round(weather.low)}–{Math.round(weather.high)}° · rain {weather.rainChance}%</p>
+          <p className="mt-3 text-[13.5px] leading-relaxed text-ink/80">{outfitAdvice(weather)}</p>
         </>
       )}
     </section>
@@ -86,20 +79,20 @@ export function occasionInsights(occasions: Occasion[], wardrobe: WardrobeItem[]
 
 export function OccasionList({ occasions, wardrobe, limit = 3 }: { occasions: Occasion[]; wardrobe: WardrobeItem[]; limit?: number }) {
   const insights = occasionInsights(occasions, wardrobe).slice(0, limit);
-  if (!insights.length) return <p className="text-sm text-ink/55">Nothing in the next two months. <Link href="/calendar?add=occasion" className="link-underline font-semibold text-ink">Add an occasion</Link></p>;
+  if (!insights.length) return <p className="text-[13.5px] text-ink/55">Nothing in the next two months. <Link href="/calendar?add=occasion" className="link-underline font-medium text-ink">Add an occasion</Link></p>;
   return (
-    <ul className="divide-y divide-mist/70">
+    <ul className="divide-y divide-mist">
       {insights.map(({ occasion: o, days, tip, needsShopping }) => (
-        <li key={o.id} className="flex gap-4 py-4 first:pt-0 last:pb-0">
-          <div className="flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-paper border border-mist/70">
-            <span className="h-serif text-[28px] leading-none tabular-nums">{days}</span>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-ink/45">{days === 1 ? 'day' : 'days'}</span>
+        <li key={o.id} className="flex gap-5 py-5 first:pt-0 last:pb-0">
+          <div className="w-12 shrink-0 text-right">
+            <span className="block font-serif text-[32px] leading-none tabular-nums">{days}</span>
+            <span className="label mt-1 block !text-[10px]">{days === 1 ? 'day' : 'days'}</span>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-semibold leading-tight">{o.name}</p>
-            <p className="text-[12px] text-ink/50">{fmtDate(o.date, { weekday: 'short', day: 'numeric', month: 'short' })}{o.dress_code ? ` · ${o.dress_code}` : ''}</p>
-            <p className="mt-1.5 text-[13px] leading-snug text-ink/70">{tip}</p>
-            <div className="mt-2 flex flex-wrap gap-3 text-[12px] font-semibold">
+            <p className="text-[15px] leading-tight">{o.name}</p>
+            <p className="mt-0.5 text-[12px] text-ink/45">{fmtDate(o.date, { weekday: 'short', day: 'numeric', month: 'short' })}{o.dress_code ? ` · ${o.dress_code}` : ''}</p>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-ink/65">{tip}</p>
+            <div className="mt-2.5 flex flex-wrap gap-4 text-[13px]">
               {needsShopping && <Link href="/discover?category=Suits%20%26%20formalwear" className="inline-flex items-center gap-1 text-ink link-underline">Suit inspiration <ArrowUpRight className="h-3 w-3" /></Link>}
               {!o.outfit_id && <Link href={`/styled?q=${encodeURIComponent(`Build me an outfit for ${o.name}${o.dress_code ? ` (${o.dress_code})` : ''}`)}`} className="inline-flex items-center gap-1 text-ink/70 link-underline">Style me</Link>}
             </div>
@@ -111,5 +104,5 @@ export function OccasionList({ occasions, wardrobe, limit = 3 }: { occasions: Oc
 }
 
 export function NoOccasions() {
-  return <div className="flex items-center gap-3 text-sm text-ink/55"><CalendarHeart className="h-5 w-5" /> No upcoming occasions</div>;
+  return <div className="flex items-center gap-3 text-[13.5px] text-ink/55"><CalendarHeart className="h-5 w-5" /> No upcoming occasions</div>;
 }

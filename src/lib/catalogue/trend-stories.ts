@@ -2,13 +2,13 @@ import type { TrendStory } from '@/lib/types';
 import { img } from '@/lib/images';
 
 // ── RESEARCHED SNAPSHOT — compiled 27 Nov 2026 ───────────────────
-// Real stories from the linked publications, summarised in FORM's own words.
+// Real stories from the linked publications, summarised in DVYZE's own words.
 // Dates are the publication dates shown by the source; null where the source
 // does not state one (we never guess). Images are licensed Unsplash mood
 // photography, NOT photographs of the events — the UI labels them
 // "Illustrative image". With NEWSAPI_KEY or GNEWS_API_KEY set, /api/news
 // replaces this snapshot with a live feed (see src/lib/integrations/news.ts).
-// Trend stages are FORM editorial judgements (signal_type 'qualitative'),
+// Trend stages are DVYZE editorial judgements (signal_type 'qualitative'),
 // not measured popularity statistics.
 
 export const SNAPSHOT_COMPILED = '2026-11-27';

@@ -46,69 +46,70 @@ export default function BudgetPage() {
       <PageHeader kicker="My Budget" title={<>Spend with<br /><em className="text-ink/45">intention.</em></>} intro="Track what goes out, plan what’s next, and see what your wardrobe is really costing per wear. Figures are guidance for your own planning, not financial advice."
         actions={<><Button variant="secondary" onClick={() => setLimitOpen(true)}><Pencil className="h-4 w-4" /> Set budget</Button><Button onClick={() => setTxOpen(true)}><Plus className="h-4 w-4" /> Log purchase</Button></>} />
 
-      <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
-        <section className="relative overflow-hidden rounded-xl2 bg-ink p-7 text-paper lg:col-span-7">
-          <p className="text-[11px] font-semibold wide uppercase tracking-[0.16em] text-paper/50">{new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</p>
-          <div className="mt-4 flex flex-wrap items-end gap-x-10 gap-y-4">
-            <div><p className="h-serif text-[88px] leading-[0.85] tabular-nums">{gbp(spend.remaining)}</p><p className="mt-2 text-sm text-paper/60">remaining of {gbp(spend.limit)}</p></div>
-            <div className="space-y-1 pb-2 text-sm"><p><span className="text-paper/50">Spent</span> <b className="tabular-nums">{gbp(spend.month, 2)}</b></p><p><span className="text-paper/50">Planned</span> <b className="tabular-nums">{gbp(spend.planned)}</b></p></div>
+      <div className="grid gap-x-14 gap-y-16 lg:grid-cols-12">
+        <section className="glass p-7 sm:p-9 lg:col-span-7">
+          <p className="label">{new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</p>
+          <div className="mt-5 flex flex-wrap items-end gap-x-12 gap-y-4">
+            <div><p className="font-serif text-[clamp(4rem,8vw,6.5rem)] leading-[0.85] tabular-nums">{gbp(spend.remaining)}</p><p className="mt-3 text-[13.5px] text-ink/55">remaining of {gbp(spend.limit)}</p></div>
+            <dl className="space-y-1.5 pb-2 text-[13.5px]"><div className="flex gap-6"><dt className="w-16 text-ink/45">Spent</dt><dd className="tabular-nums">{gbp(spend.month, 2)}</dd></div><div className="flex gap-6"><dt className="w-16 text-ink/45">Planned</dt><dd className="tabular-nums">{gbp(spend.planned)}</dd></div></dl>
           </div>
-          <div className="mt-6 h-2.5 overflow-hidden rounded-full bg-paper/15"><div className={cx('h-full rounded-full', spend.pct > 1 ? 'bg-[#D58A80]' : 'bg-olive-soft')} style={{ width: `${Math.min(100, spend.pct * 100)}%` }} /></div>
-          <div className="mt-8 flex h-36 items-end gap-3" aria-label="Spending over the last six months">
-            {months.map((m, i) => (
-              <div key={m.label} className="flex flex-1 flex-col items-center gap-2">
-                <span className="text-[11px] tabular-nums text-paper/55">{m.total ? gbp(m.total) : ''}</span>
-                <div className="relative w-full rounded-t-md bg-paper/10" style={{ height: `${(spend.limit / maxMonth) * 100}%` }}>
-                  <div className={cx('absolute inset-x-0 bottom-0 rounded-t-md', i === 5 ? 'bg-olive-soft' : 'bg-paper/45', m.total > spend.limit && 'bg-[#D58A80]')} style={{ height: `${Math.min(100, (m.total / Math.max(spend.limit, 1)) * 100)}%` }} />
+          <div className="mt-8"><Progress value={spend.pct} tone={spend.pct > 1 ? 'bad' : 'ink'} /></div>
+          <div className="relative mt-12 grid h-44 grid-cols-6 items-end gap-4 border-b border-ink/[0.08]" aria-label="Spending over the last six months">
+            <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-ink/25" style={{ bottom: `${(spend.limit / maxMonth) * 100}%` }}><span className="absolute -top-5 right-0 text-[10px] uppercase tracking-[0.14em] text-ink/40">Budget {gbp(spend.limit)}</span></div>
+            {months.map((m, i) => {
+              const h = Math.min(100, (m.total / maxMonth) * 100);
+              return (
+                <div key={m.label} className="relative flex h-full flex-col justify-end">
+                  <span className={cx('mb-2 text-center text-[11px] tabular-nums', i === 5 ? 'text-ink' : 'text-ink/40')}>{m.total ? gbp(m.total) : ''}</span>
+                  <div className={cx('mx-auto w-full max-w-[34px] rounded-t-[6px] transition-[height] duration-1000 ease-out', m.total > spend.limit ? 'bg-gradient-to-t from-[#7E3A31] to-[#B06A5E]' : i === 5 ? 'bg-gradient-to-t from-ink to-[#4A4A55]' : 'bg-gradient-to-t from-[#CFCDD6] to-[#E7E6EC]')} style={{ height: `${Math.max(h, m.total ? 2 : 0)}%` }} />
                 </div>
-                <span className="text-[11px] text-paper/55">{m.label}</span>
-              </div>
-            ))}
+              );
+            })}
           </div>
-          <p className="mt-2 text-[11px] text-paper/35">Bar height = monthly budget · fill = spent</p>
+          <div className="mt-2 grid grid-cols-6 gap-4 text-center text-[11px] text-ink/45">{months.map((m) => <span key={m.label}>{m.label}</span>)}</div>
         </section>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-2 lg:gap-6">
+        <div className="grid grid-cols-2 content-start gap-4 lg:col-span-5">
           {[['This year', gbp(spend.year), `of ${gbp(spend.annualLimit)} annual`], ['Wardrobe value', gbp(report.value), `${report.total} pieces`], ['Avg cost per wear', report.avgCostPerWear ? gbp(report.avgCostPerWear, 2) : '—', 'lower is better'], ['Annual left', gbp(Math.max(0, spend.annualLimit - spend.year)), `${Math.round((spend.year / Math.max(spend.annualLimit, 1)) * 100)}% used`]].map(([l, v, s]) => (
-            <div key={l} className="card-solid p-5"><p className="label">{l}</p><p className="h-serif mt-3 text-[40px] leading-none tabular-nums">{v}</p><p className="mt-1.5 text-[12px] text-ink/50">{s}</p></div>
+            <div key={l} className="glass hover-lift p-5"><p className="label">{l}</p><p className="mt-3 font-serif text-[34px] leading-none tabular-nums">{v}</p><p className="mt-2 text-[12px] text-ink/45">{s}</p></div>
           ))}
         </div>
 
-        <section className="card p-6 lg:col-span-5">
+        <section className="glass p-6 lg:col-span-5">
           <p className="label mb-4">Where it went · {year}</p>
-          {byCat.length ? <div className="space-y-3">{byCat.map(([c, v]) => <div key={c}><div className="mb-1 flex justify-between text-[13px]"><span>{c}</span><span className="font-semibold tabular-nums">{gbp(v)}</span></div><Progress value={v / maxCat} /></div>)}</div> : <p className="text-sm text-ink/55">No purchases logged this year.</p>}
+          {byCat.length ? <div className="space-y-3">{byCat.map(([c, v]) => <div key={c}><div className="mb-1 flex justify-between text-[13px]"><span>{c}</span><span className="font-medium tabular-nums">{gbp(v)}</span></div><Progress value={v / maxCat} /></div>)}</div> : <p className="text-[13.5px] text-ink/55">No purchases logged this year.</p>}
         </section>
 
-        <section className="card-solid p-6 lg:col-span-7">
+        <section className="glass p-6 lg:col-span-7">
           <div className="flex items-start justify-between gap-4">
-            <div><p className="label">Savings goal</p><h3 className="h-serif mt-2 text-3xl">{budget.savings_goal_name ?? 'No goal set'}</h3></div>
+            <div><p className="label">Savings goal</p><h3 className="h-serif mt-2 text-[26px]">{budget.savings_goal_name ?? 'No goal set'}</h3></div>
             <Button size="sm" variant="secondary" onClick={() => setGoalOpen(true)}><PiggyBank className="h-4 w-4" /> {budget.savings_goal_name ? 'Update' : 'Set goal'}</Button>
           </div>
           {budget.savings_goal_amount ? (<>
-            <div className="mt-4 flex items-baseline gap-2"><span className="h-serif text-5xl tabular-nums">{gbp(budget.savings_goal_saved)}</span><span className="text-sm text-ink/50">of {gbp(budget.savings_goal_amount)}</span></div>
+            <div className="mt-4 flex items-baseline gap-2"><span className="h-serif text-[40px] tabular-nums">{gbp(budget.savings_goal_saved)}</span><span className="text-[13.5px] text-ink/50">of {gbp(budget.savings_goal_amount)}</span></div>
             <div className="mt-3"><Progress value={goalPct} tone="olive" /></div>
             <div className="mt-3 flex gap-2">{[10, 25, 50].map((n) => <Button key={n} size="sm" variant="quiet" onClick={() => upsertSingleton('budgets', { savings_goal_saved: Number(budget.savings_goal_saved) + n })}>+ £{n}</Button>)}</div>
-          </>) : <p className="mt-3 text-sm text-ink/55">Saving for a specific piece? Set a goal and track it here.</p>}
+          </>) : <p className="mt-3 text-[13.5px] text-ink/55">Saving for a specific piece? Set a goal and track it here.</p>}
           {planned.length > 0 && (
-            <div className="mt-6 border-t border-mist/70 pt-4">
-              <p className="mb-2 text-[13px] font-semibold">Planned purchases</p>
-              <ul className="space-y-2 text-sm">{planned.map((t) => <li key={t.id} className="flex items-center justify-between gap-3"><span>{t.description} <span className="text-ink/45">· {fmtDate(t.date, { day: 'numeric', month: 'short' })}</span></span><span className="flex items-center gap-2"><b className="tabular-nums">{gbp(t.amount)}</b><button aria-label="Mark as bought" title="Mark as bought" onClick={() => { remove('transactions', t.id); add('transactions', { ...t, id: undefined, planned: false, date: new Date().toISOString().slice(0, 10) } as Partial<Transaction>); toast('Moved to purchases'); }} className="rounded-full px-2 py-1 text-[11px] font-semibold hover:bg-stone">Bought</button></span></li>)}</ul>
+            <div className="mt-6 border-t border-mist pt-4">
+              <p className="mb-2 text-[13px] font-medium">Planned purchases</p>
+              <ul className="space-y-2 text-[13.5px]">{planned.map((t) => <li key={t.id} className="flex items-center justify-between gap-3"><span>{t.description} <span className="text-ink/45">· {fmtDate(t.date, { day: 'numeric', month: 'short' })}</span></span><span className="flex items-center gap-2"><b className="tabular-nums">{gbp(t.amount)}</b><button aria-label="Mark as bought" title="Mark as bought" onClick={() => { remove('transactions', t.id); add('transactions', { ...t, id: undefined, planned: false, date: new Date().toISOString().slice(0, 10) } as Partial<Transaction>); toast('Moved to purchases'); }} className="rounded-[3px] px-2 py-1 text-[11px] font-medium hover:bg-stone">Bought</button></span></li>)}</ul>
             </div>
           )}
         </section>
 
         <section className="lg:col-span-7"><Adviser /></section>
 
-        <section className="card p-6 lg:col-span-5">
+        <section className="glass p-6 lg:col-span-5">
           <p className="label mb-4">Purchase history</p>
           {history.length ? (
-            <ul className="divide-y divide-mist/70">{history.slice(0, 12).map((t) => (
-              <li key={t.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+            <ul className="divide-y divide-mist">{history.slice(0, 12).map((t) => (
+              <li key={t.id} className="flex items-center justify-between gap-3 py-2.5 text-[13.5px]">
                 <div className="min-w-0"><p className="truncate font-medium">{t.description}</p><p className="text-[12px] text-ink/45">{t.retailer ?? '—'} · {t.category} · {fmtDate(t.date, { day: 'numeric', month: 'short' })}</p></div>
-                <div className="flex items-center gap-1"><b className="tabular-nums">{gbp(t.amount, 2)}</b><button aria-label="Delete" onClick={() => remove('transactions', t.id)} className="rounded-full p-2 text-ink/30 hover:bg-stone hover:text-ink"><Trash2 className="h-3.5 w-3.5" /></button></div>
+                <div className="flex items-center gap-1"><b className="tabular-nums">{gbp(t.amount, 2)}</b><button aria-label="Delete" onClick={() => remove('transactions', t.id)} className="rounded-[3px] p-2 text-ink/30 hover:bg-stone hover:text-ink"><Trash2 className="h-3.5 w-3.5" /></button></div>
               </li>
             ))}</ul>
-          ) : <p className="text-sm text-ink/55">Nothing logged yet.</p>}
+          ) : <p className="text-[13.5px] text-ink/55">Nothing logged yet.</p>}
         </section>
       </div>
 
@@ -142,7 +143,7 @@ function TxModal({ open, onClose }: { open: boolean; onClose: () => void }) {
         await add('transactions', { description: String(f.get('desc')).trim(), amount, category: String(f.get('cat')), retailer: String(f.get('ret') || '') || null, date: String(f.get('date')), wardrobe_item_id: null, planned });
         toast(planned ? 'Added to planned purchases' : 'Purchase logged'); onClose();
       }}>
-        <div className="flex gap-2"><button type="button" onClick={() => setPlanned(false)} className={cx('h-9 rounded-full px-4 text-[13px] font-semibold', !planned ? 'bg-ink text-paper' : 'bg-stone')}>Bought</button><button type="button" onClick={() => setPlanned(true)} className={cx('h-9 rounded-full px-4 text-[13px] font-semibold', planned ? 'bg-ink text-paper' : 'bg-stone')}>Planned</button></div>
+        <div className="flex gap-2"><button type="button" onClick={() => setPlanned(false)} className={cx('h-9 rounded-[3px] px-4 text-[13px] font-medium', !planned ? 'bg-ink text-paper' : 'bg-stone')}>Bought</button><button type="button" onClick={() => setPlanned(true)} className={cx('h-9 rounded-[3px] px-4 text-[13px] font-medium', planned ? 'bg-ink text-paper' : 'bg-stone')}>Planned</button></div>
         <Field label="What"><input name="desc" className="input" required /></Field>
         <div className="grid grid-cols-2 gap-3"><Field label="Amount (£)"><input name="amount" className="input" inputMode="decimal" required /></Field><Field label="Date"><input name="date" type="date" className="input" defaultValue={new Date().toISOString().slice(0, 10)} /></Field></div>
         <div className="grid grid-cols-2 gap-3"><Field label="Category"><select name="cat" className="input">{[...CATEGORIES, 'Grooming', 'Other'].map((c) => <option key={c}>{c}</option>)}</select></Field><Field label="Retailer"><input name="ret" className="input" /></Field></div>
@@ -166,9 +167,9 @@ function Adviser() {
   };
   return (
     <PremiumGate feature="purchaseAdviser">
-      <div className="card-solid p-6">
-        <div className="flex items-center gap-2"><Scale className="h-5 w-5" strokeWidth={1.5} /><h3 className="h-serif text-3xl">Purchase Adviser</h3></div>
-        <p className="mt-1 text-[13px] text-ink/55">Thinking about buying something? FORM checks it against your budget, wardrobe and plans.</p>
+      <div className="glass p-6">
+        <div className="flex items-center gap-2"><Scale className="h-5 w-5" strokeWidth={1.5} /><h3 className="h-serif text-[26px]">Purchase Adviser</h3></div>
+        <p className="mt-1 text-[13px] text-ink/55">Thinking about buying something? DVYZE checks it against your budget, wardrobe and plans.</p>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <Field label="Item"><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Navy overshirt" /></Field>
           <Field label="Price (£)"><input className="input" inputMode="decimal" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></Field>
@@ -179,9 +180,9 @@ function Adviser() {
           <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={form.urgent} onChange={(e) => setForm({ ...form, urgent: e.target.checked })} className="h-4 w-4 accent-ink" /> I need this soon</label>
           <Button onClick={run} disabled={!form.name || !form.price}>Evaluate</Button>
         </div>
-        {data.wishlist_items.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5"><span className="text-[12px] text-ink/45">From Saved:</span>{data.wishlist_items.slice(0, 4).map((w) => <button key={w.id} onClick={() => setForm({ name: w.name, price: String(w.current_price ?? ''), category: (w.category as Category) ?? 'Shirts', colour: '', urgent: w.priority === 'high' })} className="rounded-full bg-stone px-2.5 py-1 text-[11px] font-medium hover:bg-mist">{w.name}</button>)}</div>}
+        {data.wishlist_items.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5"><span className="text-[12px] text-ink/45">From Saved:</span>{data.wishlist_items.slice(0, 4).map((w) => <button key={w.id} onClick={() => setForm({ name: w.name, price: String(w.current_price ?? ''), category: (w.category as Category) ?? 'Shirts', colour: '', urgent: w.priority === 'high' })} className="rounded-[3px] bg-stone px-2.5 py-1 text-[11px] font-medium hover:bg-mist">{w.name}</button>)}</div>}
         {res && (
-          <div className="mt-6 animate-rise rounded-2xl border border-mist/70 bg-paper p-5">
+          <div className="mt-6 animate-rise rounded-2xl border border-mist bg-paper p-5">
             <div className="flex items-center gap-4">
               <span className={cx('h-serif rounded-2xl px-5 py-2 text-4xl', res.verdict === 'BUY' && 'bg-[#DCE3CF] text-[#3F5A2B]', res.verdict === 'WAIT' && 'bg-[#EADFC8] text-[#7A5A21]', res.verdict === 'SKIP' && 'bg-[#EFD7D2] text-[#8A3B34]')}>{res.verdict}</span>
               <p className="text-[14px] leading-snug">{res.summary}</p>

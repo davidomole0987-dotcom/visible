@@ -1,4 +1,4 @@
-# FORM. — Your style, figured out.
+# DVYZE — Your style, figured out.
 
 A personal fashion intelligence platform for men: digital wardrobe, AI stylist, editorial trend feed, ranked shopping discovery, budget, saved items with price tracking, outfit calendar, grooming, a curated shop and a single paid membership.
 
@@ -12,7 +12,7 @@ cp .env.example .env.local   # optional — everything works without keys
 npm run dev                  # http://localhost:3000
 ```
 
-With no keys set, FORM runs in **demo mode**. Data is stored in the browser and comes with a labelled sample wardrobe, so every screen works straight away. Each integration switches on when its environment variables are present. **Settings → Integrations** shows what is live.
+With no keys set, DVYZE runs in **demo mode**. Data is stored in the browser and comes with a labelled sample wardrobe, so every screen works straight away. Each integration switches on when its environment variables are present. **Settings → Integrations** shows what is live.
 
 ## Integration status
 
@@ -20,7 +20,7 @@ With no keys set, FORM runs in **demo mode**. Data is stored in the browser and 
 |---|---|---|---|
 | Weather | **Live** (Open-Meteo, no key) | — | — |
 | Database / auth / photo storage | Browser storage, demo account | Supabase with email + password or magic link, RLS, private storage bucket | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` |
-| AI stylist | FORM's rule-based outfit engine (uses only owned items) | Claude, given wardrobe, profile, weather, budget and occasions as context; returned item IDs are checked against the wardrobe | `ANTHROPIC_API_KEY` (`ANTHROPIC_MODEL` optional) |
+| AI stylist | DVYZE's rule-based outfit engine (uses only owned items) | Claude, given wardrobe, profile, weather, budget and occasions as context; returned item IDs are checked against the wardrobe | `ANTHROPIC_API_KEY` (`ANTHROPIC_MODEL` optional) |
 | Payments | Demo membership toggle (no charge) | Stripe Checkout, Billing Portal (cancel and update card) and a webhook that syncs `subscriptions` | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_ANNUAL`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_SITE_URL` |
 | What's Hot? news | Researched snapshot of 14 real stories with source links, compiled 27 Nov 2026 | Live NewsAPI or GNews articles merged in, refreshed hourly | `NEWSAPI_KEY` or `GNEWS_API_KEY` |
 | Brand products (Buck Mason, Aimé Leon Dore, VIVET, Represent) | **Live automatically on deploy** where the brand publishes a public Shopify catalogue (`/products.json`): real product photos, prices, in-stock sizes, links back to the brand. Refreshed every 6 hours. Brands without a public feed fall back to samples | Optional `BRAND_FEEDS_DISABLED=buckmason,ald` or `all` |
@@ -36,7 +36,7 @@ With no keys set, FORM runs in **demo mode**. Data is stored in the browser and 
 
 ## Stripe setup (test mode first)
 
-1. Create a product, "FORM Intelligence", with two recurring prices: £5.99/month and £59.99/year. Put the price IDs in env.
+1. Create a product, "DVYZE Intelligence", with two recurring prices: £5.99/month and £59.99/year. Put the price IDs in env.
 2. Add a webhook to `https://YOUR_DOMAIN/api/stripe/webhook` for `checkout.session.completed` and `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`.
 3. Turn on the Customer Portal (Settings → Billing → Customer portal) with cancellation allowed.
 
@@ -64,7 +64,7 @@ Free: wardrobe, outfits, calendar, budget, saved, feed, discover, and 5 stylist 
 - [ ] Stripe in test mode end to end (checkout → webhook → gated features → portal cancel), then live keys.
 - [ ] **Enforce membership on the server:** check `subscriptions` for the stylist message limit inside `/api/stylist` (it is currently client-side), and add rate limiting to `/api/stylist` and `/api/import-url`.
 - [ ] Terms, privacy policy (UK GDPR: wardrobe photos are personal data), cookie notice, affiliate disclosure page, account-deletion flow (currently "contact support").
-- [ ] Confirm each brand is happy with FORM showing its catalogue (or move them to an affiliate feed). Add official logo files to `logo_url` once you have brand assets.
+- [ ] Confirm each brand is happy with DVYZE showing its catalogue (or move them to an affiliate feed). Add official logo files to `logo_url` once you have brand assets.
 - [ ] Apply to the Awin / Rakuten programmes; map advertiser IDs. Until then Discover stays on labelled sample data.
 - [ ] News provider licence: check whether it allows showing publisher images. If not, keep the licensed mood photography.
 - [ ] Register with the ICO; check VAT treatment of the £5.99 price.

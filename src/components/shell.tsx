@@ -19,7 +19,7 @@ export const NAV = [
   { href: '/saved', label: 'Saved', icon: Bookmark },
   { href: '/calendar', label: 'Outfit Calendar', icon: CalendarDays },
   { href: '/grooming', label: 'Grooming', icon: Droplets },
-  { href: '/shop', label: 'Shop FORM', icon: ShoppingBag },
+  { href: '/shop', label: 'Shop DVYZE', icon: ShoppingBag },
   { href: '/style', label: 'My Style', icon: Fingerprint },
   { href: '/settings', label: 'Settings', icon: Settings },
 ] as const;
@@ -28,8 +28,13 @@ const MOBILE_TABS = ['/', '/wardrobe', '/styled', '/discover'];
 
 const isActive = (path: string, href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
 
-export function Wordmark({ className }: { className?: string }) {
-  return <span className={cx('font-serif font-black leading-none tracking-[-0.04em]', className)}>FORM<span className="text-olive">.</span></span>;
+export function Wordmark({ className, sub }: { className?: string; sub?: boolean }) {
+  return (
+    <span className={cx('inline-flex flex-col items-start leading-none', className)}>
+      <span className="font-serif font-normal uppercase tracking-[0.14em]">Dvyze</span>
+      {sub && <span className="mt-[0.55em] text-[0.24em] font-medium uppercase tracking-[0.42em] text-ink/55">By The Vision Club</span>}
+    </span>
+  );
 }
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -39,12 +44,12 @@ export function Shell({ children }: { children: ReactNode }) {
   const profile = useProfile();
   const [collapsed, setCollapsed] = useState(false);
   const [more, setMore] = useState(false);
-  const bare = path.startsWith('/login');
+  const bare = path.startsWith('/login') || path.startsWith('/welcome');
 
   useEffect(() => { try { setCollapsed(localStorage.getItem('form:ui:collapsed') === '1'); } catch {} }, []);
   useEffect(() => setMore(false), [path]);
   useEffect(() => {
-    if (ready && authRequired && !bare) router.replace('/login');
+    if (ready && authRequired && !bare) router.replace('/welcome');
     if (ready && mode === 'supabase' && !authRequired && data.profiles[0] && !data.profiles[0].onboarded && path !== '/style') router.replace('/style?onboarding=1');
   }, [ready, authRequired, bare, router, mode, data.profiles, path]);
 
@@ -56,75 +61,73 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh">
       {/* Desktop sidebar */}
-      <aside className={cx('fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-mist/70 bg-paper/95 backdrop-blur transition-[width] duration-300 lg:flex', collapsed ? 'w-[76px]' : 'w-[248px]')}>
-        <div className={cx('flex h-20 items-center', collapsed ? 'justify-center' : 'justify-between px-6')}>
-          <Link href="/" aria-label="FORM home"><Wordmark className={collapsed ? 'text-3xl' : 'text-[38px]'} /></Link>
-          {!collapsed && <button onClick={toggle} aria-label="Collapse sidebar" className="rounded-full p-2 text-ink/40 hover:bg-stone hover:text-ink"><PanelLeftClose className="h-4 w-4" /></button>}
+      <aside className={cx('glass-bar fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-white/70 shadow-[0.5px_0_0_rgba(28,28,26,0.07)] transition-[width] duration-300 lg:flex', collapsed ? 'w-[72px]' : 'w-[232px]')}>
+        <div className={cx('flex h-24 items-center', collapsed ? 'justify-center' : 'justify-between pl-7 pr-4')}>
+          <Link href="/" aria-label="DVYZE home">{collapsed ? <span className="font-serif text-[22px] tracking-[0.1em]">D</span> : <Wordmark sub className="text-[26px]" />}</Link>
+          {!collapsed && <button onClick={toggle} aria-label="Collapse sidebar" className="rounded-[3px] p-2 text-ink/30 hover:text-ink"><PanelLeftClose className="h-4 w-4" /></button>}
         </div>
-        <nav className="flex-1 overflow-y-auto px-3 pb-4" aria-label="Primary">
+        <nav className="flex-1 overflow-y-auto px-4 pb-4 pt-2" aria-label="Primary">
           {NAV.map(({ href, label, icon: Icon }, i) => {
             const active = isActive(path, href);
             return (
               <div key={href}>
-                {(i === 5 || i === 8) && <div className={cx('my-3 h-px bg-mist/70', collapsed ? 'mx-3' : 'mx-3')} />}
-                <Link href={href} title={collapsed ? label : undefined} className={cx('group relative mb-0.5 flex h-11 items-center gap-3 rounded-xl px-3 text-[14px] font-medium transition', active ? 'bg-ink text-paper' : 'text-ink/65 hover:bg-stone/70 hover:text-ink', collapsed && 'justify-center px-0')}>
-                  <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.6} />
-                  {!collapsed && <span className="truncate tracking-[-0.005em]">{label}</span>}
+                {(i === 5 || i === 8) && <div className="h-5" />}
+                <Link href={href} title={collapsed ? label : undefined} aria-current={active ? 'page' : undefined} className={cx('group relative flex h-9 items-center gap-3 rounded-[8px] px-3 text-[13.5px] transition-all duration-300', active ? 'bg-white/70 text-ink shadow-[0_0_0_0.5px_rgba(28,28,26,0.08),0_6px_18px_-12px_rgba(40,40,60,0.35)]' : 'text-ink/50 hover:bg-white/40 hover:text-ink', collapsed && 'justify-center px-0')}>
+                                    <Icon className="h-[16px] w-[16px] shrink-0 opacity-70" strokeWidth={1.4} />
+                  {!collapsed && <span className="truncate">{label}</span>}
                 </Link>
               </div>
             );
           })}
         </nav>
-        <div className={cx('border-t border-mist/70 p-3', collapsed && 'flex flex-col items-center gap-2')}>
+        <div className={cx('p-4 pb-6', collapsed && 'flex flex-col items-center gap-2')}>
           {collapsed ? (
-            <button onClick={toggle} aria-label="Expand sidebar" className="rounded-full p-2 text-ink/40 hover:bg-stone hover:text-ink"><PanelLeftOpen className="h-4 w-4" /></button>
-          ) : (
-            <Link href="/membership" className={cx('flex items-center gap-3 rounded-xl p-3 transition', isMember ? 'bg-stone/60' : 'bg-ink text-paper hover:bg-ink/90')}>
-              <Crown className="h-4 w-4 shrink-0" strokeWidth={1.6} />
-              <div className="min-w-0 text-[13px] leading-tight">
-                <div className="font-semibold">{isMember ? 'FORM Intelligence' : 'Upgrade to Intelligence'}</div>
-                <div className={cx('truncate', isMember ? 'text-ink/55' : 'text-paper/60')}>{isMember ? 'Member' : '£5.99 / month'}</div>
-              </div>
+            <button onClick={toggle} aria-label="Expand sidebar" className="rounded-[3px] p-2 text-ink/30 hover:text-ink"><PanelLeftOpen className="h-4 w-4" /></button>
+          ) : (<>
+            <Link href="/membership" className="group block border-t border-ink/[0.07] px-3 pt-5 text-[12.5px] leading-snug">
+              <span className="label block">{isMember ? 'Member' : 'Membership'}</span>
+              <span className="mt-1.5 block text-ink/70 group-hover:text-ink">{isMember ? 'DVYZE Intelligence' : 'DVYZE Intelligence — £5.99/mo'}</span>
             </Link>
-          )}
+            <Link href="/welcome" className="mt-3 block px-3 text-[12px] text-ink/40 hover:text-ink">About DVYZE</Link>
+          </>)}
         </div>
       </aside>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-mist/60 bg-paper/90 px-4 backdrop-blur lg:hidden" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-        <Link href="/" aria-label="FORM home"><Wordmark className="text-[30px]" /></Link>
+      <header className="glass-bar sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/70 px-5 shadow-[0_0.5px_0_rgba(28,28,26,0.07)] lg:hidden" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+        <Link href="/" aria-label="DVYZE home"><Wordmark className="text-[21px]" /></Link>
         <div className="flex items-center gap-1">
-          <Link href="/saved" aria-label="Notifications" className="relative rounded-full p-2.5 text-ink/70"><Bell className="h-5 w-5" strokeWidth={1.6} />{unread > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#8A3B34]" />}</Link>
-          <Link href="/style" aria-label="My Style" className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-ink text-[13px] font-semibold text-paper">{(profile.display_name ?? 'F')[0]}</Link>
+          <Link href="/saved" aria-label="Notifications" className="relative p-2.5 text-ink/60"><Bell className="h-[19px] w-[19px]" strokeWidth={1.4} />{unread > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#8A3B34]" />}</Link>
+          <Link href="/style" aria-label="My Style" className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-stone font-serif text-[14px] text-ink">{(profile.display_name ?? 'D')[0]}</Link>
         </div>
       </header>
 
-      <main className={cx('transition-[padding] duration-300', collapsed ? 'lg:pl-[76px]' : 'lg:pl-[248px]')}>
+      <main className={cx('transition-[padding] duration-300', collapsed ? 'lg:pl-[72px]' : 'lg:pl-[232px]')}>
         {mode === 'demo' && ready && (
-          <div className="border-b border-mist/70 bg-stone/50 px-4 py-2 text-center text-[12px] text-ink/65 lg:px-10">
-            Demo mode — your data is stored in this browser and includes labelled sample content. <Link href="/settings#integrations" className="link-underline font-semibold text-ink">Connect services</Link>
+          <div className="px-5 pt-3 text-center text-[11.5px] tracking-[0.02em] text-ink/45 lg:px-14">
+            Demo mode · data stays in this browser and includes labelled samples · <Link href="/settings#integrations" className="link-underline text-ink/80">Connect services</Link>
           </div>
         )}
-        <div className="mx-auto w-full max-w-[1400px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
+        <div className="mx-auto w-full max-w-[1320px] px-5 pb-32 pt-8 sm:px-8 lg:px-14 lg:pb-24 lg:pt-12">
           {ready ? children : <Loading />}
         </div>
       </main>
 
       {/* Mobile tab bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-mist/70 bg-paper/95 backdrop-blur lg:hidden pb-safe" aria-label="Primary">
+      <nav className="glass-bar fixed inset-x-0 bottom-0 z-50 border-t border-white/70 shadow-[0_-0.5px_0_rgba(28,28,26,0.07)] lg:hidden pb-safe" aria-label="Primary">
         <div className="mx-auto grid max-w-md grid-cols-5">
           {MOBILE_TABS.map((href) => {
             const n = NAV.find((x) => x.href === href)!;
             const active = isActive(path, href);
             return (
-              <Link key={href} href={href} className={cx('flex h-16 flex-col items-center justify-center gap-1 text-[10.5px] font-semibold', active ? 'text-ink' : 'text-ink/45')}>
-                <n.icon className="h-[21px] w-[21px]" strokeWidth={active ? 2 : 1.6} />
+              <Link key={href} href={href} className={cx('flex h-[60px] flex-col items-center justify-center gap-1 text-[10px] tracking-[0.04em]', active ? 'text-ink' : 'text-ink/40')}>
+                <n.icon className="h-[20px] w-[20px]" strokeWidth={active ? 1.7 : 1.3} />
                 {n.label.replace('My ', '').replace('Get ', '')}
               </Link>
             );
           })}
-          <button onClick={() => setMore(true)} className={cx('flex h-16 flex-col items-center justify-center gap-1 text-[10.5px] font-semibold', !MOBILE_TABS.some((h) => isActive(path, h)) ? 'text-ink' : 'text-ink/45')}>
-            <LayoutGrid className="h-[21px] w-[21px]" strokeWidth={1.6} /> More
+          <button onClick={() => setMore(true)} className={cx('flex h-[60px] flex-col items-center justify-center gap-1 text-[10px] tracking-[0.04em]', !MOBILE_TABS.some((h) => isActive(path, h)) ? 'text-ink' : 'text-ink/40')}>
+            <LayoutGrid className="h-[20px] w-[20px]" strokeWidth={1.3} /> More
           </button>
         </div>
       </nav>
@@ -132,18 +135,18 @@ export function Shell({ children }: { children: ReactNode }) {
       {/* Mobile "More" sheet */}
       {more && (
         <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-label="All sections">
-          <button aria-label="Close" className="absolute inset-0 bg-ink/40" onClick={() => setMore(false)} />
-          <div className="absolute inset-x-0 bottom-0 rounded-t-[28px] bg-paper p-5 pb-safe animate-rise">
-            <div className="mb-4 flex items-center justify-between"><Wordmark className="text-3xl" /><button onClick={() => setMore(false)} aria-label="Close" className="rounded-full bg-stone p-2"><X className="h-4 w-4" /></button></div>
-            <div className="grid grid-cols-3 gap-2">
+          <button aria-label="Close" className="absolute inset-0 bg-ink/30" onClick={() => setMore(false)} />
+          <div className="glass-bar absolute inset-x-0 bottom-0 rounded-t-[14px] px-6 pb-safe pt-6 animate-rise">
+            <div className="mb-5 flex items-center justify-between"><Wordmark sub className="text-[24px]" /><button onClick={() => setMore(false)} aria-label="Close" className="p-2 text-ink/50"><X className="h-5 w-5" strokeWidth={1.4} /></button></div>
+            <div className="grid grid-cols-2 border-t border-mist">
               {NAV.map(({ href, label, icon: Icon }) => (
-                <Link key={href} href={href} className={cx('flex aspect-[1.1] flex-col items-start justify-between rounded-2xl p-3 text-[13px] font-semibold', isActive(path, href) ? 'bg-ink text-paper' : 'bg-ivory border border-mist/70')}>
-                  <Icon className="h-5 w-5" strokeWidth={1.6} />
+                <Link key={href} href={href} className={cx('flex h-14 items-center gap-3 border-b border-mist text-[14px]', isActive(path, href) ? 'text-ink' : 'text-ink/60')}>
+                  <Icon className="h-[17px] w-[17px]" strokeWidth={1.4} />
                   <span className="leading-tight">{label}</span>
                 </Link>
               ))}
             </div>
-            <Link href="/membership" className="mt-3 flex items-center justify-between rounded-2xl bg-ink p-4 text-paper"><span className="flex items-center gap-2 text-sm font-semibold"><Crown className="h-4 w-4" /> {isMember ? 'FORM Intelligence — Member' : 'FORM Intelligence'}</span><span className="text-xs text-paper/60">{isMember ? 'Manage' : '£5.99/mo'}</span></Link>
+            <Link href="/membership" className="my-5 flex items-center justify-between text-[13px]"><span className="flex items-center gap-2"><Crown className="h-4 w-4" strokeWidth={1.4} /> {isMember ? 'DVYZE Intelligence — Member' : 'DVYZE Intelligence'}</span><span className="text-ink/45">{isMember ? 'Manage' : '£5.99/mo'}</span></Link>
           </div>
         </div>
       )}
@@ -151,7 +154,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {/* Toasts */}
       <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[90] flex flex-col items-center gap-2 px-4 lg:bottom-6" aria-live="polite">
         {toasts.map((t) => (
-          <div key={t.id} className={cx('pointer-events-auto rounded-full px-5 py-3 text-sm font-medium shadow-lift animate-rise', t.tone === 'error' ? 'bg-[#8A3B34] text-paper' : 'bg-ink text-paper')}>{t.text}</div>
+          <div key={t.id} className={cx('pointer-events-auto rounded-[3px] px-5 py-3 text-[13px] shadow-lift animate-rise', t.tone === 'error' ? 'bg-[#7E3A31] text-paper' : 'bg-ink text-paper')}>{t.text}</div>
         ))}
       </div>
     </div>

@@ -36,47 +36,47 @@ function Membership() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      {status === 'success' && <p className="mb-6 rounded-xl bg-[#DCE3CF] px-4 py-3 text-sm text-[#3F5A2B]">Payment received. Your membership activates as soon as Stripe confirms it — usually a few seconds.</p>}
-      {status === 'cancelled' && <p className="mb-6 rounded-xl bg-stone px-4 py-3 text-sm">Checkout cancelled. Nothing was charged.</p>}
+      {status === 'success' && <p className="mb-8 border-l-2 border-[#435636] py-1 pl-4 text-[13.5px] text-[#435636]">Payment received. Your membership activates as soon as Stripe confirms it — usually a few seconds.</p>}
+      {status === 'cancelled' && <p className="mb-8 border-l-2 border-ink/30 py-1 pl-4 text-[13.5px] text-ink/70">Checkout cancelled. Nothing was charged.</p>}
 
-      <div className="grid overflow-hidden rounded-xl2 bg-ink text-paper lg:grid-cols-[1.1fr_1fr]">
-        <div className="p-8 sm:p-12">
-          <p className="flex items-center gap-2 text-[11px] font-semibold wide uppercase tracking-[0.16em] text-paper/55"><Crown className="h-3.5 w-3.5" /> Membership</p>
-          <h1 className="h-serif mt-4 text-display">FORM Intelligence.</h1>
-          <p className="mt-4 max-w-md text-[15px] text-paper/70">One membership. The stylist without limits, the purchase adviser, price alerts and your full wardrobe report.</p>
+      <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+        <div className="flex flex-col justify-center">
+          <p className="label">Membership</p>
+          <h1 className="h-serif mt-5 text-display">DVYZE Intelligence</h1>
+          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink/60">One membership. The stylist without limits, the purchase adviser, price alerts and your full wardrobe report.</p>
           {isMember ? (
-            <div className="mt-8 rounded-2xl bg-paper/10 p-5">
-              <Badge className="!bg-olive-soft !text-ink">Active</Badge>
-              <p className="mt-3 text-sm text-paper/75">{mode === 'demo' ? 'Demo membership (no payment).' : `${sub?.plan === 'annual' ? 'Annual' : 'Monthly'} plan${sub?.current_period_end ? ` · ${sub.cancel_at_period_end ? 'ends' : 'renews'} ${fmtDate(sub.current_period_end)}` : ''}.`}</p>
+            <div className="mt-10 border-t border-mist pt-6">
+              <p className="label text-[#435636]">Active</p>
+              <p className="mt-3 text-[14px] text-ink/70">{mode === 'demo' ? 'Demo membership (no payment).' : `${sub?.plan === 'annual' ? 'Annual' : 'Monthly'} plan${sub?.current_period_end ? ` · ${sub.cancel_at_period_end ? 'ends' : 'renews'} ${fmtDate(sub.current_period_end)}` : ''}.`}</p>
               <Button variant="secondary" className="mt-4" onClick={portal} loading={busy}>{mode === 'demo' ? 'Turn off demo membership' : 'Manage billing or cancel'}</Button>
             </div>
           ) : (
             <>
-              <div className="mt-8 grid grid-cols-2 gap-3">
+              <div className="mt-10 grid grid-cols-2 border-t border-mist">
                 {(['monthly', 'annual'] as const).map((p) => (
-                  <button key={p} onClick={() => setPlan(p)} className={cx('rounded-2xl border-2 p-4 text-left transition', plan === p ? 'border-paper bg-paper/10' : 'border-paper/20 hover:border-paper/40')}>
-                    <p className="text-[13px] font-semibold">{PLANS[p].label}</p>
-                    <p className="h-serif mt-1 text-4xl tabular-nums">£{PLANS[p].price}</p>
-                    <p className="text-[12px] text-paper/55">per {PLANS[p].interval}{p === 'annual' ? ' · save 17%' : ''}</p>
+                  <button key={p} onClick={() => setPlan(p)} className={cx('border-b-2 py-5 pr-4 text-left transition-colors', plan === p ? 'border-ink' : 'border-transparent text-ink/45 hover:text-ink')}>
+                    <p className="text-[13px] font-medium">{PLANS[p].label}</p>
+                    <p className="mt-2 font-serif text-[40px] leading-none tabular-nums">£{PLANS[p].price}</p>
+                    <p className="mt-2 text-[12px] text-ink/45">per {PLANS[p].interval}{p === 'annual' ? ' · save 17%' : ''}</p>
                   </button>
                 ))}
               </div>
-              <Button variant="secondary" size="lg" className="mt-5 w-full" onClick={checkout} loading={busy}>{mode === 'demo' ? 'Try membership (demo, no charge)' : `Continue to secure checkout`}</Button>
-              <p className="mt-3 text-[12px] text-paper/45">Payments by Stripe. Cancel any time from billing — you keep access until the end of the period.</p>
+              <Button size="lg" className="mt-6 w-full" onClick={checkout} loading={busy}>{mode === 'demo' ? 'Try membership (demo, no charge)' : `Continue to secure checkout`}</Button>
+              <p className="mt-3 text-[12px] text-ink/45">Payments by Stripe. Cancel any time from billing — you keep access until the end of the period.</p>
             </>
           )}
         </div>
-        <SmartImage src={img.bwSuit} alt="" className="min-h-[300px]" />
+        <SmartImage src={img.bwSuit} alt="" className="aspect-[4/5]" />
       </div>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
-        <section className="card p-6">
-          <h2 className="h-serif text-3xl">Free, always</h2>
-          <ul className="mt-4 space-y-2.5">{FREE.map((f) => <li key={f} className="flex gap-2.5 text-sm"><Check className="mt-0.5 h-4 w-4 shrink-0 text-olive-deep" />{f}</li>)}</ul>
+      <div className="mt-20 grid gap-14 md:grid-cols-2">
+        <section className="glass p-6">
+          <h2 className="h-serif text-[26px]">Free, always</h2>
+          <ul className="mt-5 divide-y divide-mist border-t border-mist">{FREE.map((f) => <li key={f} className="flex gap-3 py-3 text-[14px]"><Check className="mt-0.5 h-4 w-4 shrink-0 text-ink/40" strokeWidth={1.5} />{f}</li>)}</ul>
         </section>
-        <section className="card-solid p-6">
-          <h2 className="h-serif text-3xl">With Intelligence</h2>
-          <ul className="mt-4 space-y-2.5">{Object.values(PREMIUM_FEATURES).map((f) => <li key={f} className="flex gap-2.5 text-sm"><Crown className="mt-0.5 h-4 w-4 shrink-0" />{f}</li>)}</ul>
+        <section className="glass p-6">
+          <h2 className="h-serif text-[26px]">With Intelligence</h2>
+          <ul className="mt-5 divide-y divide-mist border-t border-mist">{Object.values(PREMIUM_FEATURES).map((f) => <li key={f} className="flex gap-3 py-3 text-[14px]"><Crown className="mt-0.5 h-4 w-4 shrink-0 text-ink/40" strokeWidth={1.5} />{f}</li>)}</ul>
         </section>
       </div>
     </div>

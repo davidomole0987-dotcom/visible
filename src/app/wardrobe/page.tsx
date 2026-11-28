@@ -69,7 +69,7 @@ function Wardrobe() {
 
       {tab === 'pieces' && (
         <>
-          <div className="sticky top-14 z-30 -mx-4 mb-6 space-y-3 border-b border-mist/60 bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-10 lg:px-10">
+          <div className="sticky top-14 z-30 -mx-4 mb-6 space-y-3 glass-bar border-b border-white/70 px-4 py-3 sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-10 lg:px-10">
             <div className="flex flex-col gap-3 sm:flex-row">
               <div className="relative flex-1"><Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/35" /><input className="input !pl-10" placeholder="Search brand, colour, name…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search wardrobe" /></div>
               <div className="flex gap-2">
@@ -82,14 +82,14 @@ function Wardrobe() {
               <Chip active={!cat} onClick={() => setCat(null)}>All</Chip>
               {CATEGORIES.map((c) => { const n = items.filter((i) => i.category === c).length; return <Chip key={c} active={cat === c} onClick={() => setCat(cat === c ? null : c)}>{c}{n ? <span className={cat === c ? 'text-paper/60' : 'text-ink/35'}>{n}</span> : null}</Chip>; })}
               <span className="mx-1 w-px shrink-0 bg-mist" />
-              {colours.map((c) => <button key={c} onClick={() => setColour(colour === c ? null : c)} aria-label={`Colour ${c}`} title={c} className={cx('h-9 w-9 shrink-0 rounded-full border-2 transition', colour === c ? 'border-ink scale-110' : 'border-paper shadow-soft')} style={{ background: FAMILY_SWATCH[c] }} />)}
+              {colours.map((c) => <button key={c} onClick={() => setColour(colour === c ? null : c)} aria-label={`Colour ${c}`} title={c} className={cx('h-9 w-9 shrink-0 rounded-full border-2 transition', colour === c ? 'border-ink scale-110' : 'border-paper ')} style={{ background: FAMILY_SWATCH[c] }} />)}
             </div>
           </div>
 
           {!items.length ? (
-            <EmptyState image={img.stairs} title="Start your wardrobe" body="Snap a photo, paste a product link, or type it in. Ten pieces is enough for FORM to start styling you." action={<Button onClick={() => setFormOpen(true)}><Plus className="h-4 w-4" /> Add your first piece</Button>} />
+            <EmptyState image={img.stairs} title="Start your wardrobe" body="Snap a photo, paste a product link, or type it in. Ten pieces is enough for DVYZE to start styling you." action={<Button onClick={() => setFormOpen(true)}><Plus className="h-4 w-4" /> Add your first piece</Button>} />
           ) : !filtered.length ? (
-            <div className="card p-10 text-center"><p className="h-serif text-3xl">Nothing matches.</p><button onClick={clearFilters} className="mt-3 text-sm font-semibold link-underline">Clear filters</button></div>
+            <div className="glass py-16 text-center"><p className="h-serif text-[26px]">Nothing matches.</p><button onClick={clearFilters} className="mt-3 text-[13.5px] font-medium link-underline">Clear filters</button></div>
           ) : (
             <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {filtered.map((i, idx) => (
@@ -102,8 +102,8 @@ function Wardrobe() {
                     </div>
                     {i.is_sample && <SampleBadge label="Demo" className="absolute left-2 top-2" />}
                   </div>
-                  <p className="mt-2.5 text-[11px] font-semibold wide uppercase tracking-[0.12em] text-ink/45">{i.brand ?? i.category}</p>
-                  <p className={cx('font-medium leading-snug', idx === 0 && !cat && !q ? 'h-serif text-2xl' : 'text-[14px]')}>{i.name}</p>
+                  <p className="mt-2.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/45">{i.brand ?? i.category}</p>
+                  <p className={cx('font-medium leading-snug', idx === 0 && !cat && !q ? 'h-serif text-[22px]' : 'text-[14px]')}>{i.name}</p>
                 </button>
               ))}
             </div>
@@ -136,7 +136,7 @@ function ItemDetail({ item, onClose, onEdit, onOutfit }: { item: WardrobeItem; o
   return (
     <Modal open onClose={onClose} title={item.name} wide footer={
       confirm ? (
-        <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm">Delete this piece and its photos? This can’t be undone.</p><div className="flex gap-2"><Button variant="ghost" onClick={() => setConfirm(false)}>Keep</Button><Button variant="danger" onClick={del}>Delete</Button></div></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-[13.5px]">Delete this piece and its photos? This can’t be undone.</p><div className="flex gap-2"><Button variant="ghost" onClick={() => setConfirm(false)}>Keep</Button><Button variant="danger" onClick={del}>Delete</Button></div></div>
       ) : (
         <div className="flex flex-wrap gap-2">
           <Button onClick={wear}><Check className="h-4 w-4" /> Wore it today</Button>
@@ -156,17 +156,17 @@ function ItemDetail({ item, onClose, onEdit, onOutfit }: { item: WardrobeItem; o
           <p className="label">{item.brand ?? '—'} · {item.category}</p>
           <div className="mt-4 grid grid-cols-3 gap-3">
             {[['Worn', `${item.wear_count}×`], ['Cost/wear', cpw !== null ? gbp(cpw, 2) : '—'], ['Paid', gbp(item.purchase_price, item.purchase_price && item.purchase_price % 1 ? 2 : 0)]].map(([l, v]) => (
-              <div key={l} className="rounded-2xl bg-ivory p-3"><p className="text-[11px] text-ink/50">{l}</p><p className="h-serif text-3xl tabular-nums">{v}</p></div>
+              <div key={l} className="rounded-2xl bg-ivory p-3"><p className="text-[11px] text-ink/50">{l}</p><p className="h-serif text-[26px] tabular-nums">{v}</p></div>
             ))}
           </div>
-          <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+          <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-[13.5px]">
             {([['Colour', item.colour], ['Size', item.size], ['Fit', item.fit], ['Bought', item.purchase_date ? fmtDate(item.purchase_date) : null], ['Last worn', item.last_worn ? fmtDate(item.last_worn) : null], ['Seasons', item.seasons.join(', ')], ['Occasions', item.occasions.join(', ')]] as [string, string | null][]).map(([k, v]) => (
               <div key={k}><dt className="text-[12px] text-ink/45">{k}</dt><dd className="font-medium">{v || '—'}</dd></div>
             ))}
           </dl>
-          {item.notes && <p className="mt-4 rounded-xl bg-ivory p-3 text-sm text-ink/70">{item.notes}</p>}
-          {item.purchase_url && <a href={item.purchase_url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold link-underline">Product page <ExternalLink className="h-3.5 w-3.5" /></a>}
-          {outfits.length > 0 && <div className="mt-5"><p className="mb-2 text-sm font-semibold">In {outfits.length} outfit{outfits.length > 1 ? 's' : ''}</p><div className="flex flex-wrap gap-2">{outfits.map((o) => <Badge key={o.id}>{o.name}</Badge>)}</div></div>}
+          {item.notes && <p className="mt-4 rounded-xl bg-ivory p-3 text-[13.5px] text-ink/70">{item.notes}</p>}
+          {item.purchase_url && <a href={item.purchase_url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1 text-[13.5px] font-medium link-underline">Product page <ExternalLink className="h-3.5 w-3.5" /></a>}
+          {outfits.length > 0 && <div className="mt-5"><p className="mb-2 text-[13.5px] font-medium">In {outfits.length} outfit{outfits.length > 1 ? 's' : ''}</p><div className="flex flex-wrap gap-2">{outfits.map((o) => <Badge key={o.id}>{o.name}</Badge>)}</div></div>}
         </div>
       </div>
     </Modal>
@@ -184,11 +184,11 @@ function Outfits({ onNew }: { onNew: (seed?: string[]) => void }) {
         {data.outfit_combinations.map((o) => {
           const its = o.item_ids.map((id) => data.wardrobe_items.find((i) => i.id === id)).filter(Boolean) as WardrobeItem[];
           return (
-            <article key={o.id} className="card-solid overflow-hidden p-3">
+            <article key={o.id} className="group">
               <OutfitCollage items={its} className="aspect-[4/3]" />
               <div className="p-3">
                 <div className="flex items-center gap-2">{o.occasion && <Badge tone="olive">{o.occasion}</Badge>}{o.source === 'stylist' && <Badge>From Get Styled</Badge>}</div>
-                <h3 className="h-serif mt-2 text-2xl">{o.name}</h3>
+                <h3 className="h-serif mt-2 text-[22px]">{o.name}</h3>
                 <p className="mt-1 line-clamp-2 text-[13px] text-ink/55">{its.map((i) => i.name).join(' · ')}</p>
                 <div className="mt-3 flex gap-2">
                   <Button size="sm" variant="secondary" onClick={() => setScheduling(o)}><CalendarPlus className="h-4 w-4" /> Schedule</Button>
@@ -211,34 +211,34 @@ function Intelligence() {
   const images = useItemImages();
   const r = useMemo(() => analyseWardrobe(data.wardrobe_items), [data.wardrobe_items]);
   const Thumb = ({ i, note }: { i: WardrobeItem; note: string }) => (
-    <div className="flex items-center gap-3"><SmartImage src={images[i.id]?.[0]} alt={i.name} fallbackLabel={i.name} className="h-16 w-12 shrink-0 rounded-lg" /><div className="min-w-0"><p className="truncate text-sm font-medium">{i.name}</p><p className="text-[12px] text-ink/50">{note}</p></div></div>
+    <div className="flex items-center gap-3"><SmartImage src={images[i.id]?.[0]} alt={i.name} fallbackLabel={i.name} className="h-16 w-12 shrink-0 rounded-lg" /><div className="min-w-0"><p className="truncate text-[13.5px] font-medium">{i.name}</p><p className="text-[12px] text-ink/50">{note}</p></div></div>
   );
   return (
     <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
-      <section className="card-solid p-6 lg:col-span-7">
+      <section className="glass p-6 lg:col-span-7">
         <p className="label">Missing essentials</p>
         {r.missing.length ? (
-          <ul className="mt-4 divide-y divide-mist/70">{r.missing.map((m) => (
-            <li key={m.key} className="flex items-center justify-between gap-4 py-3"><div><p className="font-semibold">{m.label}</p><p className="text-[13px] text-ink/55">{m.why}</p></div><Link href={`/discover?category=${encodeURIComponent(m.category)}`} className="shrink-0 text-[13px] font-semibold link-underline">Browse</Link></li>
+          <ul className="mt-4 divide-y divide-mist">{r.missing.map((m) => (
+            <li key={m.key} className="flex items-center justify-between gap-4 py-3"><div><p className="font-medium">{m.label}</p><p className="text-[13px] text-ink/55">{m.why}</p></div><Link href={`/discover?category=${encodeURIComponent(m.category)}`} className="shrink-0 text-[13px] font-medium link-underline">Browse</Link></li>
           ))}</ul>
-        ) : <p className="h-serif mt-3 text-3xl">All essentials covered.</p>}
+        ) : <p className="h-serif mt-3 text-[26px]">All essentials covered.</p>}
       </section>
-      <section className="card p-6 lg:col-span-5">
+      <section className="glass p-6 lg:col-span-5">
         <p className="label">Colour distribution</p>
-        <div className="mt-4 flex h-4 overflow-hidden rounded-full">{r.colours.map((c) => <div key={c.family} style={{ width: `${c.pct * 100}%`, background: FAMILY_SWATCH[c.family] }} title={`${c.family} ${Math.round(c.pct * 100)}%`} />)}</div>
+        <div className="mt-4 flex h-1.5 overflow-hidden ">{r.colours.map((c) => <div key={c.family} style={{ width: `${c.pct * 100}%`, background: FAMILY_SWATCH[c.family] }} title={`${c.family} ${Math.round(c.pct * 100)}%`} />)}</div>
         <ul className="mt-4 grid grid-cols-2 gap-2 text-[13px]">{r.colours.map((c) => <li key={c.family} className="flex items-center gap-2"><span className="h-3 w-3 rounded-full" style={{ background: FAMILY_SWATCH[c.family] }} /><span className="capitalize">{c.family}</span><span className="ml-auto tabular-nums text-ink/50">{Math.round(c.pct * 100)}%</span></li>)}</ul>
       </section>
-      <section className="card p-6 lg:col-span-4"><p className="label mb-4">Most worn</p><div className="space-y-3">{r.mostWorn.map((i) => <Thumb key={i.id} i={i} note={`${i.wear_count} wears${costPerWear(i) ? ` · ${gbp(costPerWear(i), 2)}/wear` : ''}`} />)}</div></section>
-      <section className="card p-6 lg:col-span-4"><p className="label mb-4">Underused</p>{r.underused.length ? <div className="space-y-3">{r.underused.map((i) => <Thumb key={i.id} i={i} note={`${i.wear_count} wears · last ${i.last_worn ? fmtDate(i.last_worn, { day: 'numeric', month: 'short' }) : 'never'}`} />)}</div> : <p className="text-sm text-ink/55">Everything gets worn. Impressive.</p>}</section>
-      <section className="card p-6 lg:col-span-4">
+      <section className="glass p-6 lg:col-span-4"><p className="label mb-4">Most worn</p><div className="space-y-3">{r.mostWorn.map((i) => <Thumb key={i.id} i={i} note={`${i.wear_count} wears${costPerWear(i) ? ` · ${gbp(costPerWear(i), 2)}/wear` : ''}`} />)}</div></section>
+      <section className="glass p-6 lg:col-span-4"><p className="label mb-4">Underused</p>{r.underused.length ? <div className="space-y-3">{r.underused.map((i) => <Thumb key={i.id} i={i} note={`${i.wear_count} wears · last ${i.last_worn ? fmtDate(i.last_worn, { day: 'numeric', month: 'short' }) : 'never'}`} />)}</div> : <p className="text-[13.5px] text-ink/55">Everything gets worn. Impressive.</p>}</section>
+      <section className="glass p-6 lg:col-span-4">
         <p className="label mb-4">Seasonal coverage</p>
         <div className="space-y-3">{r.seasons.map((s) => <div key={s.season}><div className="mb-1 flex justify-between text-[13px]"><span className="font-medium">{s.season}</span><span className="tabular-nums text-ink/50">{s.count}</span></div><Progress value={s.count / Math.max(1, r.total)} tone={s.gap ? 'olive' : 'ink'} />{s.gap && <p className="mt-1 text-[12px] text-[#7A5A21]">{s.gap}</p>}</div>)}</div>
       </section>
       <div className="lg:col-span-12">
         <PremiumGate feature="wardrobeReport" compact>
-          <section className="card-solid grid gap-6 p-6 md:grid-cols-2">
-            <div><p className="label mb-3">Duplication</p>{r.duplicates.length ? <ul className="space-y-2 text-sm">{r.duplicates.map((d) => <li key={d.label}><b className="font-semibold capitalize">{d.label}</b><span className="text-ink/55"> — {d.items.map((i) => i.name).join(', ')}</span></li>)}</ul> : <p className="text-sm text-ink/55">No real duplication.</p>}</div>
-            <div><p className="label mb-3">Purchase patterns</p><ul className="space-y-2 text-sm text-ink/75">{r.patterns.map((p) => <li key={p}>{p}</li>)}</ul></div>
+          <section className="glass grid gap-10 p-6 md:grid-cols-2">
+            <div><p className="label mb-3">Duplication</p>{r.duplicates.length ? <ul className="space-y-2 text-[13.5px]">{r.duplicates.map((d) => <li key={d.label}><b className="font-medium capitalize">{d.label}</b><span className="text-ink/55"> — {d.items.map((i) => i.name).join(', ')}</span></li>)}</ul> : <p className="text-[13.5px] text-ink/55">No real duplication.</p>}</div>
+            <div><p className="label mb-3">Purchase patterns</p><ul className="space-y-2 text-[13.5px] text-ink/75">{r.patterns.map((p) => <li key={p}>{p}</li>)}</ul></div>
           </section>
         </PremiumGate>
       </div>

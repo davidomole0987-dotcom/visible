@@ -37,7 +37,7 @@ export const brandFeedsDisabled = (id: string) => {
 export async function fetchBrandFeed(r: Retailer, aesthetic: string[]): Promise<Product[]> {
   if (!r.shopify_domain || brandFeedsDisabled(r.id)) return [];
   const res = await fetch(`https://${r.shopify_domain}/products.json?limit=120`, {
-    headers: { Accept: 'application/json', 'User-Agent': 'FORM-catalogue/1.0 (+https://form.style)' },
+    headers: { Accept: 'application/json', 'User-Agent': 'DVYZE-catalogue/1.0 (+https://form.style)' },
     next: { revalidate: REFRESH_SECONDS },
     signal: AbortSignal.timeout(10000),
   });
