@@ -30,7 +30,7 @@ export default function LoginPage() {
       : await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } });
     setBusy(false);
     if (res.error) { setMsg({ tone: 'err', text: res.error.message }); return; }
-    if (mode === 'signin') router.replace('/');
+    if (mode === 'signin') router.replace('/dashboard');
     else setMsg({ tone: 'ok', text: mode === 'signup' && res.data.session ? 'Account created.' : 'Check your inbox for a link to continue.' });
     if (mode === 'signup' && res.data.session) router.replace('/style?onboarding=1');
   };
@@ -46,7 +46,7 @@ export default function LoginPage() {
         {!isSupabaseConfigured ? (
           <div className="mt-6 max-w-sm rounded-2xl bg-stone/70 p-5 text-[13.5px]">
             <p>Accounts switch on when Supabase is connected. Until then DVYZE runs in demo mode in your browser.</p>
-            <Link href="/" className="mt-4 inline-flex"><Button>Open the demo</Button></Link>
+            <Link href="/dashboard" className="mt-4 inline-flex"><Button>Open the demo</Button></Link>
           </div>
         ) : (
           <form onSubmit={submit} className="mt-6 max-w-sm space-y-4">

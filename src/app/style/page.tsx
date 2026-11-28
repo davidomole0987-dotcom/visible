@@ -48,7 +48,7 @@ function StylePage() {
     await upsertSingleton('profiles', { display_name: name || null, city: city || profile.city, onboarded: true });
     toast(msg);
   };
-  const finish = async () => { await saveAll('Welcome to DVYZE'); router.replace('/'); };
+  const finish = async () => { await saveAll('Welcome to DVYZE'); router.replace('/dashboard'); };
 
   const brands = data.user_favourite_brands;
   const addBrand = async () => { const b = brandInput.trim(); if (b && !brands.some((x) => x.brand.toLowerCase() === b.toLowerCase())) await add('user_favourite_brands', { brand: b }); setBrandInput(''); };

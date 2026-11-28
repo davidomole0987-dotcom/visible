@@ -11,7 +11,7 @@ import { cx } from './ui';
 
 // Primary navigation for the signed-in app.
 export const PRIMARY_NAV = [
-  { href: '/', label: 'Home', icon: Home },
+  { href: '/dashboard', label: 'Home', icon: Home },
   { href: '/styled', label: 'Fashion AI', icon: Sparkles },
   { href: '/hot', label: 'Trend Intelligence', icon: TrendingUp },
   { href: '/discover', label: 'Recommendations', icon: Tag },
@@ -30,7 +30,7 @@ export const MORE_NAV = [
 ] as const;
 export const NAV = [...PRIMARY_NAV, ...MORE_NAV, { href: '/settings', label: 'Settings', icon: Settings }] as const;
 
-const MOBILE_TABS = ['/', '/styled', '/discover', '/wardrobe'];
+const MOBILE_TABS = ['/dashboard', '/styled', '/discover', '/wardrobe'];
 
 const isActive = (path: string, href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
 
@@ -52,12 +52,12 @@ export function Shell({ children }: { children: ReactNode }) {
   const [more, setMore] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => { if (MORE_NAV.some((n) => isActive(path, n.href))) setMoreOpen(true); }, [path]);
-  const bare = path.startsWith('/login') || path.startsWith('/welcome');
+  const bare = path === '/' || path.startsWith('/login') || path.startsWith('/welcome');
 
   useEffect(() => { try { setCollapsed(localStorage.getItem('form:ui:collapsed') === '1'); } catch {} }, []);
   useEffect(() => setMore(false), [path]);
   useEffect(() => {
-    if (ready && authRequired && !bare) router.replace('/welcome');
+    if (ready && authRequired && !bare) router.replace('/');
     if (ready && mode === 'supabase' && !authRequired && data.profiles[0] && !data.profiles[0].onboarded && path !== '/style') router.replace('/style?onboarding=1');
   }, [ready, authRequired, bare, router, mode, data.profiles, path]);
 
@@ -71,7 +71,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {/* Desktop sidebar */}
       <aside className={cx('glass-bar fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-white/70 shadow-[0.5px_0_0_rgba(28,28,26,0.07)] transition-[width] duration-300 lg:flex', collapsed ? 'w-[68px]' : 'w-[220px]')}>
         <div className={cx('flex h-[88px] items-center', collapsed ? 'justify-center' : 'justify-between pl-6 pr-3')}>
-          <Link href="/" aria-label="DVYZE home">{collapsed ? <span className="text-[20px] font-extrabold tracking-[-0.04em]">D</span> : <Wordmark sub className="text-[24px]" />}</Link>
+          <Link href="/dashboard" aria-label="DVYZE home">{collapsed ? <span className="text-[20px] font-extrabold tracking-[-0.04em]">D</span> : <Wordmark sub className="text-[24px]" />}</Link>
           {!collapsed && <button onClick={toggle} aria-label="Collapse sidebar" className="rounded-[8px] p-2 text-ink/30 hover:bg-white/50 hover:text-ink"><PanelLeftClose className="h-4 w-4" strokeWidth={1.5} /></button>}
         </div>
         <nav className="flex-1 overflow-y-auto px-3 pb-4 pt-1" aria-label="Primary">
@@ -95,13 +95,13 @@ export function Shell({ children }: { children: ReactNode }) {
               <span className="mt-1 block text-ink/50">{isMember ? 'Manage membership' : 'Unlimited AI · £5.99/mo'}</span>
             </Link>
           )}
-          {!collapsed && <Link href="/welcome" className="mt-3 block px-3 text-[11.5px] text-ink/35 hover:text-ink">About DVYZE</Link>}
+          {!collapsed && <Link href="/" className="mt-3 block px-3 text-[11.5px] text-ink/35 hover:text-ink">About DVYZE</Link>}
         </div>
       </aside>
 
       {/* Mobile top bar */}
       <header className="glass-bar sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/70 px-5 shadow-[0_0.5px_0_rgba(28,28,26,0.07)] lg:hidden" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-        <Link href="/" aria-label="DVYZE home"><Wordmark className="text-[21px]" /></Link>
+        <Link href="/dashboard" aria-label="DVYZE home"><Wordmark className="text-[21px]" /></Link>
         <div className="flex items-center gap-1">
           <Link href="/saved" aria-label="Notifications" className="relative p-2.5 text-ink/60"><Bell className="h-[19px] w-[19px]" strokeWidth={1.4} />{unread > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#8A3B34]" />}</Link>
           <Link href="/style" aria-label="My Style" className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-stone font-serif text-[14px] text-ink">{(profile.display_name ?? 'D')[0]}</Link>

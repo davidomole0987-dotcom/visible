@@ -59,7 +59,7 @@ export function LandingNav() {
   const [open, setOpen] = useState(false);
   return (
     <header className="hero-enter hero-fade relative z-30 mx-auto flex h-24 max-w-[1320px] items-center justify-between px-6 sm:px-10" style={{ animationDelay: '0ms' }}>
-      <Link href="/welcome" aria-label="DVYZE — by The Vision Club"><Wordmark sub className="text-[31px] sm:text-[34px]" /></Link>
+      <Link href="/" aria-label="DVYZE — by The Vision Club"><Wordmark sub className="text-[31px] sm:text-[34px]" /></Link>
       <nav className="hidden items-center gap-10 text-[16px] font-medium text-ink/85 lg:flex" aria-label="Main">
         <div className="relative" onMouseLeave={() => setOpen(false)}>
           <button onClick={() => setOpen((o) => !o)} onMouseEnter={() => setOpen(true)} className="inline-flex items-center gap-1 hover:text-ink" aria-expanded={open}>Platform <ChevronDown className="h-4 w-4" strokeWidth={1.8} /></button>
@@ -80,7 +80,7 @@ export function LandingNav() {
       </nav>
       <div className="flex items-center gap-3">
         <Link href="/login" className="hidden h-11 items-center rounded-[12px] border border-white/90 bg-white/60 px-5 text-[15px] font-medium shadow-[0_0_0_0.5px_rgba(20,20,30,0.08)] backdrop-blur hover:bg-white sm:inline-flex">Log in</Link>
-        <Link href="/" className="inline-flex h-11 items-center gap-2 rounded-[12px] bg-ink px-5 text-[15px] font-medium text-white hover:bg-ink/85">Get started <ArrowRight className="h-4 w-4" strokeWidth={2} /></Link>
+        <Link href="/dashboard" className="inline-flex h-11 items-center gap-2 rounded-[12px] bg-ink px-5 text-[15px] font-medium text-white hover:bg-ink/85">Get started <ArrowRight className="h-4 w-4" strokeWidth={2} /></Link>
       </div>
     </header>
   );
