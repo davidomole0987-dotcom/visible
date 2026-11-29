@@ -264,8 +264,10 @@ export function LandingHero() {
 
       <div className="relative z-20 mx-auto max-w-[1320px] px-6 pt-6 text-center sm:px-10 sm:pt-10">
         <p className="hero-enter hero-up text-[13px] font-semibold uppercase tracking-[0.26em] text-ink/85 sm:text-[15px]" style={{ animationDelay: '120ms' }}>The Fashion Intelligence Platform</p>
-        <h1 className="hero-enter hero-up mt-6 mx-auto max-w-[900px] text-[clamp(2.3rem,3.6vw,3.1rem)] font-bold leading-[1.04] tracking-[-0.045em]" style={{ animationDelay: '220ms' }}>
-          Your personal fashion dashboard.<br /><span className="text-[#4D4E54]">Style, trends and shopping, <span className="whitespace-nowrap">figured out.</span></span>
+        <h1 className="hero-enter hero-up mx-auto mt-6 max-w-[660px] text-[clamp(2.3rem,3.15vw,3.1rem)] font-bold leading-[1.06] tracking-[-0.04em]" style={{ animationDelay: '220ms' }}>
+          <span className="block">Your personal fashion dashboard.</span>
+          <span className="block text-[#4D4E54]">Style, trends and shopping,</span>
+          <span className="block text-[#4D4E54]">figured out.</span>
         </h1>
         <p className="hero-enter hero-up mx-auto mt-7 max-w-[640px] text-[17px] leading-[1.55] text-ink/80 sm:text-[19px]" style={{ animationDelay: '340ms' }}>
           Your wardrobe, an AI stylist, live trend intelligence and recommendations ranked for you, not for commission. All in one place.
@@ -274,8 +276,8 @@ export function LandingHero() {
       </div>
 
       {/* Floating cards — desktop */}
-      <Floating className="absolute left-[4.5%] top-[188px] z-10 hidden xl:block" enter="left" delay={620} floatDelay={0} pose="perspective(1200px) rotateY(14deg) rotateZ(3deg)"><TrendingCard /></Floating>
-      <Floating className="absolute right-[4.5%] top-[160px] z-10 hidden xl:block" enter="right" delay={720} floatDelay={1400} pose="perspective(1200px) rotateY(-14deg) rotateZ(3deg)"><WeatherCard /></Floating>
+      <Floating className="absolute left-[1.5%] top-[188px] z-10 hidden xl:block 2xl:left-[4.5%]" enter="left" delay={620} floatDelay={0} pose="perspective(1200px) rotateY(14deg) rotateZ(3deg)"><div className="hero-card-scale origin-top-left"><TrendingCard /></div></Floating>
+      <Floating className="absolute right-[1.5%] top-[160px] z-10 hidden xl:block 2xl:right-[4.5%]" enter="right" delay={720} floatDelay={1400} pose="perspective(1200px) rotateY(-14deg) rotateZ(3deg)"><div className="hero-card-scale origin-top-right"><WeatherCard /></div></Floating>
 
       {/* Dashboard + lower cards */}
       <div className="relative z-10 mx-auto mt-14 max-w-[1320px] px-4 sm:mt-16 sm:px-10">
