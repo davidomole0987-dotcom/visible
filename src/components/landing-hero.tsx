@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   ArrowRight, ArrowUp, ChevronDown, Cloud, CloudSun, Sparkles, TrendingUp, LayoutDashboard, Tag, Newspaper,
-  Layers, Shirt, Plus, CalendarDays, Sun, CloudRain,
+  Layers, Shirt, Plus, CalendarDays, Sun, CloudRain, Bell,
 } from 'lucide-react';
 import { img } from '@/lib/images';
 import { SAMPLE_PRODUCTS } from '@/lib/catalogue/sample-products';
@@ -62,25 +62,23 @@ export function LandingNav() {
       <Link href="/" aria-label="DVYZE — by The Vision Club"><Wordmark sub className="text-[31px] sm:text-[34px]" /></Link>
       <nav className="hidden items-center gap-10 text-[16px] font-medium text-ink/85 lg:flex" aria-label="Main">
         <div className="relative" onMouseLeave={() => setOpen(false)}>
-          <button onClick={() => setOpen((o) => !o)} onMouseEnter={() => setOpen(true)} className="inline-flex items-center gap-1 hover:text-ink" aria-expanded={open}>Platform <ChevronDown className="h-4 w-4" strokeWidth={1.8} /></button>
+          <button onClick={() => setOpen((o) => !o)} onMouseEnter={() => setOpen(true)} className="inline-flex items-center gap-1 hover:text-ink" aria-expanded={open}>Inside DVYZE <ChevronDown className="h-4 w-4" strokeWidth={1.8} /></button>
           {open && (
             <div className="absolute left-1/2 top-full z-40 w-[340px] -translate-x-1/2 pt-3">
               <div className="grid gap-1 rounded-[18px] border border-white/80 bg-white/80 p-2 shadow-[0_30px_60px_-30px_rgba(30,32,40,0.45)] backdrop-blur-2xl">
-                {[[Sparkles, 'Fashion AI', 'A stylist that knows your wardrobe', '#features'], [TrendingUp, 'Trend Intelligence', 'What’s moving, and why it matters', '#features'], [Tag, 'Recommendations', 'Ranked for you, never for commission', '#features'], [Shirt, 'My Wardrobe', 'Everything you own, organised', '#features']].map(([Icon, t, d, h]) => {
-                  const I = Icon as typeof Sparkles;
-                  return <a key={t as string} href={h as string} className="flex gap-3 rounded-[12px] p-3 hover:bg-white"><I className="mt-0.5 h-4 w-4 text-ink/60" strokeWidth={1.6} /><span><span className="block text-[14px] font-semibold">{t as string}</span><span className="block text-[12.5px] font-normal text-ink/55">{d as string}</span></span></a>;
-                })}
+                {INSIDE.map(([Icon, t, d, h]) => (
+                  <a key={t} href={h} onClick={() => setOpen(false)} className="flex gap-3 rounded-[12px] p-3 hover:bg-white"><Icon className="mt-0.5 h-4 w-4 text-ink/60" strokeWidth={1.6} /><span><span className="block text-[14px] font-semibold">{t}</span><span className="block text-[12.5px] font-normal text-ink/55">{d}</span></span></a>
+                ))}
               </div>
             </div>
           )}
         </div>
-        <a href="#different" className="hover:text-ink">Solutions</a>
-        <a href="#features" className="hover:text-ink">Resources</a>
-        <a href="#membership" className="hover:text-ink">Pricing</a>
+        <a href="#features" className="hover:text-ink">Features</a>
+        <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="hover:text-ink">The Vision Club</a>
       </nav>
       <div className="flex items-center gap-3">
-        <Link href="/login" className="hidden h-11 items-center rounded-[12px] border border-white/90 bg-white/60 px-5 text-[15px] font-medium shadow-[0_0_0_0.5px_rgba(20,20,30,0.08)] backdrop-blur hover:bg-white sm:inline-flex">Log in</Link>
-        <Link href="/dashboard" className="inline-flex h-11 items-center gap-2 rounded-[12px] bg-ink px-5 text-[15px] font-medium text-white hover:bg-ink/85">Get started <ArrowRight className="h-4 w-4" strokeWidth={2} /></Link>
+        <Link href="/login" className="hidden h-11 items-center rounded-[12px] border border-white/90 bg-white/60 px-5 text-[15px] font-medium shadow-[0_0_0_0.5px_rgba(20,20,30,0.08)] backdrop-blur hover:bg-white sm:inline-flex">Sign in</Link>
+        <Link href="/dashboard" className="inline-flex h-11 items-center gap-2 rounded-[12px] bg-ink px-5 text-[15px] font-medium text-white hover:bg-ink/85">Join the club <ArrowRight className="h-4 w-4" strokeWidth={2} /></Link>
       </div>
     </header>
   );
@@ -110,6 +108,22 @@ const layeredLine = (w: Weather | null) => {
   return t < 6 ? 'A warm coat and a knit underneath today.' : t < 14 ? 'A layered look is recommended today.' : t < 19 ? 'Light layers you can take off today.' : 'Keep it light and breathable today.';
 };
 
+export const DISCORD_URL = 'https://discord.gg/Nhv77BUKth';
+const INSIDE = [
+  [Layers, 'Wardrobe intelligence', 'Know what you own and what you’re missing', '#feature-1'],
+  [CalendarDays, 'Event-ready', 'Every occasion planned from your wardrobe', '#feature-2'],
+  [Sparkles, 'Fashion AI', 'A stylist that knows your clothes', '#feature-3'],
+  [TrendingUp, 'Trend radar', 'What’s moving, and if it’s for you', '#feature-4'],
+  [Bell, 'Restock alerts', 'Your size, the second it’s back', '#feature-5'],
+  [Tag, 'Budget', 'Look good without the overdraft', '#feature-6'],
+] as const;
+
+/** Official brand logos go in /public/brand/logos and are listed here. Until then the name is set in type. */
+const BRAND_LOGOS: Record<string, string | undefined> = {
+  // COS: '/brand/logos/cos.svg',
+  // ARKET: '/brand/logos/arket.svg',
+};
+
 /* ─── Cards ─────────────────────────────────────────────────── */
 
 function TrendingCard() {
@@ -124,8 +138,10 @@ function TrendingCard() {
         {knit.map((p) => (
           <div key={p.id}>
             <SmartImage src={p.image_url} alt={p.name} className="aspect-square !rounded-[12px] bg-white/80" />
-            <p className="mt-2 text-[13px] font-bold leading-none">{p.brand}</p>
-            <p className="mt-1 text-[12px] text-ink/55">£{(p.sale_price ?? p.price).toFixed(p.price % 1 ? 2 : 0)}</p>
+            {BRAND_LOGOS[p.brand]
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={BRAND_LOGOS[p.brand]} alt={p.brand} className="mt-2 h-3.5 w-auto object-contain object-left" />
+              : <p className="mt-2 text-[13px] font-bold leading-none">{p.brand.replace(' Edit', '')}</p>}
           </div>
         ))}
       </div>

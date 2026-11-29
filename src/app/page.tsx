@@ -6,16 +6,10 @@ import { PLANS, PREMIUM_FEATURES } from '@/lib/config';
 import { SmartImage, cx } from '@/components/ui';
 import { Wordmark } from '@/components/shell';
 import { Parallax, Reveal } from '@/components/motion';
-import { LandingHero } from '@/components/landing-hero';
+import { LandingHero, DISCORD_URL } from '@/components/landing-hero';
+import { LandingFeatures } from '@/components/landing-features';
 
-const FEATURES = [
-  { icon: Shirt, kicker: 'My Wardrobe', title: 'Everything you own, finally organised.', body: 'Photograph a piece, paste a link or type it in. DVYZE tracks wear, cost per wear, colour balance and the gaps worth filling — so your next purchase is a considered one.', image: img.rackWarm, detail: ['16 pieces', '£6.36 avg cost per wear', '1 gap: a formal suit'] },
-  { icon: Sparkles, kicker: 'Get Styled', title: 'A stylist that only uses what’s in your wardrobe.', body: 'Ask what to wear to a wedding, a date or a Tuesday. Outfits are built from your own pieces, the weather where you are and your taste — with clear reasons why they work.', image: img.tanJacketWall, detail: ['Suede trucker jacket', 'Oxford shirt', 'Straight selvedge denim'] },
-  { icon: Flame, kicker: 'What’s Hot', title: 'Fashion news, filtered for you.', body: 'Runway shifts, collaborations and red-carpet moments, summarised and linked to the source — each with a note on what it actually means for your wardrobe.', image: img.suitsHats, detail: ['Chocolate & brown · established', 'Jewel tones · emerging', 'Shirtless suiting · declining'] },
-  { icon: Compass, kicker: 'Discover', title: 'Ranked for you. Never for commission.', body: 'Every product is scored on your style, what you already own, your budget, current trends and versatility. Sponsored placements are labelled and never move the order.', image: img.leatherJacket, detail: ['Style 25%', 'Wardrobe fit 25%', 'Budget 20%'] },
-  { icon: Wallet, kicker: 'My Budget', title: 'Spend with intention.', body: 'A monthly allowance, savings goals and a Purchase Adviser that answers Buy, Wait or Skip — based on your budget and what’s already hanging up.', image: img.blueSuit, detail: ['£131 left this month', 'Savings goal: wedding suit', 'Verdict: WAIT'] },
-  { icon: CalendarDays, kicker: 'Outfit Calendar', title: 'Plan the week. Pack the trip.', body: 'Schedule looks, prepare for occasions and build packing lists. DVYZE notices what’s coming up and flags anything you don’t have yet.', image: img.denimPlatform, detail: ['Wedding in 3 weeks', 'Birthday dinner — sorted', 'Lisbon — packing list'] },
-];
+
 
 const STRIP = [img.blackCoatPavement, img.tieStreet, img.greenGarden, img.storefrontWalk, img.coatShoulder, img.hallway, img.crosswalk, img.bwSuit];
 
@@ -53,25 +47,7 @@ export default function Welcome() {
       </section>
 
       {/* Features */}
-      <section id="features" className="mx-auto mt-36 max-w-6xl scroll-mt-28 space-y-32 px-5 sm:px-8">
-        {FEATURES.map((f, i) => (
-          <div key={f.kicker} className={cx('grid items-center gap-10 lg:grid-cols-2 lg:gap-20', i % 2 && 'lg:[&>*:first-child]:order-2')}>
-            <Reveal className="relative">
-              <Parallax strength={30}><SmartImage src={f.image} alt="" className="aspect-[4/5] w-full rounded-[16px]" imgClassName="scale-[1.06]" /></Parallax>
-              <div className="glass absolute -bottom-6 right-4 w-[min(280px,80%)] p-5 sm:-right-6">
-                <p className="label flex items-center gap-2"><f.icon className="h-3.5 w-3.5" strokeWidth={1.5} /> {f.kicker}</p>
-                <ul className="mt-3 space-y-1.5 text-[13px] text-ink/75">{f.detail.map((d) => <li key={d} className="flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-ink/40" />{d}</li>)}</ul>
-              </div>
-            </Reveal>
-            <Reveal delay={120}>
-              <p className="label">{f.kicker}</p>
-              <h3 className="font-bold tracking-[-0.035em] mt-5 text-[clamp(2rem,3.6vw,3rem)] leading-[1.05]">{f.title}</h3>
-              <p className="mt-5 max-w-md text-[16px] leading-relaxed text-ink/60">{f.body}</p>
-              <Link href="/dashboard" className="mt-8 inline-flex items-center gap-1.5 text-[14px] link-underline">Try it in the demo <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} /></Link>
-            </Reveal>
-          </div>
-        ))}
-      </section>
+      <LandingFeatures />
 
       {/* Membership */}
       <section id="membership" className="mx-auto mt-40 max-w-6xl scroll-mt-28 px-5 sm:px-8">
@@ -110,8 +86,9 @@ export default function Welcome() {
         <Wordmark sub className="text-[30px]" />
         <div className="flex gap-6 text-[13px] text-ink/50">
           <a href="#features" className="hover:text-ink">Features</a>
-          <a href="#membership" className="hover:text-ink">Membership</a>
+          <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="hover:text-ink">The Vision Club</a>
           <Link href="/login" className="hover:text-ink">Sign in</Link>
+          <Link href="/dashboard" className="hover:text-ink">Join us</Link>
         </div>
         <p className="text-[12px] text-ink/40">© {new Date().getFullYear()} The Vision Club</p>
       </footer>
