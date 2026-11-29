@@ -5,7 +5,7 @@ import {
   ArrowRight, ArrowUp, Bell, BellRing, CalendarDays, Check, CircleDashed, Compass, Layers, MessageCircle,
   PoundSterling, Search, Shirt, Sparkles, Sunrise, TrendingUp, Wallet, X,
 } from 'lucide-react';
-import { img } from '@/lib/images';
+import { img, prod } from '@/lib/images';
 import { SmartImage, cx } from './ui';
 import { Reveal } from './motion';
 
@@ -27,7 +27,7 @@ function Tag({ children, tone = 'light' }: { children: ReactNode; tone?: 'light'
 
 /* ─── 1. Wardrobe gap finder ──────────────────────────────────── */
 function GapFinderPanel() {
-  const owned = [img.suedeJacket, img.whiteShirt, img.knit, img.jeansHanger, img.brownCoat, img.chelsea, img.whiteSneaker, img.watchLeather];
+  const owned = [prod.denimJacket, prod.buckleCoat, prod.trousersDetail, prod.indigoFlares, prod.loafers, prod.sunglasses, img.whiteShirt, img.whiteSneaker];
   return (
     <Panel>
       <div className="flex items-center justify-between"><p className="flex items-center gap-2 text-[14px] font-semibold"><Shirt className="h-4 w-4" strokeWidth={1.6} />Your wardrobe</p><span className="text-[12px] text-ink/50">16 pieces · £2,944 invested</span></div>
@@ -73,7 +73,7 @@ function EventPanel() {
           <Tag tone="dark">5 days</Tag>
         </div>
         <p className="mt-4 text-[12px] font-semibold uppercase tracking-[0.1em] text-ink/50">From your wardrobe</p>
-        <div className="mt-2 grid grid-cols-4 gap-2">{[img.whiteShirt, img.greyWall, img.chelsea, img.watchLeather].map((s, i) => <SmartImage key={i} src={s} alt="" className="aspect-[4/5] !rounded-[10px]" />)}</div>
+        <div className="mt-2 grid grid-cols-4 gap-2">{[prod.trousersLook, prod.buckleCoat, prod.loafers, prod.sunglasses].map((s, i) => <SmartImage key={i} src={s} alt="" className="aspect-[4/5] !rounded-[10px]" />)}</div>
         <div className="mt-3 flex items-center justify-between gap-3 rounded-[12px] bg-[#F2E8D6]/70 px-3.5 py-2.5">
           <p className="text-[13px] text-[#5E4519]"><span className="font-semibold">Missing:</span> a tailored suit. Three picks within budget.</p>
           <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-semibold text-[#5E4519]">See picks <ArrowRight className="h-3.5 w-3.5" /></span>
@@ -90,11 +90,11 @@ function StylistPanel() {
       <p className="flex items-center gap-2 text-[14px] font-semibold"><Sparkles className="h-4 w-4" strokeWidth={1.6} />Fashion AI</p>
       <div className="mt-4 flex justify-end"><p className="max-w-[80%] rounded-[16px] rounded-br-[4px] bg-ink px-4 py-2.5 text-[13.5px] text-white">First date Friday, rooftop bar. What do I wear?</p></div>
       <div className="mt-3 max-w-[92%] rounded-[16px] rounded-bl-[4px] bg-white/80 px-4 py-3 text-[13.5px] leading-relaxed text-ink/80">
-        It’ll be 11° up there. Go black roll-neck, charcoal pleated trousers and your suede Chelseas — sharp without trying. You’ve only worn that roll-neck three times; this is its moment.
+        It’ll be 11° up there. Your buckle-collar coat over the black tailored trousers, burgundy loafers and the metal shades till the sun’s down. Sharp without trying, and you’ve only worn that coat twice.
       </div>
-      <div className="mt-3 grid grid-cols-4 gap-2">{[img.blackSweater, img.greyWall, img.chelsea, img.watchLeather].map((s, i) => <SmartImage key={i} src={s} alt="" className="aspect-[4/5] !rounded-[10px]" />)}</div>
+      <div className="mt-3 grid grid-cols-4 gap-2">{[prod.buckleCoat, prod.trousersDetail, prod.loafers, prod.sunglasses].map((s, i) => <SmartImage key={i} src={s} alt="" className="aspect-[4/5] !rounded-[10px]" />)}</div>
       <div className="mt-3 flex flex-wrap gap-2"><Tag>All from your wardrobe</Tag><Tag>Weather-aware</Tag><Tag><Check className="h-3 w-3" strokeWidth={2.4} />Saved to Friday</Tag></div>
-      <div className="mt-4 flex items-center gap-2 rounded-full border border-white/80 bg-white/80 py-2 pl-4 pr-2"><span className="flex-1 text-[13px] text-ink/45">What goes with my camel coat?</span><span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-white"><ArrowUp className="h-4 w-4" strokeWidth={2} /></span></div>
+      <div className="mt-4 flex items-center gap-2 rounded-full border border-white/80 bg-white/80 py-2 pl-4 pr-2"><span className="flex-1 text-[13px] text-ink/45">What goes with the flared denim?</span><span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-white"><ArrowUp className="h-4 w-4" strokeWidth={2} /></span></div>
     </Panel>
   );
 }
@@ -105,16 +105,16 @@ function TrendPanel() {
     <Panel>
       <div className="flex items-center justify-between"><p className="flex items-center gap-2 text-[14px] font-semibold"><TrendingUp className="h-4 w-4" strokeWidth={1.6} />Trend radar</p><span className="text-[12px] text-ink/50">Updated hourly</span></div>
       <Tile className="mt-4 grid grid-cols-[110px_1fr] gap-4">
-        <SmartImage src={img.knit} alt="" className="aspect-[4/5] !rounded-[12px]" />
+        <SmartImage src={prod.indigoFlares} alt="" className="aspect-[4/5] !rounded-[12px]" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2"><Tag tone="dark"><ArrowUp className="h-3 w-3" strokeWidth={2.4} />Rising</Tag><span className="text-[11.5px] text-ink/45">New drop</span></div>
-          <p className="mt-2 text-[16px] font-bold leading-snug">The slim-fit henley is back</p>
-          <p className="mt-1 text-[12.5px] leading-snug text-ink/55">Brands you follow just dropped it in three colourways.</p>
-          <div className="mt-3 flex items-center gap-1.5">{['#5B3D2B', '#E9E2D6', '#2A2C33'].map((c) => <span key={c} className="h-5 w-5 rounded-full border-2 border-white shadow-[0_0_0_0.5px_rgba(20,20,30,0.2)]" style={{ background: c }} />)}<span className="ml-1 text-[11.5px] text-ink/50">3 colours</span></div>
+          <p className="mt-2 text-[16px] font-bold leading-snug">Flared denim is back</p>
+          <p className="mt-1 text-[12.5px] leading-snug text-ink/55">Raw hems, a kick at the ankle, worn with loafers.</p>
+          <div className="mt-3 flex items-center gap-1.5">{['#2E4560', '#E6DCCB', '#8B8D91'].map((c) => <span key={c} className="h-5 w-5 rounded-full border-2 border-white shadow-[0_0_0_0.5px_rgba(20,20,30,0.2)]" style={{ background: c }} />)}<span className="ml-1 text-[11.5px] text-ink/50">Indigo · ecru · grey</span></div>
         </div>
       </Tile>
       <ul className="mt-3 divide-y divide-ink/[0.07] rounded-[16px] border border-white/80 bg-white/75 px-4 text-[13px]">
-        {[['Brown everything', 'Established', 'Works with 9 of your pieces'], ['Half-zip knits', 'Rising', 'You don’t own one yet'], ['Shirtless suiting', 'Cooling', 'Skip it']].map(([t, s, n]) => (
+        {[['Burgundy loafers', 'Established', 'Works with 9 of your pieces'], ['Half-zip knits', 'Rising', 'You don’t own one yet'], ['Shirtless suiting', 'Cooling', 'Skip it']].map(([t, s, n]) => (
           <li key={t} className="flex items-center justify-between gap-3 py-2.5"><span><span className="font-semibold">{t}</span><span className="block text-[11.5px] text-ink/45">{n}</span></span><span className="text-[12px] font-semibold text-ink/70">{s}</span></li>
         ))}
       </ul>
@@ -127,11 +127,11 @@ function AlertsPanel() {
   return (
     <Panel>
       <p className="flex items-center gap-2 text-[14px] font-semibold"><Bell className="h-4 w-4" strokeWidth={1.6} />Watching</p>
-      <div className="mt-4 flex items-center gap-2 rounded-[14px] border border-white/80 bg-white/80 px-3.5 py-2.5 text-[12.5px] text-ink/50"><Search className="h-4 w-4" strokeWidth={1.6} /><span className="truncate">cos.com/en-gb/men/…/suede-overshirt</span></div>
+      <div className="mt-4 flex items-center gap-2 rounded-[14px] border border-white/80 bg-white/80 px-3.5 py-2.5 text-[12.5px] text-ink/50"><Search className="h-4 w-4" strokeWidth={1.6} /><span className="truncate">zara.com/uk/en/…/denim-clip-jacket</span></div>
       <Tile className="mt-3 flex gap-4">
-        <SmartImage src={img.suedeJacket} alt="" className="aspect-[4/5] w-24 shrink-0 !rounded-[12px]" />
+        <SmartImage src={prod.denimJacket} alt="" className="aspect-[4/5] w-24 shrink-0 !rounded-[12px]" />
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-bold leading-snug">Suede overshirt</p>
+          <p className="text-[15px] font-bold leading-snug">Denim clip-fastening jacket</p>
           <p className="mt-0.5 text-[12.5px] text-ink/55">Sold out in M</p>
           <div className="mt-3 flex flex-wrap gap-1.5">{['S', 'M', 'L', 'XL'].map((s) => <span key={s} className={cx('flex h-7 w-9 items-center justify-center rounded-[8px] text-[12px] font-semibold', s === 'M' ? 'bg-ink text-white' : 'bg-white text-ink/35 line-through')}>{s}</span>)}</div>
           <p className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold"><BellRing className="h-3.5 w-3.5" strokeWidth={1.8} />Notify me in M</p>
@@ -139,7 +139,7 @@ function AlertsPanel() {
       </Tile>
       <div className="mt-3 flex items-center gap-3 rounded-[16px] bg-ink px-4 py-3 text-white shadow-[0_20px_40px_-20px_rgba(20,20,30,0.6)]">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15"><BellRing className="h-4 w-4" strokeWidth={1.8} /></span>
-        <div className="min-w-0"><p className="text-[13px] font-semibold">Back in stock — your size</p><p className="truncate text-[11.5px] text-white/60">Suede overshirt · M · just now</p></div>
+        <div className="min-w-0"><p className="text-[13px] font-semibold">Back in stock — your size</p><p className="truncate text-[11.5px] text-white/60">Denim clip-fastening jacket · M · just now</p></div>
       </div>
     </Panel>
   );

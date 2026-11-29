@@ -114,3 +114,16 @@ export const CATEGORY_IMAGE: Record<string, string> = {
   Accessories: img.watchLeather,
   Bags: img.streetBag,
 };
+
+// Product photography supplied by DVYZE for the public landing page.
+export const prod = {
+  denimJacket: '/brand/products/denim-clip-jacket.jpg',
+  trousersLook: '/brand/products/black-trousers-look.jpg',
+  trousersDetail: '/brand/products/black-trousers-detail.jpg',
+  buckleCoat: '/brand/products/buckle-collar-coat.jpg',
+  sunglasses: '/brand/products/metal-sunglasses.jpg',
+  indigoFlares: '/brand/products/indigo-flares.jpg',
+  ecruFlares: '/brand/products/ecru-flares-look.jpg',
+  loafers: '/brand/products/burgundy-loafers.jpg',
+  greyFlares: '/brand/products/grey-flares-loafers.jpg',
+};

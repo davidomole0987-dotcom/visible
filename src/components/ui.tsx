@@ -1,6 +1,6 @@
 'use client';
 import { clsx } from 'clsx';
-import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { X, Loader2 } from 'lucide-react';
 
 export const cx = clsx;
@@ -160,7 +160,14 @@ export function ScoreRing({ score, size }: { score: number; size?: number }) {
 /** Image with a quiet shimmer while loading and a typographic fallback. */
 export function SmartImage({ src, alt, className, fallbackLabel, imgClassName }: { src?: string | null; alt: string; className?: string; fallbackLabel?: string; imgClassName?: string }) {
   const [state, setState] = useState<'loading' | 'ok' | 'error'>(src ? 'loading' : 'error');
-  useEffect(() => setState(src ? 'loading' : 'error'), [src]);
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (!src) { setState('error'); return; }
+    // An image can finish loading before React attaches onLoad (cache, fast network): check directly.
+    const el = ref.current;
+    if (el?.complete) setState(el.naturalWidth > 0 ? 'ok' : 'error');
+    else setState('loading');
+  }, [src]);
   return (
     <div className={cx(/\babsolute\b/.test(className ?? '') ? '' : 'relative', !/\brounded/.test(className ?? '') && 'rounded-[10px]', 'overflow-hidden bg-[#E9E8E6] [transform:translateZ(0)]', className)}>
       {state === 'loading' && <div className="absolute inset-0 shimmer" />}
@@ -171,7 +178,7 @@ export function SmartImage({ src, alt, className, fallbackLabel, imgClassName }:
         </div>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src!} alt={alt} loading="lazy" decoding="async" onLoad={() => setState('ok')} onError={() => setState('error')} className={cx('h-full w-full object-cover transition-[opacity,transform] duration-[900ms] ease-out', state === 'ok' ? 'opacity-100' : 'opacity-0', imgClassName)} />
+        <img ref={ref} src={src!} alt={alt} loading="lazy" decoding="async" onLoad={() => setState('ok')} onError={() => setState('error')} className={cx('h-full w-full object-cover transition-[opacity,transform] duration-[900ms] ease-out', state === 'ok' ? 'opacity-100' : 'opacity-0', imgClassName)} />
       )}
     </div>
   );

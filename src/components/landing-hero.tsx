@@ -6,8 +6,7 @@ import {
   ArrowRight, ArrowUp, ChevronDown, Cloud, CloudSun, Sparkles, TrendingUp, LayoutDashboard, Tag, Newspaper,
   Layers, Shirt, Plus, CalendarDays, Sun, CloudRain, Bell,
 } from 'lucide-react';
-import { img } from '@/lib/images';
-import { SAMPLE_PRODUCTS } from '@/lib/catalogue/sample-products';
+import { img, prod } from '@/lib/images';
 import { TREND_STORIES } from '@/lib/catalogue/trend-stories';
 import { fetchWeather, type Weather } from '@/lib/integrations/weather';
 import { SmartImage, cx } from './ui';
@@ -20,8 +19,6 @@ import { Wordmark } from './shell';
    Trend momentum is qualitative (editorial stage), never invented %.
    ════════════════════════════════════════════════════════════════ */
 
-const knit = ['ARKET', 'COS', 'ASOS Edit'].map((b) => SAMPLE_PRODUCTS.find((p) => p.brand === b && (p.category === 'Knitwear' || p.category === 'Shoes & boots'))!).filter(Boolean);
-const recs = [SAMPLE_PRODUCTS[1], SAMPLE_PRODUCTS[14], SAMPLE_PRODUCTS[4], SAMPLE_PRODUCTS[9]];
 const keyTrend = TREND_STORIES.find((s) => s.trend === 'Chocolate & brown')!;
 const news = TREND_STORIES[0];
 const STAGE_LABEL: Record<string, string> = { emerging: 'Emerging', established: 'Rising', viral: 'Viral', seasonal: 'Seasonal', declining: 'Cooling' };
@@ -126,22 +123,25 @@ const BRAND_LOGOS: Record<string, string | undefined> = {
 
 /* ─── Cards ─────────────────────────────────────────────────── */
 
+const TRENDING = [
+  { src: prod.indigoFlares, logo: '/brand/logos/cos.png', brand: 'COS', h: 'h-[13px]' },
+  { src: prod.ecruFlares, logo: '/brand/logos/aime-leon-dore.png', brand: 'Aimé Leon Dore', h: 'h-[12px]' },
+  { src: prod.greyFlares, logo: '/brand/logos/uniqlo.png', brand: 'UNIQLO', h: 'h-[22px]' },
+];
 function TrendingCard() {
   return (
     <Glass className="w-[330px] p-5">
       <p className="flex items-center gap-2 text-[13px] font-medium uppercase tracking-[0.04em] text-ink/70"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90"><TrendingUp className="h-4 w-4" strokeWidth={1.8} /></span>Trending</p>
       <div className="mt-3 flex items-start justify-between gap-3">
-        <p className="text-[19px] font-bold leading-[1.2] tracking-[-0.02em]">Brown and texture are gaining momentum.</p>
+        <p className="text-[19px] font-bold leading-[1.2] tracking-[-0.02em]">Flared denim is gaining momentum.</p>
         <Pill><ArrowUp className="h-3 w-3" strokeWidth={2.4} />Rising</Pill>
       </div>
       <div className="mt-4 grid grid-cols-3 gap-2.5">
-        {knit.map((p) => (
-          <div key={p.id}>
-            <SmartImage src={p.image_url} alt={p.name} className="aspect-square !rounded-[12px] bg-white/80" />
-            {BRAND_LOGOS[p.brand]
-              // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={BRAND_LOGOS[p.brand]} alt={p.brand} className="mt-2 h-3.5 w-auto object-contain object-left" />
-              : <p className="mt-2 text-[13px] font-bold leading-none">{p.brand.replace(' Edit', '')}</p>}
+        {TRENDING.map((t) => (
+          <div key={t.brand}>
+            <SmartImage src={t.src} alt={`Flared jeans — ${t.brand}`} className="aspect-[4/5] !rounded-[12px] bg-white/80" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={t.logo} alt={t.brand} className={cx('mt-2.5 w-auto object-contain object-left', t.h)} />
           </div>
         ))}
       </div>
@@ -157,7 +157,7 @@ function WeatherCard() {
       <p className="flex items-center gap-2.5 text-[19px] font-bold tracking-[-0.02em]"><Icon className="h-6 w-6" strokeWidth={1.6} />London{w ? ` · ${Math.round(w.temp)}°C` : ''}</p>
       <p className="mt-2 text-[14px] leading-snug text-ink/60">{layeredLine(w)}</p>
       <div className="mt-4 grid grid-cols-3 gap-2.5">
-        {[img.blackSweater, img.knit, img.greyWall].map((src, i) => <SmartImage key={i} src={src} alt="" className="aspect-[4/5] !rounded-[12px] bg-white/80" />)}
+        {[prod.denimJacket, prod.buckleCoat, prod.indigoFlares].map((src, i) => <SmartImage key={i} src={src} alt="" className="aspect-[4/5] !rounded-[12px] bg-white/80" />)}
       </div>
     </Glass>
   );
@@ -168,8 +168,8 @@ function WardrobeCard() {
     <Glass className="w-[230px] p-5">
       <p className="flex items-center gap-2 text-[14px] font-semibold"><Shirt className="h-4 w-4" strokeWidth={1.6} />Your Wardrobe</p>
       <div className="mt-4 grid grid-cols-2 gap-2.5">
-        <SmartImage src={img.suedeJacket} alt="" className="aspect-square !rounded-[12px]" />
-        <SmartImage src={img.jeansHanger} alt="" className="aspect-square !rounded-[12px]" />
+        <SmartImage src={prod.denimJacket} alt="" className="aspect-square !rounded-[12px]" />
+        <SmartImage src={prod.trousersDetail} alt="" className="aspect-square !rounded-[12px]" />
         <Link href="/wardrobe?add=1" aria-label="Add to wardrobe" className="flex aspect-square items-center justify-center rounded-[12px] bg-white/70 text-ink/60 hover:bg-white"><Plus className="h-5 w-5" strokeWidth={1.4} /></Link>
       </div>
     </Glass>
@@ -230,9 +230,9 @@ function DashboardWindow() {
             <div className="relative overflow-hidden rounded-[20px] border border-white/80 bg-white/70 p-5">
               <p className="text-[14px] font-semibold">This Week’s Key Trend</p>
               <div className="relative z-10 mt-2 flex items-center gap-2.5"><p className="text-[28px] font-bold tracking-[-0.03em]">Brown</p><Pill><ArrowUp className="h-3 w-3" strokeWidth={2.4} />{STAGE_LABEL[keyTrend.trend_stage]}</Pill></div>
-              <p className="relative z-10 mt-1 max-w-[210px] text-[14px] leading-snug text-ink/60">The neutral of the season across menswear right now.</p>
+              <p className="relative z-10 mt-1 max-w-[210px] text-[14px] leading-snug text-ink/60">Burgundy loafers, chocolate suede, espresso leather.</p>
               <Link href="/hot" className="relative z-10 mt-4 inline-flex h-10 items-center gap-2 rounded-[11px] bg-ink px-4 text-[13.5px] font-semibold text-white">Explore the trend <ArrowRight className="h-4 w-4" strokeWidth={2} /></Link>
-              <SmartImage src={img.brownKnit} alt="" className="absolute -right-2 bottom-0 top-3 w-[44%] !rounded-[16px]" />
+              <SmartImage src={prod.loafers} alt="" className="absolute -right-2 bottom-0 top-3 w-[44%] !rounded-[16px]" />
             </div>
             <div className="rounded-[20px] border border-white/80 bg-white/70 p-5">
               <p className="text-[14px] font-semibold">Trend Momentum</p>
@@ -247,7 +247,7 @@ function DashboardWindow() {
             <div className="rounded-[20px] border border-white/80 bg-white/70 p-5">
               <p className="text-[14px] font-semibold">Fashion News</p>
               <a href={news.source_url} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center gap-4">
-                <SmartImage src={news.image} alt="" className="h-[92px] w-[130px] shrink-0 !rounded-[12px]" />
+                <SmartImage src={prod.buckleCoat} alt="" className="h-[92px] w-[130px] shrink-0 !rounded-[12px]" />
                 <span className="min-w-0">
                   <span className="flex items-center gap-1.5 text-[12px] text-ink/55"><span className="h-1.5 w-1.5 rounded-full bg-ink/40" />{news.kind}</span>
                   <span className="mt-1 line-clamp-2 block text-[15px] font-bold leading-snug tracking-[-0.01em]">{news.headline}</span>
@@ -259,7 +259,7 @@ function DashboardWindow() {
             <div className="rounded-[20px] border border-white/80 bg-white/70 p-5">
               <p className="text-[14px] font-semibold">Your Recommendations</p>
               <div className="mt-3 flex items-center gap-2.5">
-                {recs.map((p) => <SmartImage key={p.id} src={p.image_url} alt={p.name} className="aspect-[4/5] flex-1 !rounded-[12px]" />)}
+                {[prod.sunglasses, prod.loafers, prod.trousersLook, prod.ecruFlares].map((src) => <SmartImage key={src} src={src} alt="" className="aspect-[4/5] flex-1 !rounded-[12px]" />)}
                 <ArrowRight className="h-4 w-4 shrink-0 text-ink/60" strokeWidth={1.8} />
               </div>
             </div>
@@ -280,8 +280,8 @@ export function LandingHero() {
 
       <div className="relative z-20 mx-auto max-w-[1320px] px-6 pt-6 text-center sm:px-10 sm:pt-10">
         <p className="hero-enter hero-up text-[13px] font-semibold uppercase tracking-[0.26em] text-ink/85 sm:text-[15px]" style={{ animationDelay: '120ms' }}>The Fashion Intelligence Platform</p>
-        <h1 className="hero-enter hero-up mx-auto mt-6 max-w-[660px] text-[clamp(2.3rem,3.15vw,3.1rem)] font-bold leading-[1.06] tracking-[-0.04em]" style={{ animationDelay: '220ms' }}>
-          <span className="block">Your personal fashion dashboard.</span>
+        <h1 className="hero-enter hero-up mx-auto mt-6 max-w-[720px] text-[clamp(2.3rem,3.15vw,2.95rem)] font-bold leading-[1.06] tracking-[-0.04em]" style={{ animationDelay: '220ms' }}>
+          <span className="block sm:whitespace-nowrap">Your personal fashion dashboard.</span>
           <span className="block text-[#4D4E54]">Style, trends and shopping,</span>
           <span className="block text-[#4D4E54]">figured out.</span>
         </h1>
