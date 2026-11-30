@@ -57,7 +57,7 @@ export const TREND_STORIES: TrendStory[] = [
     why_it_matters: 'A small, simple watch reads as refined with tailoring and casualwear alike. No need to replace a watch you love. This is about what to look for next.',
     image: img.watchWrist, image_credit: 'Unsplash, illustrative image',
     source_name: 'MR PORTER, The Journal', source_url: 'https://www.mrporter.com/en-ie/journal/fashion/menswear-trends-25148076', published_at: '2026-01-05',
-    trend: 'Small watches', trend_stage: 'established', signal_type: 'qualitative', kind: 'Celebrity', related_categories: ['Accessories'],
+    trend: 'Small watches', trend_stage: 'established', signal_type: 'qualitative', kind: 'Spotted', related_categories: ['Accessories'],
   },
   {
     id: 't6',
@@ -66,7 +66,7 @@ export const TREND_STORIES: TrendStory[] = [
     why_it_matters: 'Off-white and brown trainers sit neatly with the season’s brown palette and are easier to wear with tailoring than bright white.',
     image: img.whiteSneaker2, image_credit: 'Unsplash, illustrative image',
     source_name: 'InsideHook', source_url: 'https://www.insidehook.com/?p=1060058', published_at: '2026-10-26',
-    trend: 'Chocolate & brown', trend_stage: 'established', signal_type: 'qualitative', kind: 'Release', related_categories: ['Trainers'],
+    trend: 'Chocolate & brown', trend_stage: 'established', signal_type: 'qualitative', kind: 'Drop', related_categories: ['Trainers'],
   },
   {
     id: 't7',
@@ -102,7 +102,7 @@ export const TREND_STORIES: TrendStory[] = [
     why_it_matters: 'If you own one formal suit, black or midnight navy in a clean cut is the most useful choice for weddings and black-tie-optional events right now.',
     image: img.bwSuit, image_credit: 'Unsplash, illustrative image',
     source_name: 'Esquire India', source_url: 'https://www.esquireindia.co.in/style/just-landed/the-black-suit-is-back-in-style-for-men', published_at: null,
-    trend: 'Black evening suit', trend_stage: 'emerging', signal_type: 'qualitative', kind: 'Celebrity', related_categories: ['Suits & formalwear'],
+    trend: 'Black evening suit', trend_stage: 'emerging', signal_type: 'qualitative', kind: 'Spotted', related_categories: ['Suits & formalwear'],
   },
   {
     id: 't11',
@@ -111,7 +111,7 @@ export const TREND_STORIES: TrendStory[] = [
     why_it_matters: 'A celebrity-led look with a short half-life. Fun to know about; rarely worth buying into for real-life occasions.',
     image: img.blackSuitBag, image_credit: 'Unsplash, illustrative image',
     source_name: 'South China Morning Post', source_url: 'https://www.scmp.com/magazines/style/fashion/trends/article/3356342/shirtless-suiting-trend-has-landed-red-carpets-thanks-harry-styles-barry-keoghan-and-bts-jimin', published_at: null,
-    trend: 'Shirtless suiting', trend_stage: 'declining', signal_type: 'qualitative', kind: 'Celebrity', related_categories: ['Suits & formalwear'],
+    trend: 'Shirtless suiting', trend_stage: 'declining', signal_type: 'qualitative', kind: 'Spotted', related_categories: ['Suits & formalwear'],
   },
   {
     id: 't12',

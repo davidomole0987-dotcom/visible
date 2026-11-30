@@ -77,3 +77,10 @@ Free: wardrobe, outfits, calendar, budget, saved, feed, discover, and 5 stylist 
 - The stylist only builds outfits from owned items. Anything else appears under "Purchase ideas (you don't own these)".
 - Ranking ignores commission. Sponsored items are labelled.
 - All photography is from Unsplash under the Unsplash License and is hotlinked as Unsplash asks. News images are captioned "illustrative".
+
+## Trend signals (what's actually hot)
+
+- **News feeds, free, on by default.** Streetwear (Hypebeast, Highsnobiety, Sneaker News), smart casual (Permanent Style, Put This On, Die, Workwear!, FashionBeans, Ivy Style, GQ, Esquire UK) and high fashion (BoF, WWD, Vogue, Dazed, i-D). Sources live in `src/lib/signals/sources.ts`. Dead feeds are skipped and listed at `/api/integrations`.
+- **TikTok and style figures, via Apify.** Add `APIFY_TOKEN` and `CRON_SECRET` in Vercel. The daily cron (`/api/cron/signals`) creates the Apify tasks and starts the runs. Watch terms: `src/lib/signals/terms.ts`. Style figures: `src/lib/signals/figures.ts`.
+- **Claude.** With `ANTHROPIC_API_KEY`, every story gets a "for you" line and each style-figure post gets an outfit description.
+- **Heat score.** Built only from measured counts (TikTok views and week-on-week change, stories and outlets, figures wearing it). The evidence is shown next to every score.

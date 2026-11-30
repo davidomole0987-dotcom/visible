@@ -35,6 +35,24 @@ export function useStories() {
   return { ...state, loading };
 }
 
+export interface SignalsPayload {
+  heat: { label: string; lane: string; score: number; status: 'Heating up' | 'Hot' | 'Steady' | 'Cooling'; evidence: string[]; tiktokGrowth: number | null; wornBy: string[]; top?: { url: string; views: number; author: string } }[];
+  figures: { id: string; figure: { name: string; lane: string; why?: string }; platform: string; url: string; image: string; posted_at: string | null; likes: number; views: number | null; look: string; terms: string[] }[];
+  status: { tiktok: string; figures: string; claude: boolean; tiktok_measured_at: string | null; feeds: { name: string; lane: string; ok: boolean; items: number }[] };
+  updated_at: string;
+}
+let signalCache: SignalsPayload | null = null;
+/** Heat board, style-figure looks and feed health from /api/signals. */
+export function useSignals() {
+  const [data, setData] = useState<SignalsPayload | null>(signalCache);
+  const [loading, setLoading] = useState(!signalCache);
+  useEffect(() => {
+    if (signalCache) return;
+    fetch('/api/signals').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.heat) { signalCache = j; setData(j); } }).catch(() => {}).finally(() => setLoading(false));
+  }, []);
+  return { data, loading };
+}
+
 // ─── Budget ────────────────────────────────────────────────────
 export function useSpend() {
   const { data } = useData();

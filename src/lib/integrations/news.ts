@@ -1,26 +1,13 @@
 import 'server-only';
 import type { TrendStory } from '@/lib/types';
 import { TREND_STORIES } from '@/lib/catalogue/trend-stories';
+import { getSignalsCached } from '@/lib/signals/cached';
+import { WATCH_TERMS, classifyKind, matchTerms } from '@/lib/signals/terms';
+import type { HeatStatus } from '@/lib/signals/heat';
 
 // News provider abstraction. Each provider maps raw articles to TrendStory.
-// Classification (trend + stage) of live articles is keyword-based and
-// labelled qualitative - we never invent popularity numbers.
-
-const TRENDS: [string, RegExp][] = [
-  ['Chocolate & brown', /\b(brown|chocolate|tobacco|suede)\b/i],
-  ['Soft tailoring', /\b(tailor|suit|blazer|savile)\b/i],
-  ['Ivy & prep revival', /\b(prep|ivy|oxford|varsity|collegiate)\b/i],
-  ['Leather layers', /\bleather\b/i],
-  ['Small watches', /\bwatch(es)?\b/i],
-  ['Retro sportswear', /\b(sneaker|trainer|sportswear|track)\b/i],
-  ['Mid-length coats', /\b(coat|outerwear|overcoat|trench)\b/i],
-];
-const KIND: [TrendStory['kind'], RegExp][] = [
-  ['Collaboration', /\b(collab|x |teams up|partner)/i],
-  ['Runway', /\b(runway|fashion week|collection|show)\b/i],
-  ['Celebrity', /\b(red carpet|wore|wears|spotted|celebrity)\b/i],
-  ['Release', /\b(drop|release|launch)/i],
-];
+// Live stories come from the publication feeds in src/lib/signals/sources.ts.
+// NewsAPI / GNews are optional extras. We never invent popularity numbers.
 
 interface Raw { title: string; description: string | null; url: string; image: string | null; publishedAt: string | null; source: string }
 
@@ -45,24 +32,50 @@ export function newsProvider(): 'newsapi' | 'gnews' | null {
   return null;
 }
 
-export async function getStories(): Promise<{ stories: TrendStory[]; live: boolean; provider: string | null; error?: string }> {
+const STAGE: Record<HeatStatus, TrendStory['trend_stage']> = { 'Heating up': 'emerging', Hot: 'viral', Steady: 'established', Cooling: 'declining' };
+
+/** Live feed stories first (newest), then DVYZE's researched edit. */
+export async function getStories(): Promise<{ stories: TrendStory[]; live: boolean; provider: string | null; sources: number; error?: string }> {
   const provider = newsProvider();
-  if (!provider) return { stories: TREND_STORIES, live: false, provider: null };
+  const out: TrendStory[] = [];
+  let error: string | undefined;
+  let sources = 0;
+
   try {
-    const raw = provider === 'newsapi' ? await newsApi(process.env.NEWSAPI_KEY!) : await gnews(process.env.GNEWS_API_KEY!);
-    const live: TrendStory[] = raw.filter((a) => a.title && a.url).map((a, i) => {
-      const text = `${a.title} ${a.description ?? ''}`;
-      const trend = TRENDS.find(([, re]) => re.test(text))?.[0] ?? 'Menswear news';
-      return {
-        id: `live-${i}`, headline: a.title, summary: a.description ?? '', why_it_matters: '',
-        // Publisher images are shown only as provided by the news API with credit; swap for licensed imagery if your licence requires.
-        image: a.image ?? '', image_credit: a.image ? `Image via ${a.source}` : '',
-        source_name: a.source, source_url: a.url, published_at: a.publishedAt, trend,
-        trend_stage: 'emerging', signal_type: 'qualitative', kind: KIND.find(([, re]) => re.test(text))?.[0] ?? 'Culture', related_categories: [],
-      };
-    });
-    return { stories: [...live, ...TREND_STORIES], live: true, provider };
-  } catch (e) {
-    return { stories: TREND_STORIES, live: false, provider, error: e instanceof Error ? e.message : 'News provider failed' };
+    const sig = await getSignalsCached();
+    sources = sig.status.feeds.filter((f) => f.ok).length;
+    const heatOf = (label: string) => sig.heat.find((h) => h.label === label);
+    for (const n of sig.news.slice(0, 80)) {
+      const term = n.terms[0];
+      const h = term ? heatOf(term) : undefined;
+      out.push({
+        id: `feed-${n.id}`, headline: n.title, summary: n.summary, why_it_matters: n.why,
+        image: n.image, image_credit: n.image ? `Image via ${n.source}` : '',
+        source_name: n.source, source_url: n.url, published_at: n.published_at,
+        trend: term ?? n.lane, trend_stage: h ? STAGE[h.status] : 'established', signal_type: h?.evidence.length ? 'verified' : 'qualitative',
+        kind: n.kind, lane: n.lane, live: true,
+        related_categories: WATCH_TERMS.filter((w) => n.terms.includes(w.label)).flatMap((w) => w.categories),
+      });
+    }
+  } catch (e) { error = e instanceof Error ? e.message : 'Feeds failed'; }
+
+  if (provider) {
+    try {
+      const raw = provider === 'newsapi' ? await newsApi(process.env.NEWSAPI_KEY!) : await gnews(process.env.GNEWS_API_KEY!);
+      const seen = new Set(out.map((s) => s.source_url));
+      raw.filter((a) => a.title && a.url && !seen.has(a.url)).forEach((a, i) => {
+        const text = `${a.title} ${a.description ?? ''}`;
+        out.push({
+          id: `api-${i}`, headline: a.title, summary: a.description ?? '', why_it_matters: '',
+          image: a.image ?? '', image_credit: a.image ? `Image via ${a.source}` : '',
+          source_name: a.source, source_url: a.url, published_at: a.publishedAt, trend: matchTerms(text)[0]?.label ?? 'Menswear news',
+          trend_stage: 'established', signal_type: 'qualitative', kind: classifyKind(text), live: true, related_categories: [],
+        });
+      });
+    } catch (e) { error = e instanceof Error ? e.message : 'News provider failed'; }
   }
+
+  const curated = TREND_STORIES.map((s) => ({ ...s, lane: s.lane ?? matchTerms(`${s.headline} ${s.trend}`)[0]?.lane ?? (s.kind === 'Runway' ? 'High fashion' as const : 'Smart casual' as const) }));
+  const live = out.length > 0;
+  return { stories: [...out.sort((a, b) => (b.published_at ?? '').localeCompare(a.published_at ?? '')), ...curated], live, provider, sources, error };
 }

@@ -204,7 +204,11 @@ export interface TrendStory {
   trend: string;
   trend_stage: 'emerging' | 'established' | 'viral' | 'seasonal' | 'declining';
   signal_type: 'verified' | 'qualitative';
-  kind: 'Trend' | 'Celebrity' | 'Runway' | 'Collaboration' | 'Release' | 'Culture';
+  kind: 'Drop' | 'Industry' | 'Runway' | 'Collaboration' | 'Spotted' | 'Trend' | 'Guide';
+  /** Which part of fashion it comes from. */
+  lane?: 'Streetwear' | 'Smart casual' | 'High fashion';
+  /** True when the story came from a live feed rather than DVYZE's researched edit. */
+  live?: boolean;
   related_categories: Category[];
 }
 

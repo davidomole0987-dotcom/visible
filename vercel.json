@@ -1,3 +1,6 @@
 {
-  "crons": [{ "path": "/api/cron/sync-retailers", "schedule": "0 5 * * *" }]
+  "crons": [
+    { "path": "/api/cron/sync-retailers", "schedule": "0 5 * * *" },
+    { "path": "/api/cron/signals", "schedule": "0 6 * * *" }
+  ]
 }

@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   try {
     const client = new Anthropic({ apiKey: key });
     const res = await client.messages.create({
-      model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-5',
+      model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
       max_tokens: 1400,
       system: `${SYSTEM}\n\nUSER CONTEXT (JSON):\n${context}`,
       messages: b.messages,

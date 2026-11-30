@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ArrowUp, Settings2, Plus } from 'lucide-react';
 import { useData, useItemImages, useProfile, useStyle } from '@/lib/data/store';
-import { useRecommendations, useSpend, useStories, useWeather } from '@/lib/hooks';
+import { useRecommendations, useSignals, useSpend, useStories, useWeather } from '@/lib/hooks';
 import { buildOutfit } from '@/lib/engine/stylist';
 import { analyseWardrobe } from '@/lib/engine/wardrobe';
 import { Chip, Modal, Progress, SectionTitle, SmartImage, cx, daysUntil, fmtDate, gbp } from '@/components/ui';
@@ -66,11 +66,14 @@ export default function HomePage() {
   const todayItems = planned ? (data.outfit_combinations.find((o) => o.id === planned.outfit_id)?.item_ids ?? planned.item_ids).map((id) => data.wardrobe_items.find((i) => i.id === id)!).filter(Boolean) : today;
   const More = ({ href, children }: { href: string; children: React.ReactNode }) => <Link href={href} className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-ink/60 hover:text-ink">{children}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={1.5} /></Link>;
 
+  const { data: signals } = useSignals();
   const momentum = useMemo(() => {
+    const heat = (signals?.heat ?? []).filter((h) => h.status !== 'Cooling').slice(0, 4);
+    if (heat.length >= 3) return heat.map((h) => [h.label, h.status] as [string, string]);
     const seen = new Map<string, string>();
     for (const st of stories) if (!seen.has(st.trend)) seen.set(st.trend, st.trend_stage);
     return [...seen.entries()].slice(0, 4);
-  }, [stories]);
+  }, [stories, signals]);
 
   return (
     <div>
@@ -179,7 +182,7 @@ export default function HomePage() {
             <ul className="divide-y divide-ink/[0.07] text-[13.5px]">
               {momentum.map(([name, stage]) => <li key={name} className="flex justify-between py-2"><span>{name}</span><span className="inline-flex items-center gap-1 font-semibold"><ArrowUp className="h-3 w-3" strokeWidth={2.4} />{STAGE_LABEL[stage] ?? stage}</span></li>)}
             </ul>
-            <p className="mt-2 text-[11.5px] text-ink/40">Stages are editorial reads of the sources, not invented percentages.</p>
+            <p className="mt-2 text-[11.5px] text-ink/40">{signals?.heat.length ? 'From the heat board: real counts from news and social, never invented percentages.' : 'Stages are editorial reads of the sources, not invented percentages.'}</p>
           </section>
         </div>
       )}
