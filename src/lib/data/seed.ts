@@ -48,7 +48,7 @@ export function buildSeed(): Rows {
     style_preferences: [{
       id: 'sp1', aesthetics: ['Minimal', 'Smart casual', 'Classic'], favourite_colours: ['Navy', 'Brown', 'Camel', 'White', 'Grey'],
       disliked_colours: ['Neon', 'Orange'], preferred_fits: ['Regular', 'Straight', 'Relaxed'], favourite_retailers: ['cos', 'arket', 'mrporter', 'end'],
-      sizes: { tops: 'M', trousers: '32R', shoes: 'UK 9', shirt: '15.5' }, height_cm: 183, lifestyle: 'Student founder — campus, client meetings, nights out',
+      sizes: { tops: 'M', trousers: '32R', shoes: 'UK 9', shirt: '15.5' }, height_cm: 183, lifestyle: 'Student founder: campus, client meetings, nights out',
       typical_occasions: ['Work', 'Smart casual', 'Date', 'Weekend'], monthly_budget: 250, price_min: 20, price_max: 450,
       inspiration: 'Quiet, well-cut basics. Good shoes. Nothing loud.', inspiration_images: [], learned_signals: {}, created_at: t,
     }],
@@ -61,7 +61,7 @@ export function buildSeed(): Rows {
       { id: 'o3', name: 'Dinner, low light', item_ids: ['w7', 'w9', 'w13', 'w14'], occasion: 'Date', notes: 'Roll-neck deserves more outings.', source: 'stylist', created_at: t },
     ],
     occasions: [
-      { id: 'e1', name: 'Tom & Ella’s wedding', kind: 'Wedding', date: iso(21), location: 'Babington House, Somerset', dress_code: 'Formal — lounge suits', notes: 'Ceremony 2pm, outdoors if dry.', outfit_id: null, shopping_needs: 'Need a proper suit.', created_at: t },
+      { id: 'e1', name: 'Tom & Ella’s wedding', kind: 'Wedding', date: iso(21), location: 'Babington House, Somerset', dress_code: 'Formal, lounge suits', notes: 'Ceremony 2pm, outdoors if dry.', outfit_id: null, shopping_needs: 'Need a proper suit.', created_at: t },
       { id: 'e2', name: 'Birthday dinner', kind: 'Birthday', date: iso(9), location: 'Soho, London', dress_code: 'Smart casual', notes: null, outfit_id: 'o3', shopping_needs: null, created_at: t },
       { id: 'e3', name: 'Studio Christmas party', kind: 'Work event', date: iso(18), location: 'Shoreditch', dress_code: 'Festive smart', notes: null, outfit_id: null, shopping_needs: null, created_at: t },
       { id: 'e4', name: 'Lisbon long weekend', kind: 'Holiday', date: iso(42), location: 'Lisbon', dress_code: null, notes: '3 nights, carry-on only.', outfit_id: null, shopping_needs: null, created_at: t },

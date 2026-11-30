@@ -69,7 +69,7 @@ function Wardrobe() {
 
       {tab === 'pieces' && (
         <>
-          <div className="sticky top-14 z-30 -mx-4 mb-6 space-y-3 glass-bar border-b border-white/70 px-4 py-3 sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-10 lg:px-10">
+          <div className="sticky top-16 z-30 mb-6 space-y-3 rounded-[20px] border border-white/80 bg-white/70 p-3 shadow-[0_0_0_0.5px_rgba(20,20,30,0.05)] backdrop-blur-xl lg:top-6">
             <div className="flex flex-col gap-3 sm:flex-row">
               <div className="relative flex-1"><Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/35" /><input className="input !pl-10" placeholder="Search brand, colour, name…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search wardrobe" /></div>
               <div className="flex gap-2">
@@ -153,15 +153,15 @@ function ItemDetail({ item, onClose, onEdit, onOutfit }: { item: WardrobeItem; o
           {pics.length > 1 && <div className="mt-2 flex gap-2">{pics.map((p, i) => <button key={p + i} onClick={() => setActive(i)} className={cx('overflow-hidden rounded-lg border-2', i === active ? 'border-ink' : 'border-transparent')}><SmartImage src={p} alt="" className="h-16 w-14" /></button>)}</div>}
         </div>
         <div>
-          <p className="label">{item.brand ?? '—'} · {item.category}</p>
+          <p className="label">{item.brand ?? 'No brand'} · {item.category}</p>
           <div className="mt-4 grid grid-cols-3 gap-3">
-            {[['Worn', `${item.wear_count}×`], ['Cost/wear', cpw !== null ? gbp(cpw, 2) : '—'], ['Paid', gbp(item.purchase_price, item.purchase_price && item.purchase_price % 1 ? 2 : 0)]].map(([l, v]) => (
+            {[['Worn', `${item.wear_count}×`], ['Cost/wear', cpw !== null ? gbp(cpw, 2) : 'n/a'], ['Paid', gbp(item.purchase_price, item.purchase_price && item.purchase_price % 1 ? 2 : 0)]].map(([l, v]) => (
               <div key={l} className="rounded-2xl bg-ivory p-3"><p className="text-[11px] text-ink/50">{l}</p><p className="h-serif text-[26px] tabular-nums">{v}</p></div>
             ))}
           </div>
           <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-[13.5px]">
             {([['Colour', item.colour], ['Size', item.size], ['Fit', item.fit], ['Bought', item.purchase_date ? fmtDate(item.purchase_date) : null], ['Last worn', item.last_worn ? fmtDate(item.last_worn) : null], ['Seasons', item.seasons.join(', ')], ['Occasions', item.occasions.join(', ')]] as [string, string | null][]).map(([k, v]) => (
-              <div key={k}><dt className="text-[12px] text-ink/45">{k}</dt><dd className="font-medium">{v || '—'}</dd></div>
+              <div key={k}><dt className="text-[12px] text-ink/45">{k}</dt><dd className="font-medium">{v || 'n/a'}</dd></div>
             ))}
           </dl>
           {item.notes && <p className="mt-4 rounded-xl bg-ivory p-3 text-[13.5px] text-ink/70">{item.notes}</p>}
@@ -237,7 +237,7 @@ function Intelligence() {
       <div className="lg:col-span-12">
         <PremiumGate feature="wardrobeReport" compact>
           <section className="glass grid gap-10 p-6 md:grid-cols-2">
-            <div><p className="label mb-3">Duplication</p>{r.duplicates.length ? <ul className="space-y-2 text-[13.5px]">{r.duplicates.map((d) => <li key={d.label}><b className="font-medium capitalize">{d.label}</b><span className="text-ink/55"> — {d.items.map((i) => i.name).join(', ')}</span></li>)}</ul> : <p className="text-[13.5px] text-ink/55">No real duplication.</p>}</div>
+            <div><p className="label mb-3">Duplication</p>{r.duplicates.length ? <ul className="space-y-2 text-[13.5px]">{r.duplicates.map((d) => <li key={d.label}><b className="font-medium capitalize">{d.label}</b><span className="text-ink/55">, {d.items.map((i) => i.name).join(', ')}</span></li>)}</ul> : <p className="text-[13.5px] text-ink/55">No real duplication.</p>}</div>
             <div><p className="label mb-3">Purchase patterns</p><ul className="space-y-2 text-[13.5px] text-ink/75">{r.patterns.map((p) => <li key={p}>{p}</li>)}</ul></div>
           </section>
         </PremiumGate>

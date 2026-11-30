@@ -10,7 +10,7 @@ import { mapCategory } from './awin';
 //
 // Before charging customers, confirm each brand is happy with this (or move
 // them onto an affiliate feed). Turn individual brands off with
-// BRAND_FEEDS_DISABLED=buckmason,ald — or BRAND_FEEDS_DISABLED=all.
+// BRAND_FEEDS_DISABLED=buckmason,ald - or BRAND_FEEDS_DISABLED=all.
 
 const REFRESH_SECONDS = 60 * 60 * 6;
 

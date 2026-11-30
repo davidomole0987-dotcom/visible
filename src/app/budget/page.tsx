@@ -70,7 +70,7 @@ export default function BudgetPage() {
         </section>
 
         <div className="grid grid-cols-2 content-start gap-4 lg:col-span-5">
-          {[['This year', gbp(spend.year), `of ${gbp(spend.annualLimit)} annual`], ['Wardrobe value', gbp(report.value), `${report.total} pieces`], ['Avg cost per wear', report.avgCostPerWear ? gbp(report.avgCostPerWear, 2) : '—', 'lower is better'], ['Annual left', gbp(Math.max(0, spend.annualLimit - spend.year)), `${Math.round((spend.year / Math.max(spend.annualLimit, 1)) * 100)}% used`]].map(([l, v, s]) => (
+          {[['This year', gbp(spend.year), `of ${gbp(spend.annualLimit)} annual`], ['Wardrobe value', gbp(report.value), `${report.total} pieces`], ['Avg cost per wear', report.avgCostPerWear ? gbp(report.avgCostPerWear, 2) : 'n/a', 'lower is better'], ['Annual left', gbp(Math.max(0, spend.annualLimit - spend.year)), `${Math.round((spend.year / Math.max(spend.annualLimit, 1)) * 100)}% used`]].map(([l, v, s]) => (
             <div key={l} className="glass hover-lift p-5"><p className="label">{l}</p><p className="mt-3 font-serif text-[34px] leading-none tabular-nums">{v}</p><p className="mt-2 text-[12px] text-ink/45">{s}</p></div>
           ))}
         </div>
@@ -105,7 +105,7 @@ export default function BudgetPage() {
           {history.length ? (
             <ul className="divide-y divide-mist">{history.slice(0, 12).map((t) => (
               <li key={t.id} className="flex items-center justify-between gap-3 py-2.5 text-[13.5px]">
-                <div className="min-w-0"><p className="truncate font-medium">{t.description}</p><p className="text-[12px] text-ink/45">{t.retailer ?? '—'} · {t.category} · {fmtDate(t.date, { day: 'numeric', month: 'short' })}</p></div>
+                <div className="min-w-0"><p className="truncate font-medium">{t.description}</p><p className="text-[12px] text-ink/45">{t.retailer ?? 'No retailer'} · {t.category} · {fmtDate(t.date, { day: 'numeric', month: 'short' })}</p></div>
                 <div className="flex items-center gap-1"><b className="tabular-nums">{gbp(t.amount, 2)}</b><button aria-label="Delete" onClick={() => remove('transactions', t.id)} className="rounded-[3px] p-2 text-ink/30 hover:bg-stone hover:text-ink"><Trash2 className="h-3.5 w-3.5" /></button></div>
               </li>
             ))}</ul>
@@ -188,7 +188,7 @@ function Adviser() {
               <p className="text-[14px] leading-snug">{res.summary}</p>
             </div>
             <ul className="mt-4 space-y-2">{res.points.map((p) => <li key={p.label} className="flex gap-3 text-[13px]"><Badge tone={p.tone === 'good' ? 'good' : p.tone === 'warn' ? 'warn' : 'bad'} className="w-24 justify-center">{p.label}</Badge><span className="text-ink/75">{p.text}</span></li>)}</ul>
-            <p className="mt-4 text-[11px] text-ink/40">Guidance based on your own budget settings — not financial advice.</p>
+            <p className="mt-4 text-[11px] text-ink/40">Guidance based on your own budget settings, not financial advice.</p>
           </div>
         )}
       </div>

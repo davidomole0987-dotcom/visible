@@ -2,12 +2,12 @@
 // Unsplash License (free commercial use, no permission needed). Unsplash's
 // API guidelines ask apps to hotlink images.unsplash.com, which we do.
 // Product shots here are used ONLY for clearly labelled sample data and the
-// user's own demo wardrobe — never as a stand-in for a live retailer listing.
+// user's own demo wardrobe - never as a stand-in for a live retailer listing.
 
 const u = (id: string, w = 1000) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 
 export const img = {
-  // 2026 editorial refresh — street style & tailoring
+  // 2026 editorial refresh - street style & tailoring
   denimPlatform: u('1781489675985-1a7057f6afa9', 1800),
   suitsHats: u('1772758333730-1b93c80504ed', 1600),
   greenGarden: u('1772450235995-ecd6b9c17aab', 1400),

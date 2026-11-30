@@ -84,7 +84,7 @@ export function scoreProducts(ctx: RecContext): Scored[] {
         .map((x) => x.i);
       let wardrobe = 0.4 + Math.min(0.3, pairsWith.length * 0.025);
       let wardrobeNote: string;
-      if (gapCats.has(p.category)) { wardrobe += 0.35; wardrobeNote = `Fills a gap — you don’t own any ${p.category.toLowerCase()} yet that covers this.`; reasons.unshift('Fills a wardrobe gap'); }
+      if (gapCats.has(p.category)) { wardrobe += 0.35; wardrobeNote = `Fills a gap: you don’t own any ${p.category.toLowerCase()} yet that covers this.`; reasons.unshift('Fills a wardrobe gap'); }
       else if (dupes.length) { wardrobe -= 0.25 * dupes.length; wardrobeNote = `You already own ${dupes.length} similar ${family(p.colour)} ${p.category.toLowerCase()} (${dupes[0].name}).`; }
       else if (sameSlot.length >= 4) { wardrobe -= 0.1; wardrobeNote = `You have ${sameSlot.length} ${p.category.toLowerCase()} already; this adds a new colour.`; }
       else wardrobeNote = `Adds a ${family(p.colour)} option to your ${sameSlot.length} ${p.category.toLowerCase()}.`;
@@ -99,7 +99,7 @@ export function scoreProducts(ctx: RecContext): Scored[] {
       if (pr > max) budget *= 0.6;
       if (pr < min) budget *= 0.9;
 
-      // 4. Trend relevance (editorial stage weights — see trend-stories.ts)
+      // 4. Trend relevance (editorial stage weights - see trend-stories.ts)
       const t = p.trend_tags.map((x) => trends[x] ?? 0.5);
       const trend = t.length ? Math.max(...t) : 0.35;
       const trendNote = p.trend_tags.length ? `Linked to ${p.trend_tags.join(', ')} in What’s Hot.` : 'A timeless piece rather than a trend buy.';

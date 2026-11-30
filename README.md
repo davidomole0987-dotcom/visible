@@ -1,4 +1,4 @@
-# DVYZE — Your style, figured out.
+# DVYZE: your personal fashion dashboard
 
 A personal fashion intelligence platform for men: digital wardrobe, AI stylist, editorial trend feed, ranked shopping discovery, budget, saved items with price tracking, outfit calendar, grooming, a curated shop and a single paid membership.
 
@@ -8,7 +8,7 @@ A personal fashion intelligence platform for men: digital wardrobe, AI stylist, 
 
 ```bash
 npm install
-cp .env.example .env.local   # optional — everything works without keys
+cp .env.example .env.local   # optional, everything works without keys
 npm run dev                  # http://localhost:3000
 ```
 
@@ -18,7 +18,7 @@ With no keys set, DVYZE runs in **demo mode**. Data is stored in the browser and
 
 | Service | Without keys | With keys | Variables |
 |---|---|---|---|
-| Weather | **Live** (Open-Meteo, no key) | — | — |
+| Weather | **Live** (Open-Meteo, no key) | n/a | n/a |
 | Database / auth / photo storage | Browser storage, demo account | Supabase with email + password or magic link, RLS, private storage bucket | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` |
 | AI stylist | DVYZE's rule-based outfit engine (uses only owned items) | Claude, given wardrobe, profile, weather, budget and occasions as context; returned item IDs are checked against the wardrobe | `ANTHROPIC_API_KEY` (`ANTHROPIC_MODEL` optional) |
 | Payments | Demo membership toggle (no charge) | Stripe Checkout, Billing Portal (cancel and update card) and a webhook that syncs `subscriptions` | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_ANNUAL`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_SITE_URL` |
@@ -26,7 +26,7 @@ With no keys set, DVYZE runs in **demo mode**. Data is stored in the browser and
 | Brand products (Buck Mason, Aimé Leon Dore, VIVET, Represent) | **Live automatically on deploy** where the brand publishes a public Shopify catalogue (`/products.json`): real product photos, prices, in-stock sizes, links back to the brand. Refreshed every 6 hours. Brands without a public feed fall back to samples | Optional `BRAND_FEEDS_DISABLED=buckmason,ald` or `all` |
 | Retailer products | Clearly labelled **sample listings**. No retailer is shown as monitored | Awin product feeds → `retailer_products` → price history, plus price-drop and restock notifications | `AWIN_API_TOKEN`, `AWIN_PUBLISHER_ID`, `AWIN_ADV_<RETAILER>` per approved advertiser, `CRON_SECRET` |
 | Rakuten (MR PORTER, Selfridges, A&F) | Adapter stub | Needs field mapping after the programme approves you | `RAKUTEN_API_TOKEN` |
-| URL import | Works on the server (reads public JSON-LD / Open Graph data; SSRF-guarded). If a site blocks it, the manual form opens | — | — |
+| URL import | Works on the server (reads public JSON-LD / Open Graph data; SSRF-guarded). If a site blocks it, the manual form opens | n/a | n/a |
 
 ## Supabase setup
 
@@ -74,6 +74,6 @@ Free: wardrobe, outfits, calendar, budget, saved, feed, discover, and 5 stylist 
 
 - Sample products carry a "Sample" badge, have no verified sizes and show unknown stock. Their links go to the retailer's men's landing page, never a made-up product URL.
 - Trend stages are labelled as editorial judgements. No popularity numbers are invented.
-- The stylist only builds outfits from owned items. Anything else appears under "Purchase ideas — you don't own these".
+- The stylist only builds outfits from owned items. Anything else appears under "Purchase ideas (you don't own these)".
 - Ranking ignores commission. Sponsored items are labelled.
 - All photography is from Unsplash under the Unsplash License and is hotlinked as Unsplash asks. News images are captioned "illustrative".

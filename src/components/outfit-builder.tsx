@@ -22,7 +22,7 @@ export function OutfitBuilder({ open, onClose, seed, defaultName }: { open: bool
     <Modal open={open} onClose={onClose} title="Build an outfit" wide footer={<div className="flex items-center justify-between gap-3"><span className="text-[13.5px] text-ink/55">{sel.length} selected</span><Button onClick={save}>Save outfit</Button></div>}>
       <div className="mb-5 grid gap-3 sm:grid-cols-2">
         <Field label="Name"><input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Friday drinks" /></Field>
-        <Field label="Occasion"><select className="input" value={occasion} onChange={(e) => setOccasion(e.target.value)}><option value="">—</option>{OCCASION_TAGS.map((o) => <option key={o}>{o}</option>)}</select></Field>
+        <Field label="Occasion"><select className="input" value={occasion} onChange={(e) => setOccasion(e.target.value)}><option value="">Select</option>{OCCASION_TAGS.map((o) => <option key={o}>{o}</option>)}</select></Field>
       </div>
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
         {data.wardrobe_items.map((i) => (

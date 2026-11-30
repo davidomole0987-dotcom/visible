@@ -32,9 +32,9 @@ export function outfitAdvice(w: Weather): string {
   let base: string;
   if (t < 3) base = 'Proper cold: wool coat, a knit underneath, scarf. Boots over trainers.';
   else if (t < 9) base = 'Coat weather. A knit under a wool coat, or an overshirt under a padded jacket.';
-  else if (t < 14) base = 'Layering weather — a knit or overshirt with a light jacket you can take off.';
+  else if (t < 14) base = 'Layering weather. A knit or overshirt with a light jacket you can take off.';
   else if (t < 19) base = 'Light layers. A shirt or tee with an overshirt or unstructured jacket.';
-  else base = 'Warm — breathable cotton or linen, no outer layer needed.';
+  else base = 'Warm: breathable cotton or linen, no outer layer needed.';
   if (wet) base += ' Rain likely: skip suede, take a water-resistant layer.';
   if (w.wind > 30) base += ' Windy, so leave the loose scarf.';
   return base;

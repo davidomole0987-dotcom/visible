@@ -11,6 +11,13 @@ import { LandingFeatures } from '@/components/landing-features';
 
 
 
+const PILLARS = [
+  { icon: Shirt, title: 'Your wardrobe, handled', body: 'Add what you own. DVYZE shows what’s missing, builds outfits from your pieces and plans what to wear for every event in your calendar.', href: '#feature-1' },
+  { icon: Flame, title: 'Trend intelligence', body: 'The drops, colourways and shifts worth knowing, plus fashion news in plain English. Every story sourced, every trend checked against your wardrobe.', href: '#feature-4' },
+  { icon: Compass, title: 'Recommendations that fit', body: 'Trend pieces picked to fill your gaps, match your style and stay in budget. Ranked for you, never for commission.', href: '#feature-4' },
+  { icon: Wallet, title: 'Shop smarter', body: 'Restock alerts in your size, price drops, a monthly budget and a straight Buy, Wait or Skip on anything you’re eyeing.', href: '#feature-5' },
+];
+
 const STRIP = [img.blackCoatPavement, img.tieStreet, img.greenGarden, img.storefrontWalk, img.coatShoulder, img.hallway, img.crosswalk, img.bwSuit];
 
 export default function Welcome() {
@@ -25,25 +32,24 @@ export default function Welcome() {
         </div>
       </section>
 
-      {/* Why different */}
-      <section id="different" className="mx-auto mt-32 max-w-6xl scroll-mt-28 px-5 sm:px-8">
-        <Reveal className="max-w-2xl">
-          <p className="label">Why DVYZE is different</p>
-          <h2 className="font-bold tracking-[-0.035em] mt-5 text-[clamp(2.2rem,4.4vw,3.6rem)] leading-[1.04]">Not another shop. A system that works for you.</h2>
+      {/* What DVYZE does: the one sentence and the four pillars */}
+      <section id="what" className="mx-auto mt-32 max-w-6xl scroll-mt-28 px-5 sm:px-8">
+        <Reveal className="mx-auto max-w-3xl text-center">
+          <p className="text-[13px] font-semibold uppercase tracking-[0.22em] text-ink/60">What DVYZE does</p>
+          <h2 className="mt-5 text-[clamp(2.2rem,4.6vw,3.8rem)] font-bold leading-[1.02] tracking-[-0.04em]">Give us your wardrobe.<br /><span className="text-[#4D4E54]">We handle the rest.</span></h2>
+          <p className="mt-5 text-[17px] leading-relaxed text-ink/60">DVYZE is your personal fashion dashboard. It knows what you own, keeps you on top of trends and tells you what’s worth buying next.</p>
         </Reveal>
-        <div className="mt-14 grid gap-4 md:grid-cols-3">
-          {[
-            ['It knows what you own', 'Recommendations start from your wardrobe, not a trend report. No more buying the third navy jumper.'],
-            ['It follows the culture', 'Runways, releases and red carpets — summarised, sourced and translated into what matters for you.'],
-            ['It answers to you', 'Ranking is never bought. Sponsored items are labelled, sample data is marked, and nothing is invented.'],
-          ].map(([t, b], i) => (
-            <Reveal key={t} delay={i * 90} className="glass hover-lift p-7">
-              <span className="font-serif text-[15px] text-ink/35">0{i + 1}</span>
-              <h3 className="font-bold tracking-[-0.035em] mt-8 text-[26px] leading-tight">{t}</h3>
-              <p className="mt-3 text-[14.5px] leading-relaxed text-ink/60">{b}</p>
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {PILLARS.map((p, i) => (
+            <Reveal key={p.title} delay={i * 80} className="glass hover-lift flex flex-col p-6">
+              <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-white/90 shadow-[0_0_0_0.5px_rgba(20,20,30,0.06)]"><p.icon className="h-[18px] w-[18px]" strokeWidth={1.6} /></span>
+              <h3 className="mt-6 text-[21px] font-bold leading-tight tracking-[-0.03em]">{p.title}</h3>
+              <p className="mt-2.5 text-[14.5px] leading-relaxed text-ink/60">{p.body}</p>
+              <a href={p.href} className="mt-auto inline-flex items-center gap-1.5 pt-5 text-[13px] font-semibold text-ink/70 hover:text-ink">How it works <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} /></a>
             </Reveal>
           ))}
         </div>
+        <p className="mt-6 text-center text-[12px] text-ink/45">Nothing sponsored ranks higher. Sample data is always labelled. Nothing is made up.</p>
       </section>
 
       {/* Features */}
@@ -77,7 +83,8 @@ export default function Welcome() {
       {/* Closing */}
       <section className="mx-auto mt-40 max-w-6xl px-5 text-center sm:px-8">
         <Reveal>
-          <h2 className="font-bold tracking-[-0.035em] text-[clamp(2.6rem,6vw,5rem)] leading-[1]">Dress with intention.</h2>
+          <h2 className="font-bold tracking-[-0.035em] text-[clamp(2.6rem,6vw,5rem)] leading-[1]">Your style, figured out.</h2>
+          <p className="mx-auto mt-5 max-w-lg text-[16px] text-ink/60">Add a few pieces and see what DVYZE does with them. Free to start.</p>
           <Link href="/dashboard" className="mt-10 inline-flex h-12 items-center gap-2 rounded-full bg-ink px-8 text-[14px] text-paper hover:bg-ink/85">Open DVYZE <ArrowRight className="h-4 w-4" strokeWidth={1.6} /></Link>
         </Reveal>
       </section>

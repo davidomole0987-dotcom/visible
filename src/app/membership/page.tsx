@@ -7,7 +7,7 @@ import { PLANS, PREMIUM_FEATURES } from '@/lib/config';
 import { img } from '@/lib/images';
 import { Badge, Button, SmartImage, cx, fmtDate } from '@/components/ui';
 
-const FREE = ['Digital wardrobe — unlimited pieces', 'Outfit builder & calendar', 'Budget tracker & purchase history', 'Saved list', 'What’s Hot? feed', 'Discover with match scores', `5 Get Styled messages a day`];
+const FREE = ['Digital wardrobe, unlimited pieces', 'Outfit builder & calendar', 'Budget tracker & purchase history', 'Saved list', 'What’s Hot? feed', 'Discover with match scores', `5 Get Styled messages a day`];
 
 export default function Page() { return <Suspense><Membership /></Suspense>; }
 
@@ -20,7 +20,7 @@ function Membership() {
   const status = params.get('status');
 
   const checkout = async () => {
-    if (mode === 'demo') { setDemoMembership(true); toast('Demo membership switched on — no payment taken'); return; }
+    if (mode === 'demo') { setDemoMembership(true); toast('Demo membership switched on. No payment taken'); return; }
     setBusy(true);
     const r = await fetch('/api/stripe/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan }) });
     const j = await r.json().catch(() => ({}));
@@ -36,7 +36,7 @@ function Membership() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      {status === 'success' && <p className="mb-8 border-l-2 border-[#435636] py-1 pl-4 text-[13.5px] text-[#435636]">Payment received. Your membership activates as soon as Stripe confirms it — usually a few seconds.</p>}
+      {status === 'success' && <p className="mb-8 border-l-2 border-[#435636] py-1 pl-4 text-[13.5px] text-[#435636]">Payment received. Your membership activates as soon as Stripe confirms it, usually a few seconds.</p>}
       {status === 'cancelled' && <p className="mb-8 border-l-2 border-ink/30 py-1 pl-4 text-[13.5px] text-ink/70">Checkout cancelled. Nothing was charged.</p>}
 
       <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
@@ -62,7 +62,7 @@ function Membership() {
                 ))}
               </div>
               <Button size="lg" className="mt-6 w-full" onClick={checkout} loading={busy}>{mode === 'demo' ? 'Try membership (demo, no charge)' : `Continue to secure checkout`}</Button>
-              <p className="mt-3 text-[12px] text-ink/45">Payments by Stripe. Cancel any time from billing — you keep access until the end of the period.</p>
+              <p className="mt-3 text-[12px] text-ink/45">Payments by Stripe. Cancel any time from billing and you keep access until the end of the period.</p>
             </>
           )}
         </div>

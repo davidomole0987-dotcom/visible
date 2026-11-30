@@ -6,6 +6,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body { @apply bg-transparent text-ink font-sans antialiased text-[15px] leading-[1.55]; font-variation-settings: 'wdth' 100; }
 h1, h2, h3 { text-wrap: balance; }
+h1 em, h2 em, h3 em { font-style: normal; }
 ::selection { background: #A1A68F55; }
 
 @layer components {
@@ -13,22 +14,23 @@ h1, h2, h3 { text-wrap: balance; }
   .card { @apply glass; }
   .card-solid { @apply glass; }
   /* Glass: frosted pearl surface with a delicate edge. Used for widgets, nav and floating layers. */
-  .glass { background: rgba(255,255,255,0.52); -webkit-backdrop-filter: blur(22px) saturate(1.15); backdrop-filter: blur(22px) saturate(1.15); border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 0 0 0.5px rgba(28,28,26,0.06), 0 1px 0 rgba(255,255,255,0.9) inset, 0 18px 50px -32px rgba(40,40,60,0.22); border-radius: 10px; }
-  .glass-quiet { background: rgba(255,255,255,0.38); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,0.6); box-shadow: 0 0 0 0.5px rgba(28,28,26,0.05); border-radius: 10px; }
+  .glass { background: rgba(255,255,255,0.7); -webkit-backdrop-filter: blur(20px) saturate(1.1); backdrop-filter: blur(20px) saturate(1.1); border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 0 0 0.5px rgba(20,20,30,0.05), 0 22px 44px -34px rgba(30,32,40,0.3); border-radius: 20px; }
+  .glass-quiet { background: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.7); box-shadow: 0 0 0 0.5px rgba(20,20,30,0.04); border-radius: 16px; }
   .glass-bar { background: rgba(247,246,243,0.62); -webkit-backdrop-filter: blur(24px) saturate(1.2); backdrop-filter: blur(24px) saturate(1.2); }
   .hover-lift { transition: transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .5s; }
-  .hover-lift:hover { transform: translateY(-2px); box-shadow: 0 0 0 0.5px rgba(28,28,26,0.08), 0 28px 60px -34px rgba(40,40,60,0.3); }
+  .hover-lift:hover { transform: translateY(-2px); background: rgba(255,255,255,0.82); }
   .reveal { animation: reveal .9s cubic-bezier(.2,.7,.2,1) both; }
   .reveal-1 { animation-delay: .06s } .reveal-2 { animation-delay: .12s } .reveal-3 { animation-delay: .18s } .reveal-4 { animation-delay: .24s }
   .rule { @apply border-t border-mist; }
-  /* Type system — one serif for display, one sans for interface */
-  .label { @apply text-[11px] font-medium uppercase tracking-[0.16em] text-ink/50; }
+  /* Type system - one serif for display, one sans for interface */
+  /* Card titles and kickers: sentence case, semibold, like the dashboard ("This Week's Key Trend"). */
+  .label { @apply text-[13px] font-semibold tracking-[-0.005em] text-ink/55; }
   .wide { letter-spacing: 0.14em; }
   .cond { letter-spacing: 0; }
-  .statement { @apply font-serif font-normal uppercase leading-[0.95] tracking-[0.06em]; }
-  .h-serif { @apply font-serif font-normal tracking-[-0.015em]; }
+  .statement { @apply font-sans font-bold leading-[1.02] tracking-[-0.035em]; }
+  .h-serif { @apply font-sans font-bold tracking-[-0.03em]; }
   .link-underline { @apply underline decoration-ink/20 underline-offset-[5px] hover:decoration-ink transition-colors; }
-  .input { @apply w-full rounded-[8px] border border-ink/10 bg-white/70 px-3.5 py-2.5 text-[16px] sm:text-[14px] text-ink placeholder:text-ink/35 outline-none transition focus:border-ink/50; }
+  .input { @apply w-full rounded-[12px] border border-white/90 bg-white/75 px-3.5 py-2.5 text-[16px] sm:text-[14px] text-ink placeholder:text-ink/35 outline-none transition focus:border-ink/50; }
   .scroller { @apply flex gap-5 overflow-x-auto snap-x snap-mandatory pb-2; scrollbar-width: none; }
   .scroller::-webkit-scrollbar { display: none; }
   .scroller > * { @apply snap-start shrink-0; }
@@ -94,3 +96,19 @@ h1, h2, h3 { text-wrap: balance; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .hero-draw { stroke-dashoffset: 0; } }
 .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+
+/* ── Signed-in app: the hero dashboard, full size ─────────────── */
+.app-bg { position: fixed; z-index: -1;
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 70%),
+    linear-gradient(180deg, #F2F2F3 0%, #E4E5E8 30%, #CBCDD1 58%, #A3A5AB 80%, #74767C 100%); }
+.app-bg .s1, .app-bg .s2 { opacity: .55; }
+.app-bg .s5 { opacity: .4; }
+/* The frosted window. A sibling layer, so fixed-position modals inside the page still anchor to the viewport. */
+.app-window-surface { position: absolute; inset: 0; border-radius: 30px; pointer-events: none;
+  background: rgba(255,255,255,0.38); -webkit-backdrop-filter: blur(36px) saturate(1.15); backdrop-filter: blur(36px) saturate(1.15);
+  border: 1px solid rgba(255,255,255,0.7);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 60px 110px -60px rgba(20,22,30,0.5), 0 0 0 0.5px rgba(20,20,30,0.08); }
+@media (max-width: 1023px) { .app-window-surface { border-radius: 0; border-width: 0; } }
+/* Cards inside the window are already on frosted glass: skip the second blur for smooth scrolling. */
+.app-window .glass { -webkit-backdrop-filter: none; backdrop-filter: none; }

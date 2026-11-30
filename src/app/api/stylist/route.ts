@@ -14,7 +14,7 @@ const Body = z.object({
   occasions: z.array(z.object({ name: z.string(), date: z.string(), dress_code: z.string().nullable().optional() })).optional(),
 });
 
-const SYSTEM = `You are DVYZE's personal stylist for a fashion-conscious man in the UK. Be direct, warm and specific, like a good menswear editor — short paragraphs, no filler.
+const SYSTEM = `You are DVYZE's personal stylist for a fashion-conscious man in the UK. Be direct, warm and specific, like a good menswear editor. Short paragraphs, no filler.
 RULES:
 - Build outfits ONLY from the wardrobe items provided, referencing them by their exact "id".
 - Never invent clothing the user owns. If something is missing, put it in "suggestions" as a clearly labelled purchase idea.

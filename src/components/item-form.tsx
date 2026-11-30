@@ -152,7 +152,7 @@ export function ItemForm({ open, onClose, item }: { open: boolean; onClose: () =
               <Field label="Colour"><input className="input" value={form.colour ?? ''} onChange={(e) => set('colour', e.target.value)} placeholder="e.g. Navy" /></Field>
               <Field label="Size"><input className="input" value={form.size ?? ''} onChange={(e) => set('size', e.target.value)} /></Field>
               <Field label="Fit">
-                <select className="input" value={form.fit ?? ''} onChange={(e) => set('fit', e.target.value || null)}><option value="">—</option>{FITS.map((f) => <option key={f}>{f}</option>)}</select>
+                <select className="input" value={form.fit ?? ''} onChange={(e) => set('fit', e.target.value || null)}><option value="">Select</option>{FITS.map((f) => <option key={f}>{f}</option>)}</select>
               </Field>
               <Field label="Purchase price (£)"><input className={cx('input', errors.purchase_price && 'border-[#8A3B34]')} inputMode="decimal" value={form.purchase_price ?? ''} onChange={(e) => set('purchase_price', (e.target.value === '' ? null : e.target.value) as unknown as number)} />{errors.purchase_price && <span className="mt-1 block text-[12px] text-[#8A3B34]">{errors.purchase_price}</span>}</Field>
               <Field label="Purchase date"><input type="date" className="input" value={form.purchase_date ?? ''} onChange={(e) => set('purchase_date', e.target.value || null)} /></Field>

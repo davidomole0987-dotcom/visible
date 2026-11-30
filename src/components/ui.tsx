@@ -6,10 +6,10 @@ import { X, Loader2 } from 'lucide-react';
 export const cx = clsx;
 
 /* ───────────────────────────────────────────────────────────────
-   DVYZE component system
-   Type scale: 11 label · 13 small · 15 body · 18 lead · 24 / 32 / display serif
-   Spacing: 4-pt grid; sections 64–96px apart; hairlines instead of boxes.
-   Radius: 2–4px. No shadows except floating layers.
+   DVYZE component system, modelled on the hero dashboard
+   Type: Inter Tight. 13 semibold card titles · 15 body · 20 section · 34 page, bold, tight tracking.
+   Surfaces: white glass cards (20px radius) on one frosted window.
+   Active states: a white pill, never a coloured fill.
    ─────────────────────────────────────────────────────────────── */
 
 type BtnVariant = 'primary' | 'secondary' | 'ghost' | 'quiet' | 'danger';
@@ -19,12 +19,12 @@ export function Button({ variant = 'primary', size = 'md', loading, className, c
       {...p}
       disabled={p.disabled || loading}
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-[8px] font-medium tracking-[0.01em] transition-colors duration-200 active:opacity-80 disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30 focus-visible:ring-offset-2 focus-visible:ring-offset-paper whitespace-nowrap',
-        size === 'sm' && 'h-9 px-3.5 text-[13px]', size === 'md' && 'h-11 px-5 text-[14px]', size === 'lg' && 'h-12 px-7 text-[14px]',
+        'inline-flex items-center justify-center gap-2 rounded-[11px] font-semibold tracking-[-0.005em] transition-colors duration-200 active:opacity-80 disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30 focus-visible:ring-offset-2 focus-visible:ring-offset-paper whitespace-nowrap',
+        size === 'sm' && 'h-9 px-3.5 text-[13px]', size === 'md' && 'h-10 px-4 text-[13.5px]', size === 'lg' && 'h-12 px-6 text-[14px]',
         variant === 'primary' && 'bg-ink text-paper hover:bg-ink/85',
-        variant === 'secondary' && 'bg-white/55 text-ink backdrop-blur shadow-[inset_0_0_0_1px_rgba(28,28,26,0.12)] hover:bg-white/80 hover:shadow-[inset_0_0_0_1px_rgba(28,28,26,0.3)]',
-        variant === 'ghost' && 'text-ink/70 hover:text-ink hover:bg-stone/60',
-        variant === 'quiet' && 'bg-white/55 text-ink backdrop-blur hover:bg-white/85',
+        variant === 'secondary' && 'bg-white/80 text-ink shadow-[0_0_0_0.5px_rgba(20,20,30,0.1)] hover:bg-white',
+        variant === 'ghost' && 'text-ink/70 hover:text-ink hover:bg-white/60',
+        variant === 'quiet' && 'bg-white/60 text-ink hover:bg-white/90',
         variant === 'danger' && 'bg-[#7E3A31] text-paper hover:bg-[#6c3129]',
         className,
       )}
@@ -37,7 +37,7 @@ export function Button({ variant = 'primary', size = 'md', loading, className, c
 
 export function IconButton({ label, className, children, active, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string; active?: boolean }) {
   return (
-    <button {...p} aria-label={label} title={label} aria-pressed={active} className={cx('inline-flex h-10 w-10 items-center justify-center rounded-[3px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30', active ? 'text-ink' : 'text-ink/45 hover:text-ink', className)}>
+    <button {...p} aria-label={label} title={label} aria-pressed={active} className={cx('inline-flex h-10 w-10 items-center justify-center rounded-[11px] transition-colors hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30', active ? 'text-ink' : 'text-ink/45 hover:text-ink', className)}>
       {children}
     </button>
   );
@@ -46,27 +46,27 @@ export function IconButton({ label, className, children, active, ...p }: ButtonH
 export function Field({ label, hint, children, className }: { label: string; hint?: string; children: ReactNode; className?: string }) {
   return (
     <label className={cx('block', className)}>
-      <span className="mb-2 block text-[12px] font-medium uppercase tracking-[0.12em] text-ink/55">{label}</span>
+      <span className="mb-2 block text-[13px] font-semibold text-ink/70">{label}</span>
       {children}
       {hint && <span className="mt-1.5 block text-[12px] text-ink/45">{hint}</span>}
     </label>
   );
 }
 
-/** Filter control: text with an underline when active — no pills. */
+/** Filter control: a white pill when active, like the sidebar. */
 export function Chip({ active, children, onClick, className }: { active?: boolean; children: ReactNode; onClick?: () => void; className?: string }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={active} className={cx('inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[8px] px-3 text-[13px] transition-all duration-300', active ? 'bg-white/80 text-ink shadow-[0_0_0_0.5px_rgba(28,28,26,0.1),0_6px_16px_-10px_rgba(40,40,60,0.35)]' : 'text-ink/55 hover:bg-white/45 hover:text-ink', className)}>
+    <button type="button" onClick={onClick} aria-pressed={active} className={cx('inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[12px] px-3.5 text-[13.5px] transition-all duration-300', active ? 'bg-white/90 font-semibold text-ink shadow-[0_0_0_0.5px_rgba(20,20,30,0.06)]' : 'text-ink/65 hover:bg-white/50 hover:text-ink', className)}>
       {children}
     </button>
   );
 }
 
-/** Quiet metadata tag: small caps text, no fill unless it carries state. */
+/** Small pill tag, same as the dashboard's trend pills. */
 export function Badge({ children, tone = 'neutral', className }: { children: ReactNode; tone?: 'neutral' | 'olive' | 'dark' | 'warn' | 'good' | 'bad'; className?: string }) {
   return (
-    <span className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] backdrop-blur',
-      tone === 'neutral' && 'bg-white/75 text-ink/60', tone === 'olive' && 'bg-white/75 text-olive-deep', tone === 'dark' && 'bg-ink text-paper',
+    <span className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold',
+      tone === 'neutral' && 'bg-white/90 text-ink/70 shadow-[0_0_0_0.5px_rgba(20,20,30,0.08)]', tone === 'olive' && 'bg-white/90 text-olive-deep', tone === 'dark' && 'bg-ink text-paper',
       tone === 'warn' && 'bg-[#F1E9D8] text-[#7A5A21]', tone === 'good' && 'bg-[#E6EADF] text-[#435636]', tone === 'bad' && 'bg-[#F2E3DF] text-[#7E3A31]', className)}>
       {children}
     </span>
@@ -74,7 +74,7 @@ export function Badge({ children, tone = 'neutral', className }: { children: Rea
 }
 
 export function SampleBadge({ className, label = 'Sample' }: { className?: string; label?: string }) {
-  return <span title="Illustrative data — not a live listing" className={cx('inline-flex items-center rounded-full bg-white/75 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-ink/45 backdrop-blur', className)}>{label}</span>;
+  return <span title="Illustrative data, not a live listing" className={cx('inline-flex items-center rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-semibold text-ink/50', className)}>{label}</span>;
 }
 
 export function Modal({ open, onClose, title, children, wide, footer }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean; footer?: ReactNode }) {
@@ -89,9 +89,9 @@ export function Modal({ open, onClose, title, children, wide, footer }: { open: 
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-8" role="dialog" aria-modal="true" aria-label={title}>
       <button aria-label="Close" className="absolute inset-0 bg-[#E9E8EE]/50 backdrop-blur-md animate-[rise_.2s_ease_both]" onClick={onClose} />
-      <div className={cx('relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[16px] border border-white/80 bg-[#F8F7F5]/90 shadow-lift backdrop-blur-2xl animate-rise sm:rounded-[14px]', wide ? 'sm:max-w-4xl' : 'sm:max-w-lg')}>
+      <div className={cx('relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[24px] border border-white/80 bg-[#F6F6F7]/90 shadow-lift backdrop-blur-2xl animate-rise sm:rounded-[24px]', wide ? 'sm:max-w-4xl' : 'sm:max-w-lg')}>
         <div className="flex items-center justify-between px-7 pb-2 pt-6">
-          <h2 className="h-serif text-[26px] leading-tight">{title}</h2>
+          <h2 className="text-[24px] font-bold leading-tight tracking-[-0.03em]">{title}</h2>
           <IconButton label="Close" onClick={onClose} className="-mr-2"><X className="h-4 w-4" /></IconButton>
         </div>
         <div className="overflow-y-auto px-7 py-5">{children}</div>
@@ -106,7 +106,7 @@ export function EmptyState({ title, body, action, image }: { title: string; body
     <div className="grid items-center gap-8 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       {image && <SmartImage src={image} alt="" className="aspect-[4/5] w-full sm:aspect-[4/3]" />}
       <div className="max-w-md">
-        <h3 className="h-serif text-[32px] leading-tight">{title}</h3>
+        <h3 className="text-[28px] font-bold leading-tight tracking-[-0.03em]">{title}</h3>
         <p className="mt-3 text-[15px] text-ink/60">{body}</p>
         {action && <div className="mt-6">{action}</div>}
       </div>
@@ -116,11 +116,11 @@ export function EmptyState({ title, body, action, image }: { title: string; body
 
 export function PageHeader({ kicker, title, intro, actions }: { kicker?: string; title: ReactNode; intro?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="mb-12 flex flex-col gap-6 border-b border-mist pb-10 sm:mb-14 md:flex-row md:items-end md:justify-between">
+    <header className="mb-8 flex flex-col gap-5 sm:mb-10 md:flex-row md:items-end md:justify-between">
       <div className="max-w-2xl">
-        {kicker && <p className="label mb-4">{kicker}</p>}
-        <h1 className="h-serif text-display">{title}</h1>
-        {intro && <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink/60">{intro}</p>}
+        {kicker && <p className="label mb-2">{kicker}</p>}
+        <h1 className="text-display font-bold [&_em]:text-ink/45">{title}</h1>
+        {intro && <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink/60">{intro}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
@@ -129,10 +129,10 @@ export function PageHeader({ kicker, title, intro, actions }: { kicker?: string;
 
 export function SectionTitle({ title, action, kicker, statement }: { title: string; action?: ReactNode; kicker?: string; statement?: boolean }) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-4">
+    <div className="mb-4 flex items-end justify-between gap-4">
       <div>
-        {kicker && <p className="label mb-2.5">{kicker}</p>}
-        <h2 className={statement ? 'statement text-[28px] sm:text-[34px]' : 'h-serif text-[26px] leading-none sm:text-[30px]'}>{title}</h2>
+        {kicker && <p className="label mb-1">{kicker}</p>}
+        <h2 className={cx('font-bold tracking-[-0.03em]', statement ? 'text-[24px] leading-tight sm:text-[27px]' : 'text-[20px] leading-tight sm:text-[22px]')}>{title}</h2>
       </div>
       {action && <div className="shrink-0 text-[13px]">{action}</div>}
     </div>
@@ -151,7 +151,7 @@ export function Progress({ value, tone = 'ink' }: { value: number; tone?: 'ink' 
 /** Match score: a plain figure, no ring. */
 export function ScoreRing({ score, size }: { score: number; size?: number }) {
   return (
-    <span className={cx('inline-flex items-baseline gap-0.5 rounded-full bg-white/75 px-2 py-0.5 tabular-nums backdrop-blur', size && size > 50 ? 'text-[22px] font-serif' : 'text-[12px] font-medium')} title={`${score}% match`}>
+    <span className={cx('inline-flex items-baseline gap-0.5 rounded-full bg-white/75 px-2 py-0.5 tabular-nums backdrop-blur', size && size > 50 ? 'text-[22px] font-bold' : 'text-[12px] font-semibold')} title={`${score}% match`}>
       {score}<span className="text-[10px] text-ink/45">%</span>
     </span>
   );
@@ -188,21 +188,21 @@ export function Skeleton({ className }: { className?: string }) {
   return <div className={cx('shimmer', className)} />;
 }
 
-/** Segmented control: underlined tabs. */
+/** Segmented control: a frosted track with a white pill for the active tab. */
 export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
-    <div className="flex gap-6 border-b border-mist" role="tablist">
+    <div className="inline-flex max-w-full gap-1 overflow-x-auto rounded-[14px] bg-white/45 p-1 shadow-[0_0_0_0.5px_rgba(20,20,30,0.05)]" role="tablist">
       {options.map((o) => (
-        <button key={o.value} type="button" role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)} className={cx('-mb-px h-10 border-b text-[13px] transition-colors', value === o.value ? 'border-ink text-ink' : 'border-transparent text-ink/45 hover:text-ink')}>{o.label}</button>
+        <button key={o.value} type="button" role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)} className={cx('h-9 whitespace-nowrap rounded-[11px] px-4 text-[13.5px] transition-all', value === o.value ? 'bg-white font-semibold text-ink shadow-[0_0_0_0.5px_rgba(20,20,30,0.06)]' : 'text-ink/60 hover:text-ink')}>{o.label}</button>
       ))}
     </div>
   );
 }
 
-export const gbp = (n?: number | null, dp = 0) => (n === null || n === undefined || Number.isNaN(n) ? '—' : `£${n.toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp })}`);
+export const gbp = (n?: number | null, dp = 0) => (n === null || n === undefined || Number.isNaN(n) ? 'n/a' : `£${n.toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp })}`);
 const SYM: Record<string, string> = { GBP: '£', USD: '$', EUR: '€' };
 export const money = (n?: number | null, currency = 'GBP', dp?: number) => {
-  if (n === null || n === undefined || Number.isNaN(n)) return '—';
+  if (n === null || n === undefined || Number.isNaN(n)) return 'n/a';
   const d = dp ?? (n % 1 ? 2 : 0);
   return `${SYM[currency] ?? currency + ' '}${n.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 };

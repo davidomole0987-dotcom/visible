@@ -71,7 +71,7 @@ function Styled() {
   const schedule = async (name: string, ids: string[], why: string) => {
     const o = await add('outfit_combinations', { name, item_ids: ids, occasion: null, notes: why, source: 'stylist' });
     const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
-    if (o) { await add('outfit_calendar', { date: tomorrow, outfit_id: o.id, item_ids: [], occasion_id: null, packing_list: null, notes: null, worn: false }); toast('Planned for tomorrow — change it in Outfit Calendar'); }
+    if (o) { await add('outfit_calendar', { date: tomorrow, outfit_id: o.id, item_ids: [], occasion_id: null, packing_list: null, notes: null, worn: false }); toast('Planned for tomorrow. Change it in Outfit Calendar'); }
   };
 
   return (
@@ -116,7 +116,7 @@ function Styled() {
                             </Link>
                           ))}
                         </div>
-                        <p className="mt-3 text-[13.5px] leading-relaxed text-ink/70"><span className="text-ink">Why it works — </span>{o.why}</p>
+                        <p className="mt-3 text-[13.5px] leading-relaxed text-ink/70"><span className="text-ink">Why it works: </span>{o.why}</p>
                         <div className="mt-3 flex flex-wrap gap-2">
                           <Button size="sm" variant="secondary" onClick={() => saveOutfit(o.name, o.item_ids, o.why)}><Bookmark className="h-4 w-4" /> Save outfit</Button>
                           <Button size="sm" variant="ghost" onClick={() => schedule(o.name, o.item_ids, o.why)}><CalendarPlus className="h-4 w-4" /> Plan for tomorrow</Button>
@@ -126,7 +126,7 @@ function Styled() {
                   })}
                   {!!m.result?.suggestions.length && (
                     <div className="border-t border-mist pt-5">
-                      <p className="label mb-2">Purchase ideas — you don’t own these</p>
+                      <p className="label mb-2">Purchase ideas (you don’t own these)</p>
                       <ul className="space-y-2">{m.result.suggestions.map((s, k) => (
                         <li key={k} className="flex items-center justify-between gap-3 text-[13.5px]"><span>{s.idea}</span><Link href={`/discover?category=${encodeURIComponent(s.category)}`} className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium link-underline"><ShoppingBag className="h-3.5 w-3.5" /> Browse</Link></li>
                       ))}</ul>
@@ -145,7 +145,7 @@ function Styled() {
       <div className={cx('sticky bottom-20 z-20 mt-8 lg:bottom-6')}>
         {!msgs.length && <div className="scroller mb-3 !gap-2">{PROMPTS.map((p) => <button key={p} onClick={() => send(p)} className="h-9 whitespace-nowrap bg-ivory px-3.5 text-[13px] text-ink/65 hover:text-ink">{p}</button>)}</div>}
         <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-end gap-2 border border-mist bg-white p-2">
-          <textarea rows={1} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }} placeholder="Ask anything — “what goes with my camel coat?”" className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[16px] outline-none placeholder:text-ink/35" aria-label="Message your stylist" />
+          <textarea rows={1} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }} placeholder="Ask anything, “what goes with my camel coat?”" className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[16px] outline-none placeholder:text-ink/35" aria-label="Message your stylist" />
           <Button type="submit" className="!h-10 !w-10 !px-0" disabled={!input.trim() || busy} aria-label="Send"><ArrowUp className="h-5 w-5" /></Button>
         </form>
         <p className="mt-2 text-center text-[11px] text-ink/40">{allowance.isMember ? 'DVYZE Intelligence: unlimited styling' : <>{allowance.left} of {FREE_STYLIST_MESSAGES_PER_DAY} free messages left today · <Link href="/membership" className="link-underline">Unlimited with Intelligence</Link></>}</p>

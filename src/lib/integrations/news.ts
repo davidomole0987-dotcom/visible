@@ -4,7 +4,7 @@ import { TREND_STORIES } from '@/lib/catalogue/trend-stories';
 
 // News provider abstraction. Each provider maps raw articles to TrendStory.
 // Classification (trend + stage) of live articles is keyword-based and
-// labelled qualitative — we never invent popularity numbers.
+// labelled qualitative - we never invent popularity numbers.
 
 const TRENDS: [string, RegExp][] = [
   ['Chocolate & brown', /\b(brown|chocolate|tobacco|suede)\b/i],

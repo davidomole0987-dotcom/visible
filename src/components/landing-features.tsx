@@ -10,7 +10,7 @@ import { SmartImage, cx } from './ui';
 import { Reveal } from './motion';
 
 /* ════════════════════════════════════════════════════════════════
-   Landing features — ranked by what makes DVYZE genuinely useful.
+   Landing features, ranked by what makes DVYZE genuinely useful.
    Each feature gets a working-looking slice of the real product.
    All figures are labelled demo data from the DVYZE demo wardrobe.
    ════════════════════════════════════════════════════════════════ */
@@ -139,7 +139,7 @@ function AlertsPanel() {
       </Tile>
       <div className="mt-3 flex items-center gap-3 rounded-[16px] bg-ink px-4 py-3 text-white shadow-[0_20px_40px_-20px_rgba(20,20,30,0.6)]">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15"><BellRing className="h-4 w-4" strokeWidth={1.8} /></span>
-        <div className="min-w-0"><p className="text-[13px] font-semibold">Back in stock — your size</p><p className="truncate text-[11.5px] text-white/60">Denim clip-fastening jacket · M · just now</p></div>
+        <div className="min-w-0"><p className="text-[13px] font-semibold">Back in stock in your size</p><p className="truncate text-[11.5px] text-white/60">Denim clip-fastening jacket · M · just now</p></div>
       </div>
     </Panel>
   );
@@ -170,7 +170,7 @@ function BudgetPanel() {
 /* ─── Ranked list ───────────────────────────────────────────────── */
 const RANKED = [
   {
-    icon: Layers, kicker: 'Wardrobe intelligence', title: 'It knows what you own — and what you’re missing.',
+    icon: Layers, kicker: 'Wardrobe intelligence', title: 'It knows what you own, and what you’re missing.',
     body: 'Add your clothes once by photo, product link or a few taps. DVYZE maps your whole wardrobe and tells you exactly where the gaps are, what you’ve got too much of and which pieces actually earn their keep.',
     points: ['Finds the gaps: the suit you need, the shorts you don’t have before your holiday', 'Stops repeat buys: “you already own three navy jumpers”', 'Cost per wear on everything, so you know what’s worth it', 'Spots the pieces you never wear and builds looks around them'],
     panel: <GapFinderPanel />,
@@ -188,9 +188,9 @@ const RANKED = [
     panel: <StylistPanel />,
   },
   {
-    icon: TrendingUp, kicker: 'Trend radar', title: 'Know what’s moving before everyone’s wearing it.',
-    body: 'The drops, the silhouettes, the colourways everyone’s suddenly on, all in one feed. Every trend is checked against your wardrobe, so you know whether to jump on it or let it pass.',
-    points: ['New drops from the brands you follow', 'Rising, established or cooling, so you don’t buy into a fad', 'Colourways and where to find them', 'Sources linked on every story'],
+    icon: TrendingUp, kicker: 'Trend intelligence', title: 'Know what’s moving, and what to add.',
+    body: 'The drops, the silhouettes, the colourways everyone’s suddenly on, plus the fashion news worth knowing. Every trend is checked against your wardrobe, then DVYZE picks the pieces that would actually add to it.',
+    points: ['New drops and colourways from the brands you follow', 'Rising, established or cooling, so you don’t buy into a fad', 'Trend pieces picked to fill your gaps, ranked for you, never for commission', 'Fashion news in plain English, source linked on every story'],
     panel: <TrendPanel />,
   },
   {
@@ -208,7 +208,7 @@ const RANKED = [
 ];
 
 const MORE = [
-  { icon: Compass, title: 'Recommendations ranked for you', body: 'Scored on your style, your wardrobe, your budget, trends and how much wear you’ll get. Never on commission.' },
+  { icon: Compass, title: 'Discover new brands', body: 'From COS and ARKET to the labels you haven’t found yet, all scored against your taste.' },
   { icon: Sunrise, title: 'Daily briefing', body: 'Weather, today’s look and the three stories worth knowing, every morning.' },
   { icon: MessageCircle, title: 'Learns your taste', body: 'Like, save or skip and every recommendation gets sharper.' },
   { icon: X, title: 'No noise', body: 'Sponsored items are always labelled, and nothing is made up.' },

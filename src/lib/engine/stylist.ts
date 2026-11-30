@@ -96,16 +96,16 @@ export function localStylist(message: string, ctx: StylistContext): StylistReply
   const items = ctx.wardrobe;
   const report = analyseWardrobe(items);
 
-  if (!items.length) return { reply: 'Your wardrobe is empty, so I can’t build outfits yet. Add a few pieces in My Wardrobe — even five or six core items are enough to start.', outfits: [], suggestions: [], engine: 'form-rules' };
+  if (!items.length) return { reply: 'Your wardrobe is empty, so I can’t build outfits yet. Add a few pieces in My Wardrobe. Even five or six core items are enough to start.', outfits: [], suggestions: [], engine: 'form-rules' };
 
   if (/missing|gap|need to buy|what should i buy/.test(text)) {
     const miss = report.missing.slice(0, 4);
     return {
       reply: miss.length
-        ? `Looking at your ${items.length} pieces, the biggest gaps are: ${miss.map((m) => m.label.toLowerCase()).join(', ')}. ${miss[0].why} ${report.duplicates[0] ? `You don’t need more ${report.duplicates[0].label.split(' ').slice(2).join(' ')} — you already have ${report.duplicates[0].count}.` : ''}`
-        : `Your essentials are covered. The best next buy is something that adds range rather than repeats — ${report.patterns.find((p) => p.includes('neutral')) ?? 'a texture or colour you don’t own yet'}.`,
+        ? `Looking at your ${items.length} pieces, the biggest gaps are: ${miss.map((m) => m.label.toLowerCase()).join(', ')}. ${miss[0].why} ${report.duplicates[0] ? `You don’t need more ${report.duplicates[0].label.split(' ').slice(2).join(' ')}, you already have ${report.duplicates[0].count}.` : ''}`
+        : `Your essentials are covered. The best next buy is something that adds range rather than repeats: ${report.patterns.find((p) => p.includes('neutral')) ?? 'a texture or colour you don’t own yet'}.`,
       outfits: [],
-      suggestions: miss.map((m) => ({ category: m.category, idea: `${m.label} — ${m.why}` })),
+      suggestions: miss.map((m) => ({ category: m.category, idea: `${m.label}, ${m.why}` })),
       engine: 'form-rules',
     };
   }
@@ -114,8 +114,8 @@ export function localStylist(message: string, ctx: StylistContext): StylistReply
     const core = ['bottom', 'top', 'layer', 'outer', 'shoes'] as Slot[];
     const ids = core.flatMap((s) => items.filter((i) => SLOT[i.category] === s).sort((a, b) => b.wear_count - a.wear_count).slice(0, s === 'top' ? 3 : 2).map((i) => i.id));
     return {
-      reply: `Here’s a ${ids.length}-piece capsule from what you already own, built around your most-worn, most-combinable pieces. Everything here works with everything else — roughly ${Math.max(6, Math.round(ids.length * 2.4))} outfits.${report.missing.length ? ` Adding a ${report.missing[0].label.toLowerCase()} would round it out.` : ''}`,
-      outfits: [{ name: 'Your capsule', item_ids: ids, why: 'Neutral base, two layers, two pairs of shoes — mix freely.' }],
+      reply: `Here’s a ${ids.length}-piece capsule from what you already own, built around your most-worn, most-combinable pieces. Everything here works with everything else, roughly ${Math.max(6, Math.round(ids.length * 2.4))} outfits.${report.missing.length ? ` Adding a ${report.missing[0].label.toLowerCase()} would round it out.` : ''}`,
+      outfits: [{ name: 'Your capsule', item_ids: ids, why: 'Neutral base, two layers, two pairs of shoes, mix freely.' }],
       suggestions: report.missing.slice(0, 2).map((m) => ({ category: m.category, idea: m.label })),
       engine: 'form-rules',
     };
@@ -137,12 +137,12 @@ export function localStylist(message: string, ctx: StylistContext): StylistReply
   const suggestions: StylistReply['suggestions'] = [];
   let reply = anchor
     ? `Built around your ${anchor.name.toLowerCase()}. `
-    : intent.key === 'today' ? `For today${ctx.weather ? ` — ${Math.round(temp)}°C and ${ctx.weather.summary.toLowerCase()}` : ''}: ` : `For a ${intent.label}: `;
+    : intent.key === 'today' ? `For today${ctx.weather ? ` (${Math.round(temp)}°C and ${ctx.weather.summary.toLowerCase()})` : ''}: ` : `For a ${intent.label}: `;
   reply += outfits.length ? 'everything below is already in your wardrobe.' : 'I couldn’t make a complete outfit from what’s saved.';
   if (intent.key === 'wedding' && !items.some((i) => i.category === 'Suits & formalwear')) {
-    reply += ' You don’t have a suit saved, so this is the smartest combination available — for a formal wedding a navy or charcoal suit would be worth considering.';
-    suggestions.push({ category: 'Suits & formalwear', idea: 'Navy or charcoal two-piece suit — the one formal piece missing' });
+    reply += ' You don’t have a suit saved, so this is the smartest combination available. For a formal wedding a navy or charcoal suit would be worth considering.';
+    suggestions.push({ category: 'Suits & formalwear', idea: 'Navy or charcoal two-piece suit, the one formal piece missing' });
   }
-  if (temp < 6 && !items.some((i) => i.category === 'Coats')) suggestions.push({ category: 'Coats', idea: 'A wool overcoat — it’s cold and you have no coat saved' });
+  if (temp < 6 && !items.some((i) => i.category === 'Coats')) suggestions.push({ category: 'Coats', idea: 'A wool overcoat, it’s cold and you have no coat saved' });
   return { reply, outfits, suggestions, engine: 'form-rules' };
 }

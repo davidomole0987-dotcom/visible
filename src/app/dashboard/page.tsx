@@ -1,16 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Settings2, Plus } from 'lucide-react';
+import { ArrowRight, ArrowUp, Settings2, Plus } from 'lucide-react';
 import { useData, useItemImages, useProfile, useStyle } from '@/lib/data/store';
 import { useRecommendations, useSpend, useStories, useWeather } from '@/lib/hooks';
 import { buildOutfit } from '@/lib/engine/stylist';
 import { analyseWardrobe } from '@/lib/engine/wardrobe';
-import { img } from '@/lib/images';
 import { Chip, Modal, Progress, SectionTitle, SmartImage, cx, daysUntil, fmtDate, gbp } from '@/components/ui';
 import { ProductCard } from '@/components/commerce';
 import { OccasionList, WeatherWidget } from '@/components/widgets';
-import { Parallax } from '@/components/motion';
 
 const WIDGETS = [
   { id: 'edit', label: 'Daily Style Edit' }, { id: 'weather', label: 'Weather' }, { id: 'budget', label: 'My Budget' },
@@ -19,8 +17,19 @@ const WIDGETS = [
 ] as const;
 type WidgetId = (typeof WIDGETS)[number]['id'];
 
+const STAGE_LABEL: Record<string, string> = { emerging: 'Emerging', established: 'Rising', viral: 'Viral', seasonal: 'Seasonal', declining: 'Cooling' };
+function Sparkline() {
+  return (
+    <svg viewBox="0 0 300 90" className="mt-1 h-[80px] w-full" aria-hidden="true">
+      <defs><linearGradient id="dash-spark" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#1C1C1A" stopOpacity="0.12" /><stop offset="100%" stopColor="#1C1C1A" stopOpacity="0" /></linearGradient></defs>
+      <path d="M4 78 C 40 76, 60 70, 90 62 S 140 46, 170 50 S 220 30, 245 26 S 280 10, 296 6 L 296 90 L 4 90 Z" fill="url(#dash-spark)" />
+      <path className="hero-draw" d="M4 78 C 40 76, 60 70, 90 62 S 140 46, 170 50 S 220 30, 245 26 S 280 10, 296 6" fill="none" stroke="#6E6F75" strokeWidth="2" strokeLinecap="round" />
+      {[[90, 62], [170, 50], [245, 26], [296, 6]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="3.2" fill="#1C1C1A" />)}
+    </svg>
+  );
+}
+
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
-const HERO_BY_MONTH = [img.blackCoatPavement, img.coatShoulder, img.storefrontWalk, img.tieStreet, img.crosswalk, img.streetCrossing, img.streetCrossing, img.denimPlatform, img.tanJacketWall, img.leatherJacket, img.denimPlatform, img.blackCoatPavement];
 
 export default function HomePage() {
   const { data } = useData();
@@ -55,178 +64,195 @@ export default function HomePage() {
 
   const nextOcc = [...data.occasions].filter((o) => daysUntil(o.date) >= 0).sort((a, b) => a.date.localeCompare(b.date))[0];
   const todayItems = planned ? (data.outfit_combinations.find((o) => o.id === planned.outfit_id)?.item_ids ?? planned.item_ids).map((id) => data.wardrobe_items.find((i) => i.id === id)!).filter(Boolean) : today;
-  const More = ({ href, children }: { href: string; children: React.ReactNode }) => <Link href={href} className="group inline-flex items-center gap-1.5 text-ink/60 hover:text-ink">{children}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={1.5} /></Link>;
+  const More = ({ href, children }: { href: string; children: React.ReactNode }) => <Link href={href} className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-ink/60 hover:text-ink">{children}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={1.5} /></Link>;
+
+  const momentum = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const st of stories) if (!seen.has(st.trend)) seen.set(st.trend, st.trend_stage);
+    return [...seen.entries()].slice(0, 4);
+  }, [stories]);
 
   return (
     <div>
-      {/* Masthead */}
-      <div className="mb-6 flex items-center justify-between">
-        <p className="label">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
-        <button onClick={() => setCustomise(true)} className="inline-flex items-center gap-1.5 text-[12px] text-ink/45 hover:text-ink"><Settings2 className="h-3.5 w-3.5" strokeWidth={1.5} /> Customise</button>
+      {/* Greeting row: same as the hero dashboard */}
+      <div className="reveal flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[28px] font-bold leading-tight tracking-[-0.03em] sm:text-[34px]">{greeting()}, {profile.display_name ?? 'there'}.</h1>
+          <p className="mt-1 text-[15px] text-ink/60">Here’s your fashion intelligence for today.</p>
+        </div>
+        <button onClick={() => setCustomise(true)} className="inline-flex h-10 items-center gap-2 rounded-[12px] bg-white/70 px-3.5 text-[13px] font-medium text-ink/70 shadow-[0_0_0_0.5px_rgba(20,20,30,0.05)] hover:bg-white hover:text-ink"><Settings2 className="h-4 w-4" strokeWidth={1.6} /> Customise</button>
       </div>
 
       {stories.length > 0 && (
-        <Link href="/hot" className="glass-quiet group mb-10 block overflow-hidden !rounded-full py-2.5 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]" aria-label="Latest from What’s Hot">
-          <div className="flex w-max animate-marquee gap-12 whitespace-nowrap group-hover:[animation-play-state:paused]">
+        <Link href="/hot" className="group mt-6 block overflow-hidden rounded-full bg-white/45 py-2.5 shadow-[0_0_0_0.5px_rgba(20,20,30,0.04)] [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]" aria-label="Latest from Trend Intelligence">
+          <div className="flex w-max animate-marquee gap-10 whitespace-nowrap group-hover:[animation-play-state:paused]">
             {[...stories.slice(0, 8), ...stories.slice(0, 8)].map((s, i) => (
-              <span key={i} className="flex items-center gap-12 text-[12px] uppercase tracking-[0.18em] text-ink/60"><span>{s.headline}</span><span className="text-ink/20">—</span></span>
+              <span key={i} className="flex items-center gap-10 text-[12.5px] font-medium text-ink/60"><span>{s.headline}</span><span className="h-1 w-1 rounded-full bg-ink/25" /></span>
             ))}
           </div>
         </Link>
       )}
 
-      {/* ── The Daily Edit ──────────────────────────────────── */}
-      {show('edit') && (
-        <section className="reveal grid gap-8 lg:grid-cols-12 lg:gap-14" aria-label="Daily Style Edit">
-          <div className="order-2 lg:order-none lg:col-span-7">
-            <Parallax><SmartImage src={HERO_BY_MONTH[new Date().getMonth()]} alt="Editorial menswear photograph" className="aspect-[4/3] w-full rounded-[12px] sm:aspect-[5/4] lg:aspect-[4/5]" imgClassName="scale-[1.06]" /></Parallax>
-          </div>
-          <div className="order-1 flex flex-col lg:order-none lg:col-span-5 lg:py-4">
-            <p className="label">The Daily Edit</p>
-            <h1 className="h-serif mt-5 text-[clamp(2.6rem,4.6vw,4.25rem)] leading-[1.02]">{greeting()},<br /><em>{profile.display_name ?? 'there'}.</em></h1>
-            <p className="mt-6 max-w-md text-[16px] leading-relaxed text-ink/70">{briefing}</p>
-            <p className="mt-3 max-w-md text-[13px] text-ink/45">{summary}</p>
-
-            <div className="mt-auto pt-8 lg:pt-10">
-              <div className="mb-4 flex items-baseline justify-between border-t border-ink/[0.08] pt-5">
-                <p className="label">{planned ? 'Planned for today' : 'Today’s look'}</p>
-                <Link href="/styled?q=What%20should%20I%20wear%20today%3F" className="text-[13px] link-underline">Restyle</Link>
+      {/* Row 1: today's look + key trend */}
+      {(show('edit') || (show('hot') && lead)) && (
+        <div className="mt-6 grid gap-4 lg:grid-cols-[1.25fr_1fr]">
+          {show('edit') && (
+            <section className="glass reveal reveal-1 flex flex-col p-5 sm:p-6" aria-label="Today’s look">
+              <div className="flex items-center justify-between">
+                <p className="text-[14px] font-semibold">{planned ? 'Planned for today' : 'Today’s look, from your wardrobe'}</p>
+                <Link href="/styled?q=What%20should%20I%20wear%20today%3F" className="text-[13px] font-medium text-ink/60 hover:text-ink">Restyle</Link>
               </div>
+              <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-ink/65">{briefing}</p>
               {todayItems.length ? (
-                <div className="grid grid-cols-4 gap-3">
+                <div className="mt-4 grid grid-cols-4 gap-2.5">
                   {todayItems.slice(0, 4).map((i) => (
                     <Link key={i.id} href={`/wardrobe?item=${i.id}`} className="group">
-                      <SmartImage src={images[i.id]?.[0]} alt={i.name} fallbackLabel={i.name} className="aspect-[3/4] rounded-[8px]" imgClassName="group-hover:scale-[1.04]" />
-                      <p className="mt-2 line-clamp-1 text-[12px] text-ink/55">{i.name}</p>
+                      <SmartImage src={images[i.id]?.[0]} alt={i.name} fallbackLabel={i.name} className="aspect-[4/5] !rounded-[12px]" imgClassName="group-hover:scale-[1.04]" />
+                      <p className="mt-1.5 line-clamp-1 text-[12px] text-ink/60">{i.name}</p>
                     </Link>
                   ))}
                 </div>
-              ) : <Link href="/wardrobe" className="text-[13px] link-underline">Add pieces to your wardrobe to get daily looks</Link>}
-            </div>
-          </div>
-        </section>
+              ) : <Link href="/wardrobe" className="mt-4 text-[13px] link-underline">Add pieces to your wardrobe to get daily looks</Link>}
+              <p className="mt-auto pt-4 text-[12px] text-ink/45">{summary}</p>
+            </section>
+          )}
+          {show('hot') && lead && (
+            <section className="glass reveal reveal-2 relative min-h-[260px] overflow-hidden p-5 sm:p-6" aria-label="This week’s key trend">
+              <p className="relative z-10 text-[14px] font-semibold">This week’s key trend</p>
+              <div className="relative z-10 mt-2 max-w-[56%]">
+                <p className="text-[26px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[28px]">{lead.trend}</p>
+                <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[12px] font-semibold shadow-[0_0_0_0.5px_rgba(20,20,30,0.08)]"><ArrowUp className="h-3 w-3" strokeWidth={2.4} />{STAGE_LABEL[lead.trend_stage] ?? lead.trend_stage}</span>
+                <p className="mt-2 line-clamp-3 text-[13.5px] leading-snug text-ink/60">{lead.headline}</p>
+              </div>
+              <Link href="/hot" className="relative z-10 mt-4 inline-flex h-10 items-center gap-2 rounded-[11px] bg-ink px-4 text-[13.5px] font-semibold text-white hover:bg-ink/85">Explore the trend <ArrowRight className="h-4 w-4" strokeWidth={2} /></Link>
+              <SmartImage src={lead.image} alt="" className="absolute bottom-4 right-4 top-4 w-[40%] !rounded-[16px]" />
+            </section>
+          )}
+        </div>
       )}
 
-      {/* ── Today at a glance: integrated figures ───────────── */}
+      {/* Row 2: at a glance */}
       {(show('weather') || show('budget')) && (
-        <section className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Today at a glance">
-          {show('weather') && <WeatherWidget weatherState={weatherState} className="glass reveal reveal-1 p-6 sm:col-span-2" />}
+        <section className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Today at a glance">
+          {show('weather') && <WeatherWidget weatherState={weatherState} className="glass reveal reveal-1 p-5 sm:col-span-2 sm:p-6" />}
           {show('budget') && (
-            <Link href="/budget" className="glass hover-lift reveal reveal-2 block p-6" aria-label="My Budget">
-              <p className="label">Budget · {new Date().toLocaleDateString('en-GB', { month: 'long' })}</p>
-              <p className="mt-4 font-serif text-[52px] leading-[0.9] tabular-nums">{gbp(spend.remaining)}</p>
-              <p className="mt-2 text-[13px] text-ink/55">left of {gbp(spend.limit)} · {gbp(spend.month)} spent</p>
-              <div className="mt-5"><Progress value={spend.pct} tone={spend.pct > 1 ? 'bad' : 'ink'} /></div>
+            <Link href="/budget" className="glass hover-lift reveal reveal-2 block p-5 sm:p-6" aria-label="My Budget">
+              <p className="text-[14px] font-semibold">Budget, {new Date().toLocaleDateString('en-GB', { month: 'long' })}</p>
+              <p className="mt-3 text-[40px] font-bold leading-none tracking-[-0.04em] tabular-nums">{gbp(spend.remaining)}</p>
+              <p className="mt-2 text-[13px] text-ink/55">left of {gbp(spend.limit)}. {gbp(spend.month)} spent.</p>
+              <div className="mt-4"><Progress value={spend.pct} tone={spend.pct > 1 ? 'bad' : 'ink'} /></div>
             </Link>
           )}
-          <Link href="/calendar" className="glass hover-lift reveal reveal-3 block p-6" aria-label="Next occasion">
-            <p className="label">Next occasion</p>
+          <Link href="/calendar" className="glass hover-lift reveal reveal-3 block p-5 sm:p-6" aria-label="Next occasion">
+            <p className="text-[14px] font-semibold">Next occasion</p>
             {nextOcc ? (<>
-              <p className="mt-4 font-serif text-[52px] leading-[0.9] tabular-nums">{daysUntil(nextOcc.date)}<span className="ml-2 font-sans text-[13px] text-ink/45">days</span></p>
-              <p className="mt-2 text-[13px] text-ink/55">{nextOcc.name}</p>
-              <p className="mt-1 text-[12px] text-ink/40">{fmtDate(nextOcc.date, { weekday: 'short', day: 'numeric', month: 'short' })}{nextOcc.dress_code ? ` · ${nextOcc.dress_code}` : ''}</p>
-            </>) : <p className="mt-4 text-[13px] text-ink/55">Nothing planned. Add an occasion.</p>}
+              <p className="mt-3 text-[40px] font-bold leading-none tracking-[-0.04em] tabular-nums">{daysUntil(nextOcc.date)}<span className="ml-2 text-[13px] font-medium tracking-normal text-ink/45">days</span></p>
+              <p className="mt-2 text-[13px] font-medium">{nextOcc.name}</p>
+              <p className="mt-0.5 text-[12px] text-ink/45">{fmtDate(nextOcc.date, { weekday: 'short', day: 'numeric', month: 'short' })}{nextOcc.dress_code ? `, ${nextOcc.dress_code}` : ''}</p>
+            </>) : <p className="mt-3 text-[13px] text-ink/55">Nothing planned. Add an occasion.</p>}
           </Link>
         </section>
       )}
 
-      {/* ── What's Hot ─────────────────────────────────────── */}
+      {/* Row 3: fashion news + trend momentum */}
       {show('hot') && lead && (
-        <section className="mt-24" aria-label="What’s Hot">
-          <SectionTitle kicker="Culture & trends" title="What’s Hot" statement action={<More href="/hot">The full feed</More>} />
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-            <a href={lead.source_url} target="_blank" rel="noopener noreferrer" className="group lg:col-span-7">
-              <SmartImage src={lead.image} alt="" className="aspect-[3/2] w-full rounded-[12px]" imgClassName="group-hover:scale-[1.02]" />
-              <p className="label mt-5">{lead.kind} · {lead.trend} · {lead.trend_stage}</p>
-              <h3 className="h-serif mt-3 max-w-xl text-headline group-hover:underline decoration-1 underline-offset-[6px]">{lead.headline}</h3>
-              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink/60">{lead.summary}</p>
-              <p className="mt-3 text-[12px] text-ink/40">{lead.source_name} · {fmtDate(lead.published_at)} · {lead.image_credit}</p>
-            </a>
-            <div className="glass-quiet divide-y divide-ink/[0.06] px-5 lg:col-span-5">
+        <div className="mt-4 grid gap-4 lg:grid-cols-[1.25fr_1fr]">
+          <section className="glass p-5 sm:p-6" aria-label="Fashion News">
+            <div className="flex items-center justify-between"><p className="text-[14px] font-semibold">Fashion News</p><More href="/news">All news</More></div>
+            <div className="mt-2 divide-y divide-ink/[0.07]">
               {side.map((s) => (
-                <a key={s.id} href={s.source_url} target="_blank" rel="noopener noreferrer" className="group grid grid-cols-[88px_1fr] gap-5 py-5 sm:grid-cols-[104px_1fr]">
-                  <SmartImage src={s.image} alt="" className="aspect-[4/5] rounded-[8px]" />
-                  <div className="min-w-0">
-                    <p className="label !text-[10px]">{s.kind} · {s.trend}</p>
-                    <h3 className="h-serif mt-2 line-clamp-3 text-[20px] leading-[1.15] group-hover:underline decoration-1 underline-offset-4">{s.headline}</h3>
-                    <p className="mt-2 text-[12px] text-ink/40">{s.source_name} · {fmtDate(s.published_at)}</p>
-                  </div>
+                <a key={s.id} href={s.source_url} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 py-3.5 last:pb-0">
+                  <SmartImage src={s.image} alt="" className="h-[78px] w-[104px] shrink-0 !rounded-[12px]" />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5 text-[12px] text-ink/55"><span className="h-1.5 w-1.5 rounded-full bg-ink/40" />{s.kind}, {s.trend}</span>
+                    <span className="mt-1 line-clamp-2 block text-[15px] font-bold leading-snug tracking-[-0.01em] group-hover:underline decoration-1 underline-offset-4">{s.headline}</span>
+                    <span className="mt-0.5 block text-[12px] text-ink/45">{s.source_name}, {fmtDate(s.published_at)}</span>
+                  </span>
+                  <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white sm:flex"><ArrowRight className="h-4 w-4" strokeWidth={1.8} /></span>
                 </a>
               ))}
             </div>
-          </div>
-        </section>
+          </section>
+          <section className="glass p-5 sm:p-6" aria-label="Trend momentum">
+            <div className="flex items-center justify-between"><p className="text-[14px] font-semibold">Trend momentum</p><More href="/hot">Trends</More></div>
+            <Sparkline />
+            <ul className="divide-y divide-ink/[0.07] text-[13.5px]">
+              {momentum.map(([name, stage]) => <li key={name} className="flex justify-between py-2"><span>{name}</span><span className="inline-flex items-center gap-1 font-semibold"><ArrowUp className="h-3 w-3" strokeWidth={2.4} />{STAGE_LABEL[stage] ?? stage}</span></li>)}
+            </ul>
+            <p className="mt-2 text-[11.5px] text-ink/40">Stages are editorial reads of the sources, not invented percentages.</p>
+          </section>
+        </div>
       )}
 
-      {/* ── Picked for you ─────────────────────────────────── */}
+      {/* Row 4: recommendations */}
       {show('picked') && (
-        <section className="mt-24" aria-label="Picked For You">
-          <SectionTitle kicker="Ranked on style, wardrobe, budget, trend and versatility" title="Picked for you" action={<More href="/discover">Discover</More>} />
-          <div className="scroller !gap-6">
+        <section className="glass mt-4 p-5 sm:p-6" aria-label="Your recommendations">
+          <div className="mb-4 flex items-end justify-between gap-4">
+            <div><p className="text-[14px] font-semibold">Your recommendations</p><p className="mt-0.5 text-[12.5px] text-ink/50">Ranked on your style, your wardrobe gaps, budget, trend and versatility. Never on commission.</p></div>
+            <More href="/discover">See all</More>
+          </div>
+          <div className="scroller !gap-4">
             {picks.map((r) => (
-              <ProductCard key={r.product.id} rec={r} active={feedbackFor(r.product.id)} onReact={(a) => react(r.product, a)} className="w-[220px] sm:w-[260px]" />
+              <ProductCard key={r.product.id} rec={r} active={feedbackFor(r.product.id)} onReact={(a) => react(r.product, a)} className="w-[200px] sm:w-[220px]" />
             ))}
           </div>
-          {picks.some((p) => p.product.is_sample) && <p className="mt-4 text-[12px] text-ink/40">Sample listings appear until a retailer feed is connected. Prices and stock are illustrative.</p>}
+          {picks.some((p) => p.product.is_sample) && <p className="mt-3 text-[12px] text-ink/40">Sample listings appear until a retailer feed is connected. Prices and stock are illustrative.</p>}
         </section>
       )}
 
-      {/* ── Occasions + wardrobe ───────────────────────────── */}
-      <div className="mt-24 grid gap-16 lg:grid-cols-12 lg:gap-14">
-        {show('occasions') && (
-          <section className="lg:col-span-5" aria-label="Upcoming Occasions">
-            <SectionTitle title="Coming up" kicker="Occasions" action={<More href="/calendar">Calendar</More>} />
-            <div className="glass p-6"><OccasionList occasions={data.occasions} wardrobe={data.wardrobe_items} /></div>
-          </section>
-        )}
-        {show('wardrobe') && (
-          <section className={cx(show('occasions') ? 'lg:col-span-7' : 'lg:col-span-12')} aria-label="Wardrobe Overview">
-            <SectionTitle title="Your wardrobe" kicker={`${report.total} pieces · ${gbp(report.value)} invested`} action={<Link href="/wardrobe?add=1" className="inline-flex items-center gap-1 text-ink/60 hover:text-ink"><Plus className="h-3.5 w-3.5" strokeWidth={1.5} /> Add piece</Link>} />
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-              {recent.map((i) => (
-                <Link href={`/wardrobe?item=${i.id}`} key={i.id} className="group">
-                  <SmartImage src={images[i.id]?.[0]} alt={i.name} fallbackLabel={i.name} className="aspect-[3/4] rounded-[8px]" imgClassName="group-hover:scale-[1.04]" />
-                  <p className="mt-2 line-clamp-1 text-[12px]">{i.name}</p>
-                  <p className="text-[11px] text-ink/40">{i.category}</p>
-                </Link>
-              ))}
-            </div>
-            <div className="glass-quiet mt-6 grid gap-8 p-6 sm:grid-cols-2">
-              <div>
-                <p className="label mb-3">By category</p>
-                <ul className="columns-2 gap-6 text-[13px]">{report.byCategory.filter((c) => c.count).map((c) => <li key={c.category}><Link href={`/wardrobe?category=${encodeURIComponent(c.category)}`} className="flex justify-between py-1 text-ink/70 hover:text-ink"><span>{c.category}</span><span className="tabular-nums text-ink/35">{c.count}</span></Link></li>)}</ul>
+      {/* Row 5: occasions + wardrobe */}
+      {(show('occasions') || show('wardrobe')) && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-12">
+          {show('occasions') && (
+            <section className="glass p-5 sm:p-6 lg:col-span-5" aria-label="Upcoming Occasions">
+              <div className="mb-4 flex items-center justify-between"><p className="text-[14px] font-semibold">Coming up</p><More href="/calendar">Calendar</More></div>
+              <OccasionList occasions={data.occasions} wardrobe={data.wardrobe_items} />
+            </section>
+          )}
+          {show('wardrobe') && (
+            <section className={cx('glass p-5 sm:p-6', show('occasions') ? 'lg:col-span-7' : 'lg:col-span-12')} aria-label="Your wardrobe">
+              <div className="flex items-center justify-between">
+                <div><p className="text-[14px] font-semibold">Your wardrobe</p><p className="mt-0.5 text-[12.5px] text-ink/50">{report.total} pieces, {gbp(report.value)} invested</p></div>
+                <Link href="/wardrobe?add=1" className="inline-flex items-center gap-1 text-[13px] font-medium text-ink/60 hover:text-ink"><Plus className="h-3.5 w-3.5" strokeWidth={1.8} /> Add piece</Link>
               </div>
-              <div>
-                <p className="label mb-3">Gaps worth filling</p>
+              <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+                {recent.map((i) => (
+                  <Link href={`/wardrobe?item=${i.id}`} key={i.id} className="group">
+                    <SmartImage src={images[i.id]?.[0]} alt={i.name} fallbackLabel={i.name} className="aspect-[4/5] !rounded-[12px]" imgClassName="group-hover:scale-[1.04]" />
+                    <p className="mt-1.5 line-clamp-1 text-[12px]">{i.name}</p>
+                  </Link>
+                ))}
+              </div>
+              <div className="mt-5 rounded-[16px] bg-white/60 p-4">
+                <p className="text-[13px] font-semibold">What’s missing</p>
                 {report.missing.length ? (
-                  <ul className="space-y-2.5">{report.missing.slice(0, 3).map((m) => <li key={m.key} className="text-[13px] leading-snug"><span className="text-ink">{m.label}.</span> <span className="text-ink/50">{m.why}</span></li>)}</ul>
-                ) : <p className="text-[13px] text-ink/55">Essentials covered.</p>}
+                  <ul className="mt-2 space-y-2">{report.missing.slice(0, 3).map((m) => <li key={m.key} className="text-[13px] leading-snug"><span className="font-medium text-ink">{m.label}.</span> <span className="text-ink/55">{m.why}</span></li>)}</ul>
+                ) : <p className="mt-1 text-[13px] text-ink/55">Essentials covered.</p>}
               </div>
-            </div>
-          </section>
-        )}
-      </div>
+            </section>
+          )}
+        </div>
+      )}
 
-      {/* ── Shopping list ──────────────────────────────────── */}
+      {/* Row 6: shopping list */}
       {show('list') && (
-        <section className="mt-24" aria-label="Shopping List">
-          <SectionTitle title="Shopping list" kicker="Saved · by priority" action={<More href="/saved">All saved</More>} />
+        <section className="glass mt-4 p-5 sm:p-6" aria-label="Shopping List">
+          <div className="mb-4 flex items-center justify-between"><div><p className="text-[14px] font-semibold">Shopping list</p><p className="mt-0.5 text-[12.5px] text-ink/50">Saved, by priority. Price and stock alerts run when a retailer feed is connected.</p></div><More href="/saved">All saved</More></div>
           {saved.length ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {saved.map((w) => (
-                <Link href="/saved" key={w.id} className="glass hover-lift group flex gap-4 p-3">
-                  <SmartImage src={w.image_url} alt={w.name} fallbackLabel={w.name} className="h-28 w-[84px] shrink-0 rounded-[6px]" />
-                  <div className="min-w-0 text-[13px]">
-                    <p className="label !text-[10px]">{w.priority} priority{w.is_sample ? ' · sample' : ''}</p>
-                    <p className="mt-1.5 line-clamp-2 leading-snug">{w.name}</p>
+                <Link href="/saved" key={w.id} className="group flex gap-3.5 rounded-[16px] bg-white/60 p-2.5 transition hover:bg-white/90">
+                  <SmartImage src={w.image_url} alt={w.name} fallbackLabel={w.name} className="h-24 w-[76px] shrink-0 !rounded-[10px]" />
+                  <div className="min-w-0 py-0.5 text-[13px]">
+                    <p className="text-[11.5px] font-semibold capitalize text-ink/50">{w.priority} priority{w.is_sample ? ', sample' : ''}</p>
+                    <p className="mt-1 line-clamp-2 font-medium leading-snug">{w.name}</p>
                     <p className="mt-1 tabular-nums">{gbp(w.current_price, 2)}</p>
-                    {w.target_price && <p className="text-[12px] text-ink/40">Target {gbp(w.target_price)}</p>}
+                    {w.target_price && <p className="text-[12px] text-ink/45">Target {gbp(w.target_price)}</p>}
                   </div>
                 </Link>
               ))}
             </div>
-          ) : <p className="border-t border-mist pt-6 text-[13px] text-ink/55">Nothing saved yet. Bookmark any product to track it here.</p>}
-          <p className="mt-6 text-[12px] text-ink/40">Price and stock alerts run when a retailer feed is connected.</p>
+          ) : <p className="text-[13px] text-ink/55">Nothing saved yet. Bookmark any product to track it here.</p>}
         </section>
       )}
 

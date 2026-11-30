@@ -18,10 +18,10 @@ export const RETAILERS: Retailer[] = [
   { kind: 'retailer', id: 'reiss', name: 'Reiss', url: 'https://www.reiss.com/men', price_tier: 'Premium', blurb: 'Sharp British tailoring and occasionwear.', integration: 'affiliate_awin', integration_status: 'awaiting_credentials' },
   { kind: 'retailer', id: 'abercrombie', name: 'Abercrombie & Fitch', url: 'https://www.abercrombie.com/shop/uk/mens', price_tier: 'Mid-market', blurb: 'Relaxed American casualwear and denim.', integration: 'affiliate_rakuten', integration_status: 'awaiting_credentials' },
   { kind: 'retailer', id: 'ssense', name: 'SSENSE', url: 'https://www.ssense.com/en-gb/men', price_tier: 'Designer', blurb: 'Directional designer and emerging labels.', integration: 'feed', integration_status: 'not_connected' },
-  // Brands — sold direct. Products sync from each brand's public storefront feed when available.
-  { kind: 'brand', id: 'buckmason', name: 'Buck Mason', url: 'https://www.buckmason.com', shopify_domain: 'www.buckmason.com', price_tier: 'Premium basics', blurb: 'Californian American classics — heavyweight tees, denim, outerwear.', integration: 'feed', integration_status: 'awaiting_credentials' },
+  // Brands - sold direct. Products sync from each brand's public storefront feed when available.
+  { kind: 'brand', id: 'buckmason', name: 'Buck Mason', url: 'https://www.buckmason.com', shopify_domain: 'www.buckmason.com', price_tier: 'Premium basics', blurb: 'Californian American classics: heavyweight tees, denim, outerwear.', integration: 'feed', integration_status: 'awaiting_credentials' },
   { kind: 'brand', id: 'ald', name: 'Aimé Leon Dore', url: 'https://www.aimeleondore.com', shopify_domain: 'www.aimeleondore.com', price_tier: 'Designer', blurb: 'Queens-born prep and sportswear with a cult following.', integration: 'feed', integration_status: 'awaiting_credentials' },
-  { kind: 'brand', id: 'vivet', name: 'VIVET', url: 'https://vivetofficial.com', shopify_domain: 'vivetofficial.com', price_tier: 'Designer streetwear', blurb: 'Kai Cenat’s label — knitwear, distressed leather and tall boots.', integration: 'feed', integration_status: 'awaiting_credentials' },
+  { kind: 'brand', id: 'vivet', name: 'VIVET', url: 'https://vivetofficial.com', shopify_domain: 'vivetofficial.com', price_tier: 'Designer streetwear', blurb: 'Kai Cenat’s label: knitwear, distressed leather and tall boots.', integration: 'feed', integration_status: 'awaiting_credentials' },
   { kind: 'brand', id: 'represent', name: 'Represent', url: 'https://representclo.com', shopify_domain: 'representclo.com', price_tier: 'Premium streetwear', blurb: 'Manchester-made streetwear and the Owners’ Club essentials.', integration: 'feed', integration_status: 'awaiting_credentials' },
 ];
 

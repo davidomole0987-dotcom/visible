@@ -14,7 +14,7 @@ export default function ShopPage() {
     const by = (f: (r: Scored) => boolean, n = 8) => scored.filter(f).slice(0, n);
     return [
       { id: 'essentials', title: 'Essentials under £100', blurb: 'The pieces that do the most work, chosen for your wardrobe gaps first.', items: by((r) => (r.product.sale_price ?? r.product.price) < 100 && r.product.versatility >= 0.85) },
-      { id: 'brown', title: 'The brown edit', blurb: 'Chocolate, tobacco and camel — this season’s neutral.', items: by((r) => r.product.trend_tags.includes('Chocolate & brown')) },
+      { id: 'brown', title: 'The brown edit', blurb: 'Chocolate, tobacco and camel: this season’s neutral.', items: by((r) => r.product.trend_tags.includes('Chocolate & brown')) },
       { id: 'footwear', title: 'Footwear', blurb: 'From clean trainers to Chelsea boots.', items: by((r) => r.product.category === 'Trainers' || r.product.category === 'Shoes & boots') },
       { id: 'tailoring', title: 'Wedding-guest tailoring', blurb: 'For the season’s invitations.', items: by((r) => r.product.category === 'Suits & formalwear' || r.product.category === 'Shirts' || (r.product.category === 'Accessories' && r.product.aesthetic.includes('classic'))) },
       { id: 'accessories', title: 'Accessories', blurb: 'Small details, outsized effect.', items: by((r) => r.product.category === 'Accessories' || r.product.category === 'Bags') },
@@ -58,7 +58,7 @@ export default function ShopPage() {
           <div className="flex flex-col justify-center">
             <p className="label">Coming soon</p>
             <h2 className="h-serif mt-4 text-[clamp(2rem,3.4vw,2.75rem)] leading-none">DVYZE own-label</h2>
-            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink/60">A small run of DVYZE essentials and grooming is in development. The shop is built to connect to Shopify when it launches — nothing is for sale yet.</p>
+            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink/60">A small run of DVYZE essentials and grooming is in development. The shop is built to connect to Shopify when it launches. Nothing is for sale yet.</p>
           </div>
         </section>
       </div>

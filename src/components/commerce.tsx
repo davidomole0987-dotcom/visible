@@ -60,7 +60,7 @@ export function WhyModal({ rec, open, onClose }: { rec: Scored; open: boolean; o
   return (
     <Modal open={open} onClose={onClose} title="Why this?" wide footer={
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[12px] text-ink/50">{p.is_sample ? 'Sample listing for demonstration — price and stock not verified. Link opens the retailer’s men’s page.' : `${p.source === 'brand_feed' ? 'From the brand’s live catalogue' : 'From the retailer feed'} · released ${new Date(p.discovered_at).toLocaleDateString('en-GB')} · ${p.availability.replace('_', ' ')}.`}{p.sponsored && ' Sponsored placement — ranking is never affected by payment.'}</p>
+        <p className="text-[12px] text-ink/50">{p.is_sample ? 'Sample listing for demonstration. Price and stock not verified. Link opens the retailer’s men’s page.' : `${p.source === 'brand_feed' ? 'From the brand’s live catalogue' : 'From the retailer feed'} · released ${new Date(p.discovered_at).toLocaleDateString('en-GB')} · ${p.availability.replace('_', ' ')}.`}{p.sponsored && ' Sponsored placement, ranking is never affected by payment.'}</p>
         <a href={p.product_url} target="_blank" rel="noopener noreferrer sponsored"><Button size="sm">Go to {retailerById(p.retailer_id)?.name ?? 'retailer'} <ArrowUpRight className="h-4 w-4" /></Button></a>
       </div>
     }>
@@ -84,7 +84,7 @@ export function WhyModal({ rec, open, onClose }: { rec: Scored; open: boolean; o
             <div><dt className="label mb-1">Wardrobe</dt><dd className="text-ink/65">{rec.wardrobeNote}</dd></div>
             <div><dt className="label mb-1">Budget</dt><dd className="text-ink/65">{rec.budgetNote}</dd></div>
             <div><dt className="label mb-1">Trend context</dt><dd className="text-ink/65">{rec.trendNote}</dd></div>
-            <div><dt className="label mb-1">Sizes</dt><dd className="text-ink/65">{p.sizes_verified?.length ? p.sizes_verified.join(', ') : 'Not verified — check on the retailer’s site.'}</dd></div>
+            <div><dt className="label mb-1">Sizes</dt><dd className="text-ink/65">{p.sizes_verified?.length ? p.sizes_verified.join(', ') : 'Not verified. Check on the retailer’s site.'}</dd></div>
           </dl>
           {rec.pairsWith.length > 0 && (
             <div className="mt-5">

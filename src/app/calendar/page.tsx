@@ -156,7 +156,7 @@ function DayModal({ date, onClose }: { date: string; onClose: () => void }) {
             ))}</div>
           </div>
         )}
-        {(isTrip || packing) && <Field label="Packing list" hint="One item per line — for things not in your wardrobe yet."><textarea className="input min-h-[96px]" value={packing} onChange={(e) => setPacking(e.target.value)} /></Field>}
+        {(isTrip || packing) && <Field label="Packing list" hint="One item per line, for things not in your wardrobe yet."><textarea className="input min-h-[96px]" value={packing} onChange={(e) => setPacking(e.target.value)} /></Field>}
         {!isTrip && !packing && <button onClick={() => setPacking('\n')} className="inline-flex items-center gap-1.5 text-[13px] font-medium link-underline"><Luggage className="h-4 w-4" /> Add a packing list</button>}
         <Field label="Notes"><input className="input" value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
       </div>

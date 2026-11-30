@@ -13,7 +13,7 @@ import { SmartImage, cx } from './ui';
 import { Wordmark } from './shell';
 
 /* ════════════════════════════════════════════════════════════════
-   Public homepage hero — recreated from the approved reference.
+   Public homepage hero, recreated from the approved reference.
    Every card shows real DVYZE data: the researched trend feed,
    the catalogue, the demo wardrobe and live London weather.
    Trend momentum is qualitative (editorial stage), never invented %.
@@ -56,7 +56,7 @@ export function LandingNav() {
   const [open, setOpen] = useState(false);
   return (
     <header className="hero-enter hero-fade relative z-30 mx-auto flex h-24 max-w-[1320px] items-center justify-between px-6 sm:px-10" style={{ animationDelay: '0ms' }}>
-      <Link href="/" aria-label="DVYZE — by The Vision Club"><Wordmark sub className="text-[31px] sm:text-[34px]" /></Link>
+      <Link href="/" aria-label="DVYZE by The Vision Club"><Wordmark sub className="text-[31px] sm:text-[34px]" /></Link>
       <nav className="hidden items-center gap-10 text-[16px] font-medium text-ink/85 lg:flex" aria-label="Main">
         <div className="relative" onMouseLeave={() => setOpen(false)}>
           <button onClick={() => setOpen((o) => !o)} onMouseEnter={() => setOpen(true)} className="inline-flex items-center gap-1 hover:text-ink" aria-expanded={open}>Inside DVYZE <ChevronDown className="h-4 w-4" strokeWidth={1.8} /></button>
@@ -139,7 +139,7 @@ function TrendingCard() {
       <div className="mt-4 grid grid-cols-3 gap-2.5">
         {TRENDING.map((t) => (
           <div key={t.brand}>
-            <SmartImage src={t.src} alt={`Flared jeans — ${t.brand}`} className="aspect-[4/5] !rounded-[12px] bg-white/80" />
+            <SmartImage src={t.src} alt={`Flared jeans, ${t.brand}`} className="aspect-[4/5] !rounded-[12px] bg-white/80" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={t.logo} alt={t.brand} className={cx('mt-2.5 w-auto object-contain object-left', t.h)} />
           </div>
@@ -251,7 +251,7 @@ function DashboardWindow() {
                 <span className="min-w-0">
                   <span className="flex items-center gap-1.5 text-[12px] text-ink/55"><span className="h-1.5 w-1.5 rounded-full bg-ink/40" />{news.kind}</span>
                   <span className="mt-1 line-clamp-2 block text-[15px] font-bold leading-snug tracking-[-0.01em]">{news.headline}</span>
-                  <span className="mt-1 line-clamp-2 block text-[12.5px] leading-snug text-ink/55">What this means for your wardrobe — and the next wave of knitwear.</span>
+                  <span className="mt-1 line-clamp-2 block text-[12.5px] leading-snug text-ink/55">What this means for your wardrobe, and the next wave of knitwear.</span>
                 </span>
                 <span className="ml-auto hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white sm:flex"><ArrowRight className="h-4 w-4" strokeWidth={1.8} /></span>
               </a>
@@ -286,12 +286,12 @@ export function LandingHero() {
           <span className="block text-[#4D4E54]">figured out.</span>
         </h1>
         <p className="hero-enter hero-up mx-auto mt-7 max-w-[640px] text-[17px] leading-[1.55] text-ink/80 sm:text-[19px]" style={{ animationDelay: '340ms' }}>
-          Your wardrobe, an AI stylist, live trend intelligence and recommendations ranked for you, not for commission. All in one place.
+          Give us your wardrobe and we handle the rest: what’s missing, what to wear, what’s trending and what’s actually worth buying.
         </p>
         <div className="hero-enter hero-scale mt-9" style={{ animationDelay: '460ms' }}><PromptBar /></div>
       </div>
 
-      {/* Floating cards — desktop */}
+      {/* Floating cards - desktop */}
       <Floating className="absolute left-[1.5%] top-[188px] z-10 hidden xl:block 2xl:left-[4.5%]" enter="left" delay={620} floatDelay={0} pose="perspective(1200px) rotateY(14deg) rotateZ(3deg)"><div className="hero-card-scale origin-top-left"><TrendingCard /></div></Floating>
       <Floating className="absolute right-[1.5%] top-[160px] z-10 hidden xl:block 2xl:right-[4.5%]" enter="right" delay={720} floatDelay={1400} pose="perspective(1200px) rotateY(-14deg) rotateZ(3deg)"><div className="hero-card-scale origin-top-right"><WeatherCard /></div></Floating>
 

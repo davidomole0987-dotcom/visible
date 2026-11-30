@@ -68,11 +68,11 @@ export function occasionInsights(occasions: Occasion[], wardrobe: WardrobeItem[]
       const when = d === 0 ? 'today' : d === 1 ? 'tomorrow' : d < 14 ? `in ${d} days` : `in ${Math.round(d / 7)} weeks`;
       const formal = /formal|black tie|lounge|suit/i.test(o.dress_code ?? '') || o.kind === 'Wedding';
       let tip: string;
-      if (formal && !hasSuit) tip = `You’ve got ${o.name.toLowerCase().includes('wedding') ? 'a wedding' : o.name} ${when}. You don’t currently have a suit saved in your wardrobe — want some inspiration?`;
-      else if (o.kind === 'Holiday' && !hasShorts) tip = `${o.name} ${when}. No shorts saved yet — worth checking before you pack.`;
-      else if (o.outfit_id) tip = `${o.name} ${when}. Outfit planned — you’re sorted.`;
+      if (formal && !hasSuit) tip = `You’ve got ${o.name.toLowerCase().includes('wedding') ? 'a wedding' : o.name} ${when}. You don’t currently have a suit saved in your wardrobe. Want some inspiration?`;
+      else if (o.kind === 'Holiday' && !hasShorts) tip = `${o.name} ${when}. No shorts saved yet. Worth checking before you pack.`;
+      else if (o.outfit_id) tip = `${o.name} ${when}. Outfit planned, you’re sorted.`;
       else if (!hasCoat && [0, 1, 10, 11].includes(new Date(o.date).getMonth())) tip = `${o.name} ${when}. It’ll be cold and you have no coat saved.`;
-      else tip = `${o.name} ${when}. No outfit planned yet — Get Styled can put one together from what you own.`;
+      else tip = `${o.name} ${when}. No outfit planned yet. Fashion AI can put one together from what you own.`;
       return { occasion: o, days: d, when, tip, needsShopping: formal && !hasSuit };
     });
 }

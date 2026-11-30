@@ -100,7 +100,7 @@ function StylePage() {
       <Field label="Usual maximum per piece (£)"><input className="input" inputMode="decimal" value={s.price_max ?? ''} onChange={(e) => setS({ ...s, price_max: e.target.value ? Number(e.target.value) : null })} /></Field>
     </div>,
     <div key="insp" className="space-y-5">
-      <Field label="Style inspiration" hint="People, films, places, eras — anything."><textarea className="input min-h-[90px]" value={s.inspiration ?? ''} onChange={(e) => setS({ ...s, inspiration: e.target.value })} /></Field>
+      <Field label="Style inspiration" hint="People, films, places, eras, anything."><textarea className="input min-h-[90px]" value={s.inspiration ?? ''} onChange={(e) => setS({ ...s, inspiration: e.target.value })} /></Field>
       <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={async (e) => { for (const f of Array.from(e.target.files ?? []).slice(0, 6)) { const r = await upload(f, 'inspiration'); if (r) setS((x) => ({ ...x, inspiration_images: [...x.inspiration_images, r.url] })); } e.target.value = ''; }} />
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
         {s.inspiration_images.map((u, i) => <div key={u + i} className="relative"><SmartImage src={u} alt="" className="aspect-[3/4] rounded-xl" /><button aria-label="Remove" onClick={() => setS({ ...s, inspiration_images: s.inspiration_images.filter((_, j) => j !== i) })} className="absolute right-1 top-1 rounded-[3px] bg-paper/90 p-1"><X className="h-3 w-3" /></button></div>)}
@@ -155,7 +155,7 @@ function StylePage() {
               const [type, val] = k.split(':');
               const label = type === 'cat' ? val : type === 'col' ? `${val} colours` : RETAILERS.find((r) => r.id === val)?.name ?? val;
               return <li key={k} className="flex items-center justify-between text-[13.5px]"><span>{label}</span><span className={cx('rounded-[3px] px-2.5 py-0.5 text-[12px] font-medium', v > 0 ? 'bg-[#DCE3CF] text-[#3F5A2B]' : 'bg-[#EFD7D2] text-[#8A3B34]')}>{v > 0 ? 'More' : 'Less'}</span></li>;
-            })}</ul> : <p className="mt-4 text-[13.5px] text-ink/50">Nothing yet — react to a few products in Discover.</p>}
+            })}</ul> : <p className="mt-4 text-[13.5px] text-ink/50">Nothing yet. React to a few products in Discover.</p>}
             <p className="mt-5 text-[12px] text-ink/40">{data.recommendation_feedback.length} interactions · {data.outfit_combinations.filter((o) => o.source === 'stylist').length} stylist outfits saved</p>
           </section>
         </aside>

@@ -53,7 +53,7 @@ function Discover() {
       <Directory title="Retailers" list={RETAILERS.filter((r) => r.kind === 'retailer')} following={following} follow={follow} active={retailer} setActive={setRetailer} statusOf={statusOf} />
       <Directory title="Brands" list={RETAILERS.filter((r) => r.kind === 'brand')} following={following} follow={follow} active={retailer} setActive={setRetailer} statusOf={statusOf} />
 
-      <div className="sticky top-14 z-30 -mx-4 mb-6 space-y-3 glass-bar border-b border-white/70 px-4 py-3 sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-10 lg:px-10">
+      <div className="sticky top-16 z-30 mb-6 space-y-3 rounded-[20px] border border-white/80 bg-white/70 p-3 shadow-[0_0_0_0.5px_rgba(20,20,30,0.05)] backdrop-blur-xl lg:top-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Segmented<View> value={view} onChange={setView} options={[{ value: 'foryou', label: 'For you' }, { value: 'new', label: 'New in' }, { value: 'sale', label: 'Reductions' }, { value: 'trending', label: 'Trending' }]} />
           <label className="flex items-center gap-3 text-[13px]"><span className="text-ink/60">Up to <b className="tabular-nums text-ink">£{maxPrice}</b></span><input type="range" min={20} max={800} step={10} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="w-36 accent-ink" aria-label="Maximum price" /></label>

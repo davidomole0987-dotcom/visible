@@ -9,8 +9,8 @@ import { DataProvider } from '@/lib/data/store';
 import { Shell } from '@/components/shell';
 
 export const metadata: Metadata = {
-  title: { default: 'DVYZE — by The Vision Club', template: '%s · DVYZE' },
-  description: 'DVYZE knows what you own, understands your style, follows what’s happening in fashion and helps you decide what to wear and buy.',
+  title: { default: 'DVYZE by The Vision Club', template: '%s · DVYZE' },
+  description: 'Your personal fashion dashboard. Give us your wardrobe and DVYZE handles the rest: what’s missing, what to wear, what’s trending and what’s worth buying.',
   applicationName: 'DVYZE',
 };
 export const viewport: Viewport = { themeColor: '#F5F4F1', width: 'device-width', initialScale: 1, viewportFit: 'cover' };

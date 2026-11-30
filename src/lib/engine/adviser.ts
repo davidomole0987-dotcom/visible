@@ -15,7 +15,7 @@ export function advise(input: AdviceInput, ctx: { wardrobe: WardrobeItem[]; styl
   // Affordability
   const share = input.price / Math.max(ctx.monthly, 1);
   if (input.price <= ctx.remaining) {
-    points.push({ label: 'Affordability', tone: 'good', text: `£${input.price.toFixed(0)} fits — £${(ctx.remaining - input.price).toFixed(0)} would remain this month.` });
+    points.push({ label: 'Affordability', tone: 'good', text: `£${input.price.toFixed(0)} fits. £${(ctx.remaining - input.price).toFixed(0)} would remain this month.` });
     score += share < 0.4 ? 2 : 1;
   } else {
     points.push({ label: 'Affordability', tone: 'bad', text: `£${(input.price - ctx.remaining).toFixed(0)} over this month’s remaining £${ctx.remaining.toFixed(0)}.` });
@@ -43,13 +43,13 @@ export function advise(input: AdviceInput, ctx: { wardrobe: WardrobeItem[]; styl
   if (need || input.urgent) { points.push({ label: 'Priority', tone: 'good', text: need ? `Needed for an upcoming occasion: ${need}.` : 'You marked this as needed soon.' }); score += 2; }
 
   // Price alternatives
-  if (input.price > 150) points.push({ label: 'Alternatives', tone: 'warn', text: 'Worth setting a target price in Saved — premium pieces are often discounted in seasonal sales.' });
+  if (input.price > 150) points.push({ label: 'Alternatives', tone: 'warn', text: 'Worth setting a target price in Saved. Premium pieces are often discounted in seasonal sales.' });
 
   const verdict: Advice['verdict'] = score >= 3 ? 'BUY' : score >= 0 ? 'WAIT' : 'SKIP';
   const summary = verdict === 'BUY'
     ? 'Strong case: it earns its place in your wardrobe and fits the budget.'
     : verdict === 'WAIT'
       ? 'Not a bad buy, but not urgent. Save it with a target price and revisit next month.'
-      : 'Skip it for now — it either repeats what you own or stretches the budget too far.';
+      : 'Skip it for now. It either repeats what you own or stretches the budget too far.';
   return { verdict, confidence: Math.min(0.95, 0.55 + Math.abs(score) * 0.06), points, summary };
 }

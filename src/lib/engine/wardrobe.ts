@@ -91,7 +91,7 @@ export function analyseWardrobe(items: WardrobeItem[]): WardrobeReport {
     if (best) patterns.push(`Best value: ${best.i.name} at £${best.cpw.toFixed(2)} per wear.`);
   }
   const neutralShare = colours.filter((c) => ['white', 'black', 'grey', 'navy', 'beige', 'brown', 'blue'].includes(c.family)).reduce((s, c) => s + c.pct, 0);
-  if (total) patterns.push(neutralShare > 0.85 ? 'Wardrobe is almost entirely neutral — one accent colour would add range.' : 'Good mix of neutrals and colour.');
+  if (total) patterns.push(neutralShare > 0.85 ? 'Wardrobe is almost entirely neutral. One accent colour would add range.' : 'Good mix of neutrals and colour.');
 
   const cpws = items.map(costPerWear).filter((x): x is number => x !== null);
   const avgCostPerWear = cpws.length ? cpws.reduce((a, b) => a + b, 0) / cpws.length : null;

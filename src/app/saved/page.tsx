@@ -57,7 +57,7 @@ export default function SavedPage() {
           <PremiumGate feature="priceAlerts" compact>
             <section className="glass p-6">
               <div className="flex items-center gap-2"><Bell className="h-4 w-4" /><h2 className="h-serif text-[22px]">Alerts</h2></div>
-              <p className="mt-1 text-[13px] leading-relaxed text-ink/55">Price drops, restocks and size availability are checked when a retailer feed is connected. DVYZE never guesses stock — with no live feed, there are no alerts.</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-ink/55">Price drops, restocks and size availability are checked when a retailer feed is connected. DVYZE never guesses stock: with no live feed, there are no alerts.</p>
               <ul className="mt-4 divide-y divide-mist">{notes.length ? notes.slice(0, 8).map((n) => (
                 <li key={n.id} className={cx('py-3 text-sm', !n.read && 'font-medium')}><button className="text-left" onClick={() => update('notifications', n.id, { read: true })}>{n.title}<span className="block text-[12px] font-normal text-ink/45">{n.body} {fmtDate(n.created_at, { day: 'numeric', month: 'short' })}</span></button></li>
               )) : <li className="py-3 text-[13px] text-ink/50">No alerts yet.</li>}</ul>
@@ -83,7 +83,7 @@ function EditModal({ w, onClose }: { w: WishlistItem; onClose: () => void }) {
     <Modal open onClose={onClose} title={w.name} footer={<div className="flex justify-end"><Button onClick={async () => { const { id, created_at, updated_at, user_id, ...patch } = f; void id; void created_at; void updated_at; void user_id; await update('wishlist_items', w.id, { ...patch, target_price: f.target_price ? Number(f.target_price) : null }); toast('Saved'); onClose(); }}>Save</Button></div>}>
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Current price (£)" hint={w.is_sample ? 'Sample — not a verified price' : undefined}><input className="input" value={f.current_price ?? ''} onChange={(e) => setF({ ...f, current_price: e.target.value ? Number(e.target.value) : null })} inputMode="decimal" /></Field>
+          <Field label="Current price (£)" hint={w.is_sample ? 'Sample, not a verified price' : undefined}><input className="input" value={f.current_price ?? ''} onChange={(e) => setF({ ...f, current_price: e.target.value ? Number(e.target.value) : null })} inputMode="decimal" /></Field>
           <Field label="Target price (£)"><input className="input" value={f.target_price ?? ''} onChange={(e) => setF({ ...f, target_price: e.target.value ? Number(e.target.value) : null })} inputMode="decimal" /></Field>
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -110,8 +110,8 @@ function AddModal({ open, onClose }: { open: boolean; onClose: () => void }) {
       const r = await fetch('/api/import-url', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: f.url }) });
       const j = await r.json();
       if (r.ok) setF((x) => ({ ...x, name: j.name ?? x.name, brand: j.brand ?? x.brand, price: j.price ? String(j.price) : x.price, image: j.image ?? x.image, category: j.category ?? x.category }));
-      else toast(j.error ?? 'Couldn’t read that page — fill it in below', 'error');
-    } catch { toast('Couldn’t read that page — fill it in below', 'error'); } finally { setBusy(false); }
+      else toast(j.error ?? 'Couldn’t read that page. Fill it in below', 'error');
+    } catch { toast('Couldn’t read that page. Fill it in below', 'error'); } finally { setBusy(false); }
   };
   return (
     <Modal open={open} onClose={onClose} title="Save an item" footer={<div className="flex justify-end"><Button onClick={async () => {

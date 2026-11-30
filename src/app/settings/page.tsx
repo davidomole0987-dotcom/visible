@@ -29,12 +29,12 @@ export default function SettingsPage() {
   };
 
   const rows: { label: string; ok: boolean; detail: string; env: string }[] = status ? [
-    { label: 'Database, auth & storage', ok: status.supabase, detail: status.supabase ? 'Supabase connected' : 'Demo mode — data lives in this browser', env: 'NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY' },
+    { label: 'Database, auth & storage', ok: status.supabase, detail: status.supabase ? 'Supabase connected' : 'Demo mode: data lives in this browser', env: 'NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY' },
     { label: 'Server jobs (webhooks, sync)', ok: status.supabaseServiceRole, detail: status.supabaseServiceRole ? 'Service role key present' : 'Needed for Stripe webhook and retailer sync', env: 'SUPABASE_SERVICE_ROLE_KEY' },
     { label: 'AI stylist', ok: status.claude, detail: status.claude ? 'Claude API connected' : 'Using DVYZE’s built-in outfit engine', env: 'ANTHROPIC_API_KEY' },
     { label: 'Payments', ok: status.stripe && status.stripeWebhook, detail: status.stripe ? (status.stripeWebhook ? 'Stripe connected' : 'Webhook secret missing') : 'Demo membership toggle only', env: 'STRIPE_SECRET_KEY, STRIPE_PRICE_MONTHLY, STRIPE_PRICE_ANNUAL, STRIPE_WEBHOOK_SECRET' },
     { label: 'Fashion news', ok: !!status.news, detail: status.news ? `Live via ${status.news}` : 'Researched snapshot (27 Nov 2026)', env: 'NEWSAPI_KEY or GNEWS_API_KEY' },
-    { label: 'Weather', ok: true, detail: 'Open-Meteo — live, no key needed', env: '—' },
+    { label: 'Weather', ok: true, detail: 'Open-Meteo. Live, no key needed', env: 'None' },
   ] : [];
 
   return (
@@ -64,7 +64,7 @@ export default function SettingsPage() {
 
         <section id="integrations">
           <h2 className="h-serif mb-1 text-[26px]">Integrations</h2>
-          <p className="mb-4 text-[13px] text-ink/55">What’s genuinely live right now. Keys are set as server environment variables — never in the browser.</p>
+          <p className="mb-4 text-[13px] text-ink/55">What’s genuinely live right now. Keys are set as server environment variables, never in the browser.</p>
           {statusErr && <p className="rounded-xl bg-stone px-4 py-3 text-[13.5px]">Couldn’t reach the server status endpoint (static preview?). Every service is in demo mode.</p>}
           <div className="glass divide-y divide-ink/[0.06] px-5">
             {rows.map((r) => (
@@ -79,7 +79,7 @@ export default function SettingsPage() {
             <p className="mb-3 text-[13.5px] font-medium">Retailer feeds</p>
             <div className="grid gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-2">{RETAILERS.map((r) => {
               const st = status?.retailers[r.id] ?? r.integration_status;
-              return <div key={r.id} className="flex justify-between"><span>{r.name}</span><span className={cx(st === 'live' ? 'font-medium text-[#3F5A2B]' : 'text-ink/45')}>{st === 'live' ? 'Live' : st === 'awaiting_credentials' ? `${r.integration === 'affiliate_awin' ? 'Awin' : r.integration === 'affiliate_rakuten' ? 'Rakuten' : r.shopify_domain ? 'Brand feed' : 'Feed'}${r.shopify_domain ? ' — connects on deploy' : ' — needs credentials'}` : 'No integration yet'}</span></div>;
+              return <div key={r.id} className="flex justify-between"><span>{r.name}</span><span className={cx(st === 'live' ? 'font-medium text-[#3F5A2B]' : 'text-ink/45')}>{st === 'live' ? 'Live' : st === 'awaiting_credentials' ? `${r.integration === 'affiliate_awin' ? 'Awin' : r.integration === 'affiliate_rakuten' ? 'Rakuten' : r.shopify_domain ? 'Brand feed' : 'Feed'}${r.shopify_domain ? ', connects on deploy' : ', needs credentials'}` : 'No integration yet'}</span></div>;
             })}</div>
           </div>
         </section>
@@ -93,7 +93,7 @@ export default function SettingsPage() {
               : <Button variant="ghost" onClick={() => setConfirmReset(true)}><RotateCcw className="h-4 w-4" /> Reset demo data</Button>)}
             {mode === 'supabase' && <Button variant="ghost" onClick={signOut}><LogOut className="h-4 w-4" /> Sign out</Button>}
           </div>
-          <p className="mt-2 text-[12px] text-ink/45">To delete your account and all data, contact support. DVYZE never stores card details — payments are handled by Stripe.</p>
+          <p className="mt-2 text-[12px] text-ink/45">To delete your account and all data, contact support. DVYZE never stores card details. Payments are handled by Stripe.</p>
         </section>
       </div>
     </div>

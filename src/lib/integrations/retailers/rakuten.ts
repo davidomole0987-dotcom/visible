@@ -1,7 +1,7 @@
 import 'server-only';
 import type { RetailerAdapter } from './types';
 
-// Rakuten Advertising product search API — for MR PORTER, Selfridges,
+// Rakuten Advertising product search API - for MR PORTER, Selfridges,
 // Abercrombie & Fitch where they run programmes on Rakuten. Requires an
 // approved publisher account. Implementation follows awin.ts once approved.
 export const rakutenAdapter: RetailerAdapter = {

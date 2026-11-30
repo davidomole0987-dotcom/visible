@@ -7,7 +7,7 @@ import { SNAPSHOT_COMPILED } from '@/lib/catalogue/trend-stories';
 import { Badge, Chip, SampleBadge, SmartImage, cx, fmtDate, gbp } from '@/components/ui';
 
 const STAGES: TrendStory['trend_stage'][] = ['emerging', 'viral', 'established', 'seasonal', 'declining'];
-const STAGE_COPY: Record<string, string> = { emerging: 'Early signals across collections and press', viral: 'Rapid spread on social platforms', established: 'Widely adopted, safe to invest in', seasonal: 'Tied to this time of year', declining: 'Peaked — fading from coverage' };
+const STAGE_COPY: Record<string, string> = { emerging: 'Early signals across collections and press', viral: 'Rapid spread on social platforms', established: 'Widely adopted, safe to invest in', seasonal: 'Tied to this time of year', declining: 'Peaked, fading from coverage' };
 const KINDS = ['All', 'Trend', 'Celebrity', 'Runway', 'Collaboration', 'Release', 'Culture'] as const;
 
 export default function HotPage() {
@@ -68,7 +68,7 @@ export default function HotPage() {
                     <h3 className={cx('h-serif mt-2 leading-[1.04] group-hover:underline decoration-1 underline-offset-4', i % 5 === 0 ? 'text-[clamp(1.9rem,3vw,2.5rem)]' : 'text-[24px]')}>{s.headline}</h3>
                   </a>
                   <p className="mt-3 text-[14px] leading-relaxed text-ink/70">{s.summary}</p>
-                  {s.why_it_matters && <p className="mt-3 text-[13.5px] leading-relaxed"><span className="text-ink">Why it matters — </span><span className="text-ink/65">{s.why_it_matters}</span></p>}
+                  {s.why_it_matters && <p className="mt-3 text-[13.5px] leading-relaxed"><span className="text-ink">Why it matters: </span><span className="text-ink/65">{s.why_it_matters}</span></p>}
                   <p className="mt-3 text-[12px] text-ink/45"><a href={s.source_url} target="_blank" rel="noopener noreferrer" className="link-underline text-ink/65">{s.source_name}</a> · {fmtDate(s.published_at)} · {s.image_credit}</p>
                   {related(s).length > 0 && (
                     <div className="mt-4 flex gap-2.5">
@@ -107,7 +107,7 @@ export default function HotPage() {
                 </section>
                 <section className="flex gap-3 border-t border-mist pt-5 text-[12px] leading-relaxed text-ink/50">
                   <Info className="mt-0.5 h-4 w-4 shrink-0" />
-                  <p>DVYZE summarises each story in its own words and links to the original. Photography is licensed mood imagery, not the event itself. Viral statistics are only shown when a verified source provides them — currently none are connected, so social signals here are qualitative.</p>
+                  <p>DVYZE summarises each story in its own words and links to the original. Photography is licensed mood imagery, not the event itself. Viral statistics are only shown when a verified source provides them, currently none are connected, so social signals here are qualitative.</p>
                 </section>
               </div>
             </aside>
