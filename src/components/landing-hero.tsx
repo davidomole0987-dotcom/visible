@@ -202,7 +202,7 @@ function Sparkline() {
   );
 }
 
-function DashboardWindow() {
+export function DashboardWindow() {
   const date = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   const side = [[LayoutDashboard, 'Dashboard'], [TrendingUp, 'Trends'], [Tag, 'Recommendations'], [Newspaper, 'News'], [Layers, 'Brands'], [Shirt, 'Wardrobe']] as const;
   return (

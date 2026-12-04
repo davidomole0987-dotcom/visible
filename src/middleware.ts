@@ -1,8 +1,36 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
+// Waitlist cover. While WAITLIST_MODE is anything but "0", visitors only see the
+// cover at "/". Everything else redirects there, and app APIs are closed.
+// PREVIEW_KEY lets you in: visit /?preview=<key> once and a cookie keeps you in.
+const OPEN_APIS = ['/api/waitlist', '/api/cron/', '/api/stripe/webhook'];
+
+function cover(req: NextRequest): NextResponse | null {
+  if (process.env.WAITLIST_MODE === '0') return null;
+  const key = process.env.PREVIEW_KEY;
+  const path = req.nextUrl.pathname;
+  if (key && req.nextUrl.searchParams.get('preview') === key) {
+    const clean = req.nextUrl.clone();
+    clean.searchParams.delete('preview');
+    const res = NextResponse.redirect(clean);
+    res.cookies.set('dvyze_preview', key, { httpOnly: true, secure: true, sameSite: 'lax', maxAge: 60 * 60 * 24 * 60, path: '/' });
+    return res;
+  }
+  if (key && req.cookies.get('dvyze_preview')?.value === key) return null;
+  if (path.startsWith('/api/')) return OPEN_APIS.some((a) => path.startsWith(a)) ? null : NextResponse.json({ error: 'Not open yet' }, { status: 404 });
+  if (path === '/') return NextResponse.rewrite(new URL('/waitlist', req.url));
+  if (path === '/waitlist') return null;
+  const home = req.nextUrl.clone();
+  home.pathname = '/';
+  home.search = req.nextUrl.search;
+  return NextResponse.redirect(home);
+}
+
 // Keeps the Supabase session cookie fresh. No-op in demo mode.
 export async function middleware(req: NextRequest) {
+  const gate = cover(req);
+  if (gate) return gate;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   let res = NextResponse.next({ request: req });
   if (!url || !key) return res;
@@ -19,4 +47,4 @@ export async function middleware(req: NextRequest) {
   await sb.auth.getUser();
   return res;
 }
-export const config = { matcher: ['/((?!_next/static|_next/image|favicon|api/stripe/webhook|.*\\.(?:png|jpg|svg|ico)$).*)'] };
+export const config = { matcher: ['/((?!_next/static|_next/image|favicon|api/stripe/webhook|.*\\.(?:png|jpg|jpeg|webp|svg|ico|woff2?|txt|xml)$).*)'] };
