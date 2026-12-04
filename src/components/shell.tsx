@@ -52,7 +52,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [more, setMore] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => { if (MORE_NAV.some((n) => isActive(path, n.href))) setMoreOpen(true); }, [path]);
-  const bare = path === '/' || path === '/waitlist' || path.startsWith('/login') || path.startsWith('/welcome');
+  const bare = path === '/' || path === '/waitlist' || path === '/privacy' || path === '/unsubscribe' || path.startsWith('/login') || path.startsWith('/welcome');
 
   useEffect(() => { try { setCollapsed(localStorage.getItem('form:ui:collapsed') === '1'); } catch {} }, []);
   useEffect(() => setMore(false), [path]);

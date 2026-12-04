@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { sendConfirmation } from '@/lib/waitlist/email';
 
 export const runtime = 'nodejs';
 
@@ -64,7 +65,7 @@ export async function POST(req: Request) {
 
   const r = await fetch(`${url}/rest/v1/waitlist?on_conflict=email`, {
     method: 'POST',
-    headers: { ...headersFor(key), Prefer: 'resolution=ignore-duplicates,return=minimal' },
+    headers: { ...headersFor(key), Prefer: 'resolution=ignore-duplicates,return=representation' },
     body: JSON.stringify({ email, lane, source }),
   });
   if (!r.ok) {
@@ -72,6 +73,12 @@ export async function POST(req: Request) {
     console.error('[waitlist] insert failed', r.status, text);
     const code = text.match(/"code":"([^"]+)"/)?.[1] ?? String(r.status);
     return NextResponse.json({ error: `Something went wrong. Try again. (code ${code})` }, { status: 502 });
+  }
+  // Only brand-new sign-ups come back (duplicates are ignored), so each person gets one email.
+  const inserted = (await r.json().catch(() => [])) as unknown[];
+  if (inserted.length) {
+    const site = (process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin).replace(/\/+$/, '');
+    await sendConfirmation({ site, email, lane: lane ?? null }).catch(() => 'failed');
   }
   return NextResponse.json({ ok: true });
 }

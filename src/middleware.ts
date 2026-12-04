@@ -20,7 +20,7 @@ function cover(req: NextRequest): NextResponse | null {
   if (key && req.cookies.get('dvyze_preview')?.value === key) return null;
   if (path.startsWith('/api/')) return OPEN_APIS.some((a) => path.startsWith(a)) ? null : NextResponse.json({ error: 'Not open yet' }, { status: 404 });
   if (path === '/') return NextResponse.rewrite(new URL('/waitlist', req.url));
-  if (path === '/waitlist') return null;
+  if (path === '/waitlist' || path === '/privacy' || path === '/unsubscribe') return null;
   const home = req.nextUrl.clone();
   home.pathname = '/';
   home.search = req.nextUrl.search;

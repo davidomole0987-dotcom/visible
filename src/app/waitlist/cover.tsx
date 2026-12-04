@@ -76,7 +76,7 @@ export function WaitlistCover() {
                 ))}
               </div>
               {error && <p role="alert" className="mt-3 text-center text-[13.5px] font-medium text-[#8A3B34]">{error}</p>}
-              <p className="mt-4 text-center text-[12px] text-ink/45">One email when it’s ready. No spam, unsubscribe any time.</p>
+              <p className="mt-4 text-center text-[12px] text-ink/45">We’ll only email you about DVYZE. Unsubscribe any time. <a href="/privacy" className="underline underline-offset-2 hover:text-ink">Privacy</a></p>
             </form>
           )}
         </div>
@@ -96,7 +96,7 @@ export function WaitlistCover() {
       </div>
 
       <footer className="relative z-10 -mt-24 pb-8 text-center text-[12px] text-ink/50">
-        DVYZE by The Vision Club · <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="hover:text-ink">Discord</a>
+        DVYZE by The Vision Club · <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="hover:text-ink">Discord</a> · <a href="/privacy" className="hover:text-ink">Privacy</a>
       </footer>
     </main>
   );
