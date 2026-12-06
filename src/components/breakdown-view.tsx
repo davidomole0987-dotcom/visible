@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight, BadgeCheck } from 'lucide-react';
+import { ArrowUpRight, BadgeCheck, Bell, Lock, ScanFace, Shirt } from 'lucide-react';
 import type { BreakdownItem, Match } from '@/lib/breakdown/types';
 import { cx } from '@/components/ui';
 
@@ -36,7 +36,13 @@ function MatchRow({ m, label }: { m: Match; label?: string }) {
   );
 }
 
-function ItemCard({ item, admin, onChange, refCb, active, onHover }: { item: BreakdownItem; admin?: boolean; onChange?: (i: BreakdownItem) => void; refCb: (el: HTMLElement | null) => void; active: boolean; onHover: (n: number | null) => void }) {
+const UPSELL = [
+  { icon: Shirt, label: 'Match to my wardrobe' },
+  { icon: Bell, label: 'Track the price' },
+  { icon: ScanFace, label: 'Try it on me' },
+];
+
+function ItemCard({ item, admin, onChange, refCb, active, onHover, upsell }: { item: BreakdownItem; admin?: boolean; onChange?: (i: BreakdownItem) => void; refCb: (el: HTMLElement | null) => void; active: boolean; onHover: (n: number | null) => void; upsell?: boolean }) {
   const v = item.verified;
   return (
     <article ref={refCb} onMouseEnter={() => onHover(item.n)} onMouseLeave={() => onHover(null)} className={cx('glass p-4 transition sm:p-5', active && '!bg-white/90')}>
@@ -72,6 +78,16 @@ function ItemCard({ item, admin, onChange, refCb, active, onHover }: { item: Bre
         </div>
       )}
 
+      {upsell && (
+        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-ink/[0.06] pt-3">
+          {UPSELL.map((u) => (
+            <a key={u.label} href="#join" className="group inline-flex h-8 items-center gap-1.5 rounded-full bg-white/70 px-3 text-[12px] font-semibold text-ink/70 shadow-[0_0_0_0.5px_rgba(20,20,30,0.08)] transition hover:bg-ink hover:text-white">
+              <u.icon className="h-3.5 w-3.5" strokeWidth={1.8} />{u.label}<Lock className="h-3 w-3 opacity-50" strokeWidth={2} />
+            </a>
+          ))}
+        </div>
+      )}
+
       {admin && onChange && (
         <div className="mt-4 grid gap-2 rounded-[14px] border border-dashed border-ink/20 p-3 text-[12.5px]">
           <p className="font-semibold">Confirm the exact piece</p>
@@ -87,7 +103,7 @@ function ItemCard({ item, admin, onChange, refCb, active, onHover }: { item: Bre
 }
 
 /** Media on the left, pieces on the right, joined by thin connector lines like the DVYZE hero. */
-export function BreakdownView({ items, media, admin, onChange }: { items: BreakdownItem[]; media: Media; admin?: boolean; onChange?: (items: BreakdownItem[]) => void }) {
+export function BreakdownView({ items, media, admin, onChange, upsell }: { items: BreakdownItem[]; media: Media; admin?: boolean; onChange?: (items: BreakdownItem[]) => void; upsell?: boolean }) {
   const wrap = useRef<HTMLDivElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
   const cards = useRef<Record<number, HTMLElement | null>>({});
@@ -145,7 +161,7 @@ export function BreakdownView({ items, media, admin, onChange }: { items: Breakd
       </div>
 
       <div className="relative z-10 space-y-4">
-        {items.map((it) => <ItemCard key={it.n} item={it} admin={admin} onChange={update} refCb={(el) => { cards.current[it.n] = el; }} active={hover === it.n} onHover={setHover} />)}
+        {items.map((it) => <ItemCard key={it.n} item={it} admin={admin} onChange={update} refCb={(el) => { cards.current[it.n] = el; }} active={hover === it.n} onHover={setHover} upsell={upsell && !admin} />)}
       </div>
 
       {paths.length > 0 && (

@@ -4,6 +4,7 @@ import { BadgeCheck, EyeOff, Save } from 'lucide-react';
 import { BreakdownView } from '@/components/breakdown-view';
 import { BreakdownFooter, BreakdownHeader } from '@/components/breakdown-chrome';
 import { BreakdownWidget } from '@/app/breakdown/tool';
+import { MoreDvyze } from '@/components/more-dvyze';
 import type { Breakdown } from '@/lib/breakdown/types';
 
 export function BreakdownPage({ initial, admin }: { initial: Breakdown; admin: boolean }) {
@@ -44,16 +45,18 @@ export function BreakdownPage({ initial, admin }: { initial: Breakdown; admin: b
         )}
 
         {b.platform === 'tiktok' && b.video_id ? (
-          <BreakdownView items={b.items} media={{ kind: 'tiktok', videoId: b.video_id }} admin={admin} onChange={(items) => setB({ ...b, items })} />
+          <BreakdownView items={b.items} media={{ kind: 'tiktok', videoId: b.video_id }} admin={admin} onChange={(items) => setB({ ...b, items })} upsell />
         ) : null}
 
         {b.author_url && <p className="mt-8 text-center text-[13px] text-ink/50">Post by <a href={b.author_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline underline-offset-4">{b.author}</a> on TikTok. Not affiliated with DVYZE.</p>}
 
-        <div className="mx-auto mt-24 max-w-[900px] text-center">
-          <h2 className="text-[clamp(1.8rem,3.6vw,2.6rem)] font-bold leading-[1.05] tracking-[-0.04em]">Seen a fit you love?</h2>
-          <p className="mx-auto mt-3 max-w-[480px] text-[15.5px] text-ink/60">Paste any TikTok or upload a screenshot. We’ll find where it’s from.</p>
-          <div className="mt-7"><BreakdownWidget /></div>
-          <p className="mt-10 text-[14px] text-ink/60">Want to save fits, match them to your wardrobe and try them on? <a href="/" className="font-semibold text-ink underline underline-offset-4">Join the DVYZE waitlist</a></p>
+        <div className="mt-24 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-14">
+          <div className="lg:pt-6">
+            <h2 className="text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.02] tracking-[-0.045em]">Seen a fit you love?</h2>
+            <p className="mt-3 max-w-[460px] text-[15.5px] text-ink/60">Paste any TikTok or upload a screenshot. We’ll find where it’s from. 3 free a day.</p>
+            <div className="mt-7"><BreakdownWidget compact /></div>
+          </div>
+          <MoreDvyze source={`fit-${b.id}`} />
         </div>
       </section>
       <BreakdownFooter removal={b.id} />

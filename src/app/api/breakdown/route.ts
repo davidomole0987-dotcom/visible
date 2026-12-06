@@ -9,7 +9,7 @@ import type { Breakdown } from '@/lib/breakdown/types';
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
-const DAILY = Number(process.env.BREAKDOWNS_PER_DAY ?? 5);
+const DAILY = Number(process.env.BREAKDOWNS_PER_DAY ?? 3);
 
 // POST { url: "https://www.tiktok.com/..." }  -> public breakdown page (cached per post)
 // POST { image: "data:image/jpeg;base64,..." } -> private breakdown, nothing stored

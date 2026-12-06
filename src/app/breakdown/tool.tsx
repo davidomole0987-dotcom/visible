@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, BadgeCheck, ImagePlus, Loader2, Link2 } from 'lucide-react';
 import { BreakdownView } from '@/components/breakdown-view';
 import { BreakdownFooter, BreakdownHeader } from '@/components/breakdown-chrome';
+import { MoreDvyze } from '@/components/more-dvyze';
 import type { BreakdownItem } from '@/lib/breakdown/types';
 
 const STEPS = ['Reading the fit', 'Spotting each piece', 'Finding where it’s sold', 'Looking for cheaper versions'];
@@ -22,7 +23,7 @@ async function toJpeg(file: File): Promise<string> {
   } finally { URL.revokeObjectURL(url); }
 }
 
-export function BreakdownWidget({ compact }: { compact?: boolean }) {
+export function BreakdownWidget({ compact, onResult }: { compact?: boolean; onResult?: (r: { src: string; items: BreakdownItem[] } | null) => void }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState('');
@@ -61,9 +62,9 @@ export function BreakdownWidget({ compact }: { compact?: boolean }) {
     if (!f) return;
     let src = '';
     try { src = await toJpeg(f); } catch { setError('We couldn’t open that picture. Try a screenshot.'); return; }
-    setResult(null);
+    setResult(null); onResult?.(null);
     const j = await run({ image: src });
-    if (j?.items) setResult({ src, items: j.items });
+    if (j?.items) { if (onResult) onResult({ src, items: j.items }); else setResult({ src, items: j.items }); }
   }
 
   return (
@@ -79,7 +80,7 @@ export function BreakdownWidget({ compact }: { compact?: boolean }) {
             Break it down <ArrowRight className="h-4 w-4" strokeWidth={2} />
           </button>
         </form>
-        <div className="mt-3 flex items-center justify-center gap-3 text-[13.5px] text-ink/55">
+        <div className={`mt-3 flex items-center gap-3 text-[13.5px] text-ink/55 ${compact ? 'justify-start pl-1' : 'justify-center'}`}>
           <span>or</span>
           <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-[12px] bg-white/70 px-4 font-semibold text-ink shadow-[0_0_0_0.5px_rgba(20,20,30,0.08)] hover:bg-white disabled:opacity-50">
             <ImagePlus className="h-4 w-4" strokeWidth={1.8} /> Upload a screenshot
@@ -113,34 +114,44 @@ interface Recent { id: string; author: string | null; title: string | null; veri
 
 export function BreakdownTool() {
   const [recent, setRecent] = useState<Recent[]>([]);
+  const [result, setResult] = useState<{ src: string; items: BreakdownItem[] } | null>(null);
   useEffect(() => { fetch('/api/breakdown').then((r) => r.json()).then((j) => setRecent(j.items ?? [])).catch(() => {}); }, []);
+  useEffect(() => { if (result) document.getElementById('result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [result]);
 
   return (
     <main className="relative min-h-dvh overflow-hidden">
       <div className="hero-bg app-bg" aria-hidden="true"><i className="s1" /><i className="s2" /><i className="s3" /><i className="s4" /><i className="s5" /></div>
       <BreakdownHeader />
-      <section className="relative z-10 mx-auto max-w-[1180px] px-5 pt-14 sm:pt-20">
-        <div className="text-center">
-          <span className="hero-enter hero-fade inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/60 px-3.5 py-1.5 text-[12.5px] font-semibold backdrop-blur">Free to try</span>
-          <h1 className="hero-enter hero-up mt-6 text-[clamp(2.6rem,6vw,4.4rem)] font-bold leading-[1] tracking-[-0.05em]" style={{ animationDelay: '100ms' }}>Where’s that from?</h1>
-          <p className="hero-enter hero-up mx-auto mt-5 max-w-[540px] text-[16.5px] leading-relaxed text-ink/65" style={{ animationDelay: '200ms' }}>Paste a TikTok or upload a screenshot of any fit. DVYZE finds every piece, where it’s sold and cheaper versions.</p>
-        </div>
-        <div className="hero-enter hero-scale mt-9" style={{ animationDelay: '300ms' }}><BreakdownWidget /></div>
+      <section className="relative z-10 mx-auto grid max-w-[1240px] gap-10 px-5 pt-12 sm:px-10 sm:pt-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-14">
+        <div className="lg:pt-6">
+          <span className="hero-enter hero-fade inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/60 px-3.5 py-1.5 text-[12.5px] font-semibold backdrop-blur">3 free a day</span>
+          <h1 className="hero-enter hero-up mt-5 text-[clamp(2.6rem,5.4vw,4.2rem)] font-bold leading-[0.98] tracking-[-0.05em]" style={{ animationDelay: '100ms' }}>Where’s that from?</h1>
+          <p className="hero-enter hero-up mt-4 max-w-[500px] text-[16.5px] leading-relaxed text-ink/65" style={{ animationDelay: '200ms' }}>Paste a TikTok or upload a screenshot of any fit. DVYZE finds every piece, where it’s sold and cheaper versions.</p>
+          <div className="hero-enter hero-scale mt-8" style={{ animationDelay: '300ms' }}><BreakdownWidget compact onResult={setResult} /></div>
 
-        {recent.length > 0 && (
-          <div className="mx-auto mt-20 max-w-[960px]">
-            <p className="mb-4 text-[14px] font-semibold">Recently broken down</p>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {recent.map((r) => (
-                <Link key={r.id} href={`/b/${r.id}`} className="glass hover-lift block p-4">
-                  <p className="flex items-center gap-1.5 text-[13px] font-semibold">{r.author ?? 'A fit'}{r.verified && <BadgeCheck className="h-4 w-4" strokeWidth={1.8} aria-label="Verified" />}</p>
-                  <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-ink/60">{r.pieces.join(', ')}</p>
-                </Link>
-              ))}
+          {recent.length > 0 && (
+            <div className="mt-12">
+              <p className="mb-3 text-[14px] font-semibold">Recently broken down</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {recent.slice(0, 4).map((r) => (
+                  <Link key={r.id} href={`/b/${r.id}`} className="glass hover-lift block p-4">
+                    <p className="flex items-center gap-1.5 text-[13px] font-semibold">{r.author ?? 'A fit'}{r.verified && <BadgeCheck className="h-4 w-4" strokeWidth={1.8} aria-label="Verified" />}</p>
+                    <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-ink/60">{r.pieces.join(', ')}</p>
+                  </Link>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
+        <div className="hero-enter hero-fade" style={{ animationDelay: '420ms' }}><MoreDvyze source="breakdown" /></div>
       </section>
+
+      {result && (
+        <section id="result" className="relative z-10 mx-auto mt-16 max-w-[1240px] scroll-mt-6 px-5 sm:px-10">
+          <p className="mb-6 text-center text-[13px] text-ink/50">Private to you. Your picture isn’t saved.</p>
+          <BreakdownView items={result.items} media={{ kind: 'image', src: result.src }} upsell />
+        </section>
+      )}
       <BreakdownFooter />
     </main>
   );
