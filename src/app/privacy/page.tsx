@@ -5,14 +5,15 @@ import { Wordmark } from '@/components/shell';
 export const metadata: Metadata = { title: 'Privacy', description: 'How DVYZE uses your email.' };
 
 const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'deevisionzz@outlook.com';
-const UPDATED = '4 December 2026';
+const UPDATED = '6 December 2026';
 
 const SECTIONS: { h: string; p: React.ReactNode }[] = [
   { h: 'Who we are', p: <>DVYZE is a fashion app by The Vision Club, run by David Omole in the UK. For anything about your data, email <a className="underline underline-offset-4" href={`mailto:${CONTACT}`}>{CONTACT}</a>.</> },
   { h: 'What we collect', p: 'When you join the waitlist: your email address, the style you picked (if you picked one), where you came from (for example a TikTok link) and when you signed up. Nothing else.' },
   { h: 'What we use it for', p: 'To send you a confirmation, to tell you when DVYZE opens, and the odd update about the launch. We never sell your email or share it for anyone else’s marketing.' },
+  { h: 'Where’s that from?', p: 'If you upload a screenshot, we send it to our AI and image-search providers to find the pieces, then delete it straight away. It’s never published. To keep the free limit fair we store a scrambled version of your IP address for 24 hours. TikTok links you paste become public breakdown pages that embed the original post and credit its creator.' },
   { h: 'Why we’re allowed to', p: 'You asked to join the list, so we rely on your consent. You can withdraw it any time.' },
-  { h: 'Who helps us run it', p: 'Supabase stores the list, Vercel hosts the site and Resend sends our emails. They only handle your email so we can do the things above. Some of them may store data outside the UK, under the safeguards UK law requires.' },
+  { h: 'Who helps us run it', p: 'Supabase stores our data, Vercel hosts the site, Resend sends our emails, Anthropic reads fit photos and SerpApi runs the image search. They only handle your data so we can do the things above. Some of them may store data outside the UK, under the safeguards UK law requires.' },
   { h: 'How long we keep it', p: 'Until you unsubscribe, or until we close the waitlist. If DVYZE launches and you don’t make an account, we delete your email within 12 months.' },
   { h: 'Your rights', p: <>You can ask to see your data, correct it or have it deleted. Every email has an unsubscribe link that removes you straight away, or just email us. If you’re unhappy with how we’ve handled it, you can complain to the Information Commissioner’s Office at <a className="underline underline-offset-4" href="https://ico.org.uk" target="_blank" rel="noopener noreferrer">ico.org.uk</a>.</> },
 ];

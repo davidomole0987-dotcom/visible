@@ -1,0 +1,147 @@
+'use client';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { ArrowRight, BadgeCheck, ImagePlus, Loader2, Link2 } from 'lucide-react';
+import { BreakdownView } from '@/components/breakdown-view';
+import { BreakdownFooter, BreakdownHeader } from '@/components/breakdown-chrome';
+import type { BreakdownItem } from '@/lib/breakdown/types';
+
+const STEPS = ['Reading the fit', 'Spotting each piece', 'Finding where it’s sold', 'Looking for cheaper versions'];
+
+/** Shrinks a photo to a JPEG under ~1600px so it uploads fast (also converts iPhone HEIC in Safari). */
+async function toJpeg(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+    const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.86);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+export function BreakdownWidget({ compact }: { compact?: boolean }) {
+  const router = useRouter();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [url, setUrl] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState(0);
+  const [error, setError] = useState('');
+  const [limit, setLimit] = useState(false);
+  const [result, setResult] = useState<{ src: string; items: BreakdownItem[] } | null>(null);
+
+  useEffect(() => {
+    if (!busy) return;
+    setStep(0);
+    const t = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 4200);
+    return () => clearInterval(t);
+  }, [busy]);
+
+  async function run(body: object): Promise<{ id?: string; items?: BreakdownItem[] } | null> {
+    setError(''); setLimit(false); setBusy(true);
+    try {
+      const r = await fetch('/api/breakdown', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setError(j.error || 'Something went wrong. Try again.'); setLimit(Boolean(j.limit)); return null; }
+      return j;
+    } catch { setError('Couldn’t reach DVYZE. Check your connection.'); return null; }
+    finally { setBusy(false); }
+  }
+
+  async function onLink(e: FormEvent) {
+    e.preventDefault();
+    if (!url.trim()) return;
+    const j = await run({ url: url.trim() });
+    if (j?.id) router.push(`/b/${j.id}`);
+  }
+
+  async function onFile(f: File | undefined) {
+    if (!f) return;
+    let src = '';
+    try { src = await toJpeg(f); } catch { setError('We couldn’t open that picture. Try a screenshot.'); return; }
+    setResult(null);
+    const j = await run({ image: src });
+    if (j?.items) setResult({ src, items: j.items });
+  }
+
+  return (
+    <div>
+      <div className={compact ? '' : 'mx-auto max-w-[640px]'}>
+        <form onSubmit={onLink} className="flex flex-col gap-2 rounded-[20px] border border-white/90 bg-white/75 p-2 shadow-[0_30px_60px_-40px_rgba(20,22,30,0.5)] backdrop-blur-xl sm:flex-row">
+          <label htmlFor="bd-url" className="sr-only">TikTok link</label>
+          <div className="flex min-w-0 flex-1 items-center gap-2 px-3">
+            <Link2 className="h-4 w-4 shrink-0 text-ink/40" strokeWidth={1.8} />
+            <input id="bd-url" type="url" inputMode="url" placeholder="Paste a TikTok link" value={url} onChange={(e) => setUrl(e.target.value)} disabled={busy} className="h-12 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-ink/40" />
+          </div>
+          <button type="submit" disabled={busy || !url.trim()} className="inline-flex h-12 items-center justify-center gap-2 rounded-[14px] bg-ink px-6 text-[15px] font-semibold text-white transition hover:bg-ink/85 disabled:opacity-50">
+            Break it down <ArrowRight className="h-4 w-4" strokeWidth={2} />
+          </button>
+        </form>
+        <div className="mt-3 flex items-center justify-center gap-3 text-[13.5px] text-ink/55">
+          <span>or</span>
+          <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-[12px] bg-white/70 px-4 font-semibold text-ink shadow-[0_0_0_0.5px_rgba(20,20,30,0.08)] hover:bg-white disabled:opacity-50">
+            <ImagePlus className="h-4 w-4" strokeWidth={1.8} /> Upload a screenshot
+          </button>
+          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
+        </div>
+        {busy && (
+          <div className="mt-6 flex items-center justify-center gap-3 text-[14px] font-medium text-ink/70" role="status">
+            <Loader2 className="h-4 w-4 animate-spin" />{STEPS[step]}…
+          </div>
+        )}
+        {error && (
+          <div role="alert" className="mt-5 rounded-[16px] bg-white/80 p-4 text-center text-[14px] text-ink/75">
+            {error}
+            {limit && <Link href="/" className="mt-3 flex justify-center font-semibold text-ink underline underline-offset-4">Join the waitlist</Link>}
+          </div>
+        )}
+      </div>
+
+      {result && (
+        <div className="mt-12">
+          <p className="mb-6 text-center text-[13px] text-ink/50">Private to you. Your picture isn’t saved.</p>
+          <BreakdownView items={result.items} media={{ kind: 'image', src: result.src }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface Recent { id: string; author: string | null; title: string | null; verified: boolean; pieces: string[] }
+
+export function BreakdownTool() {
+  const [recent, setRecent] = useState<Recent[]>([]);
+  useEffect(() => { fetch('/api/breakdown').then((r) => r.json()).then((j) => setRecent(j.items ?? [])).catch(() => {}); }, []);
+
+  return (
+    <main className="relative min-h-dvh overflow-hidden">
+      <div className="hero-bg app-bg" aria-hidden="true"><i className="s1" /><i className="s2" /><i className="s3" /><i className="s4" /><i className="s5" /></div>
+      <BreakdownHeader />
+      <section className="relative z-10 mx-auto max-w-[1180px] px-5 pt-14 sm:pt-20">
+        <div className="text-center">
+          <span className="hero-enter hero-fade inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/60 px-3.5 py-1.5 text-[12.5px] font-semibold backdrop-blur">Free to try</span>
+          <h1 className="hero-enter hero-up mt-6 text-[clamp(2.6rem,6vw,4.4rem)] font-bold leading-[1] tracking-[-0.05em]" style={{ animationDelay: '100ms' }}>Where’s that from?</h1>
+          <p className="hero-enter hero-up mx-auto mt-5 max-w-[540px] text-[16.5px] leading-relaxed text-ink/65" style={{ animationDelay: '200ms' }}>Paste a TikTok or upload a screenshot of any fit. DVYZE finds every piece, where it’s sold and cheaper versions.</p>
+        </div>
+        <div className="hero-enter hero-scale mt-9" style={{ animationDelay: '300ms' }}><BreakdownWidget /></div>
+
+        {recent.length > 0 && (
+          <div className="mx-auto mt-20 max-w-[960px]">
+            <p className="mb-4 text-[14px] font-semibold">Recently broken down</p>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {recent.map((r) => (
+                <Link key={r.id} href={`/b/${r.id}`} className="glass hover-lift block p-4">
+                  <p className="flex items-center gap-1.5 text-[13px] font-semibold">{r.author ?? 'A fit'}{r.verified && <BadgeCheck className="h-4 w-4" strokeWidth={1.8} aria-label="Verified" />}</p>
+                  <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-ink/60">{r.pieces.join(', ')}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+      <BreakdownFooter />
+    </main>
+  );
+}

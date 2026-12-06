@@ -4,7 +4,9 @@ import { createServerClient } from '@supabase/ssr';
 // Waitlist cover. While WAITLIST_MODE is anything but "0", visitors only see the
 // cover at "/". Everything else redirects there, and app APIs are closed.
 // PREVIEW_KEY lets you in: visit /?preview=<key> once and a cookie keeps you in.
-const OPEN_APIS = ['/api/waitlist', '/api/cron/', '/api/stripe/webhook'];
+const OPEN_APIS = ['/api/waitlist', '/api/cron/', '/api/stripe/webhook', '/api/breakdown'];
+// Public pages that stay open while the rest of DVYZE is behind the waitlist.
+const OPEN_PAGES = ['/waitlist', '/privacy', '/unsubscribe', '/breakdown', '/fit'];
 
 function cover(req: NextRequest): NextResponse | null {
   if (process.env.WAITLIST_MODE === '0') return null;
@@ -20,7 +22,7 @@ function cover(req: NextRequest): NextResponse | null {
   if (key && req.cookies.get('dvyze_preview')?.value === key) return null;
   if (path.startsWith('/api/')) return OPEN_APIS.some((a) => path.startsWith(a)) ? null : NextResponse.json({ error: 'Not open yet' }, { status: 404 });
   if (path === '/') return NextResponse.rewrite(new URL('/waitlist', req.url));
-  if (path === '/waitlist' || path === '/privacy' || path === '/unsubscribe') return null;
+  if (OPEN_PAGES.includes(path) || path.startsWith('/b/')) return null;
   const home = req.nextUrl.clone();
   home.pathname = '/';
   home.search = req.nextUrl.search;
