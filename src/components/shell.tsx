@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   ScanSearch,
+  Users,
   Home, Shirt, Sparkles, TrendingUp, Tag, Newspaper, Sunrise, Wallet, Bookmark, CalendarDays, Droplets, ShoppingBag, Fingerprint, Settings,
   PanelLeftClose, PanelLeftOpen, LayoutGrid, X, Crown, Bell, ChevronDown,
 } from 'lucide-react';
@@ -54,7 +55,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [more, setMore] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => { if (MORE_NAV.some((n) => isActive(path, n.href))) setMoreOpen(true); }, [path]);
-  const bare = path === '/' || path === '/waitlist' || path === '/privacy' || path === '/unsubscribe' || path === '/wheres-that-from' || path === '/fit' || path.startsWith('/b/') || path.startsWith('/login') || path.startsWith('/welcome');
+  const bare = path === '/' || path === '/waitlist' || path === '/privacy' || path === '/unsubscribe' || path === '/wheres-that-from' || path === '/fit' || path === '/club' || path.startsWith('/b/') || path.startsWith('/auth/') || path.startsWith('/login') || path.startsWith('/welcome');
 
   useEffect(() => { try { setCollapsed(localStorage.getItem('form:ui:collapsed') === '1'); } catch {} }, []);
   useEffect(() => setMore(false), [path]);
@@ -97,7 +98,10 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
           </nav>
           <div className={cx('px-3.5 pb-5', collapsed && 'flex flex-col items-center gap-2')}>
-            <ul className="space-y-1"><NavItem href="/settings" label="Settings" icon={Settings} active={isActive(path, '/settings')} collapsed={collapsed} /></ul>
+            <ul className="space-y-1">
+              <li><a href="https://discord.gg/Nhv77BUKth" target="_blank" rel="noopener noreferrer" title={collapsed ? 'The Vision Club' : undefined} className={cx('flex h-10 items-center gap-3 rounded-[12px] px-3 text-[14px] text-ink/70 transition-all duration-300 hover:bg-white/50 hover:text-ink', collapsed && 'justify-center px-0')}><Users className="h-[18px] w-[18px] shrink-0" strokeWidth={1.5} />{!collapsed && <span>The Vision Club</span>}</a></li>
+              <NavItem href="/settings" label="Settings" icon={Settings} active={isActive(path, '/settings')} collapsed={collapsed} />
+            </ul>
             {collapsed ? (
               <button onClick={toggle} aria-label="Expand sidebar" className="mt-2 rounded-[10px] p-2 text-ink/30 hover:text-ink"><PanelLeftOpen className="h-4 w-4" strokeWidth={1.5} /></button>
             ) : (

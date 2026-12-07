@@ -1,14 +1,15 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { CLUB_COOKIE, clubToken } from '@/lib/club/token';
 
 // Waitlist cover. While WAITLIST_MODE is anything but "0", visitors only see the
 // cover at "/". Everything else redirects there, and app APIs are closed.
 // PREVIEW_KEY lets you in: visit /?preview=<key> once and a cookie keeps you in.
-const OPEN_APIS = ['/api/waitlist', '/api/cron/', '/api/stripe/webhook', '/api/breakdown'];
+const OPEN_APIS = ['/api/waitlist', '/api/cron/', '/api/stripe/webhook', '/api/breakdown', '/api/club'];
 // Public pages that stay open while the rest of DVYZE is behind the waitlist.
-const OPEN_PAGES = ['/waitlist', '/privacy', '/unsubscribe', '/wheres-that-from', '/fit'];
+const OPEN_PAGES = ['/waitlist', '/privacy', '/unsubscribe', '/wheres-that-from', '/fit', '/club', '/login'];
 
-function cover(req: NextRequest): NextResponse | null {
+async function cover(req: NextRequest): Promise<NextResponse | null> {
   if (process.env.WAITLIST_MODE === '0') return null;
   const key = process.env.PREVIEW_KEY;
   const path = req.nextUrl.pathname;
@@ -17,9 +18,15 @@ function cover(req: NextRequest): NextResponse | null {
     clean.searchParams.delete('preview');
     const res = NextResponse.redirect(clean);
     res.cookies.set('dvyze_preview', key, { httpOnly: true, secure: true, sameSite: 'lax', maxAge: 60 * 60 * 24 * 60, path: '/' });
+    res.cookies.set('dvyze_club_ok', '1', { secure: true, sameSite: 'lax', maxAge: 60 * 60 * 24 * 60, path: '/' });
     return res;
   }
   if (key && req.cookies.get('dvyze_preview')?.value === key) return null;
+  // Signed-in members and Vision Club code holders are past the waitlist.
+  if (path.startsWith('/auth/')) return null;
+  if (req.cookies.getAll().some((c) => /^sb-.+-auth-token/.test(c.name))) return null;
+  const club = process.env.CLUB_CODE?.trim();
+  if (club && req.cookies.get(CLUB_COOKIE)?.value === (await clubToken(club))) return null;
   if (path.startsWith('/api/')) return OPEN_APIS.some((a) => path.startsWith(a)) ? null : NextResponse.json({ error: 'Not open yet' }, { status: 404 });
   if (path === '/') return NextResponse.rewrite(new URL('/waitlist', req.url));
   if (OPEN_PAGES.includes(path) || path.startsWith('/b/')) return null;
@@ -31,7 +38,7 @@ function cover(req: NextRequest): NextResponse | null {
 
 // Keeps the Supabase session cookie fresh. No-op in demo mode.
 export async function middleware(req: NextRequest) {
-  const gate = cover(req);
+  const gate = await cover(req);
   if (gate) return gate;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   let res = NextResponse.next({ request: req });

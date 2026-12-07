@@ -6,6 +6,7 @@ import { ArrowRight, BadgeCheck, ImagePlus, Loader2, Link2 } from 'lucide-react'
 import { BreakdownView, type Media } from '@/components/breakdown-view';
 import { BreakdownFooter, BreakdownHeader } from '@/components/breakdown-chrome';
 import { MoreDvyze } from '@/components/more-dvyze';
+import { AskTheClub } from '@/components/club-prompt';
 import type { BreakdownItem } from '@/lib/breakdown/types';
 
 const STEPS = ['Reading the fit', 'Spotting each piece', 'Finding where it’s sold', 'Looking for cheaper versions'];
@@ -179,6 +180,7 @@ export function BreakdownTool() {
         <section id="result" className="relative z-10 mx-auto mt-16 max-w-[1240px] scroll-mt-6 px-5 sm:px-10">
           <p className="mb-6 text-center text-[13px] text-ink/50">Private to you. Your picture isn’t saved.</p>
           <BreakdownView items={result.items} media={result.media} upsell />
+          <AskTheClub />
         </section>
       )}
       <BreakdownFooter />

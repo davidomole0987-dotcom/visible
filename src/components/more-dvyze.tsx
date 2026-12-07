@@ -1,5 +1,6 @@
 import { Flame, LifeBuoy, ScanFace, Shirt, Wallet } from 'lucide-react';
 import { WaitlistForm } from '@/components/waitlist-form';
+import { SkipQueue } from '@/components/club-prompt';
 
 const FEATURES = [
   { icon: Shirt, title: 'Your wardrobe, handled', body: 'See what you already own that works with any fit, and what’s actually missing.' },
@@ -28,6 +29,7 @@ export function MoreDvyze({ source }: { source?: string }) {
         <p className="mb-3 text-[15px] font-bold tracking-[-0.015em]">Get in before everyone else.</p>
         <WaitlistForm source={source} />
       </div>
+      <div className="mt-5"><SkipQueue /></div>
     </aside>
   );
 }

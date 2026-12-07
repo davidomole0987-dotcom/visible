@@ -56,7 +56,7 @@ export function WaitlistCover() {
             <div className="rounded-[22px] border border-white/90 bg-white/75 p-6 text-left shadow-[0_30px_60px_-40px_rgba(20,22,30,0.5)] backdrop-blur-xl">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-white"><Check className="h-5 w-5" strokeWidth={2.4} /></span>
               <p className="mt-4 text-[22px] font-bold tracking-[-0.03em]">You’re on the list.</p>
-              <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink/65">We’ll email you when your spot opens. The Vision Club gets in first, so come through to the Discord in the meantime.</p>
+              <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink/65">We’ll email you when your spot opens. Want in sooner? The Vision Club skips the queue: the access code drops in our Discord.</p>
               <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex h-11 items-center gap-2 rounded-[12px] bg-ink px-5 text-[14px] font-semibold text-white hover:bg-ink/85">Join The Vision Club <ArrowRight className="h-4 w-4" strokeWidth={2} /></a>
             </div>
           ) : (
@@ -77,6 +77,7 @@ export function WaitlistCover() {
               </div>
               {error && <p role="alert" className="mt-3 text-center text-[13.5px] font-medium text-[#8A3B34]">{error}</p>}
               <p className="mt-4 text-center text-[12px] text-ink/45">We’ll only email you about DVYZE. Unsubscribe any time. <a href="/privacy" className="underline underline-offset-2 hover:text-ink">Privacy</a></p>
+              <p className="mt-5 text-center text-[13.5px] text-ink/65">In The Vision Club? <b className="font-semibold text-ink">Members skip the waitlist.</b>{' '}<a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline underline-offset-4">Get the code in the Discord</a> · <a href="/club" className="font-semibold text-ink underline underline-offset-4">Have a code?</a></p>
             </form>
           )}
         </div>

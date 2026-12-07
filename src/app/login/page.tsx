@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { getSupabase } from '@/lib/supabase/client';
@@ -11,6 +11,16 @@ import { Wordmark } from '@/components/shell';
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<'signin' | 'signup' | 'magic'>('signin');
+  // While DVYZE is invite-only, creating an account needs the Vision Club code (or the founder's preview).
+  const [canJoin, setCanJoin] = useState(process.env.NEXT_PUBLIC_OPEN_SIGNUPS === '1');
+  const [linkError, setLinkError] = useState(false);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const ok = process.env.NEXT_PUBLIC_OPEN_SIGNUPS === '1' || /(?:^|; )dvyze_club_ok=1/.test(document.cookie);
+    setCanJoin(ok);
+    if (ok && q.get('mode') === 'signup') setMode('signup');
+    setLinkError(q.get('error') === 'link');
+  }, []);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -24,10 +34,11 @@ export default function LoginPage() {
     if (!/^\S+@\S+\.\S+$/.test(email)) { setMsg({ tone: 'err', text: 'Enter a valid email address.' }); return; }
     if (mode !== 'magic' && password.length < 8) { setMsg({ tone: 'err', text: 'Passwords need at least 8 characters.' }); return; }
     setBusy(true); setMsg(null);
-    const redirect = `${typeof window !== 'undefined' ? window.location.origin : SITE_URL}/`;
+    const origin = typeof window !== 'undefined' ? window.location.origin : SITE_URL;
+    const redirect = `${origin}/auth/callback?next=${mode === 'signup' ? '/style?onboarding=1' : '/dashboard'}`;
     const res = mode === 'signin' ? await sb.auth.signInWithPassword({ email, password })
       : mode === 'signup' ? await sb.auth.signUp({ email, password, options: { data: { display_name: name }, emailRedirectTo: redirect } })
-      : await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } });
+      : await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect, shouldCreateUser: canJoin } });
     setBusy(false);
     if (res.error) { setMsg({ tone: 'err', text: res.error.message }); return; }
     if (mode === 'signin') router.replace('/dashboard');
@@ -50,13 +61,15 @@ export default function LoginPage() {
           </div>
         ) : (
           <form onSubmit={submit} className="mt-6 max-w-sm space-y-4">
-            <div className="flex gap-6 border-b border-mist text-[13px]">{(['signin', 'signup', 'magic'] as const).map((m) => <button type="button" key={m} onClick={() => { setMode(m); setMsg(null); }} className={cx('-mb-px h-10 border-b', mode === m ? 'border-ink text-ink' : 'border-transparent text-ink/45')}>{m === 'signin' ? 'Sign in' : m === 'signup' ? 'Join' : 'Email link'}</button>)}</div>
+            <div className="flex gap-6 border-b border-mist text-[13px]">{(canJoin ? (['signin', 'signup', 'magic'] as const) : (['signin', 'magic'] as const)).map((m) => <button type="button" key={m} onClick={() => { setMode(m); setMsg(null); }} className={cx('-mb-px h-10 border-b', mode === m ? 'border-ink text-ink' : 'border-transparent text-ink/45')}>{m === 'signin' ? 'Sign in' : m === 'signup' ? 'Join' : 'Email link'}</button>)}</div>
             {mode === 'signup' && <Field label="First name"><input className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" /></Field>}
             <Field label="Email"><input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></Field>
             {mode !== 'magic' && <Field label="Password"><input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} required /></Field>}
+            {linkError && !msg && <p className="rounded-xl bg-[#EFD7D2] px-4 py-3 text-sm text-[#8A3B34]">That link has expired or was already used. Send a new one.</p>}
             {msg && <p className={cx('rounded-xl px-4 py-3 text-sm', msg.tone === 'err' ? 'bg-[#EFD7D2] text-[#8A3B34]' : 'bg-[#DCE3CF] text-[#3F5A2B]')}>{msg.text}</p>}
             <Button type="submit" size="lg" className="w-full" loading={busy}>{mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Send link'}</Button>
-            <p className="text-[12px] text-ink/45">By continuing you agree to DVYZE’s terms and privacy policy.</p>
+            {!canJoin && <p className="text-[13px] text-ink/60">New here? DVYZE is invite-only for now. <Link href="/club" className="font-semibold text-ink underline underline-offset-4">Got a Vision Club code?</Link> Otherwise <Link href="/" className="font-semibold text-ink underline underline-offset-4">join the waitlist</Link>.</p>}
+            <p className="text-[12px] text-ink/45">By continuing you agree to DVYZE’s terms and <Link href="/privacy" className="underline">privacy policy</Link>.</p>
           </form>
         )}
       </div>

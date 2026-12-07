@@ -72,7 +72,7 @@ export function confirmationEmail(opts: { site: string; email: string; lane: str
     <tr><td style="padding:32px 40px 0">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F3F3F5;border-radius:20px"><tr><td style="padding:26px 26px 28px;font-family:${font};color:#1C1C1A">
         <p style="margin:0;font-size:19px;font-weight:800;letter-spacing:-.4px">The Vision Club gets in first.</p>
-        <p style="margin:6px 0 18px;font-size:14.5px;line-height:1.55;color:#5A5B61">Early access, drops we rate and fits from the community. Come through.</p>
+        <p style="margin:6px 0 18px;font-size:14.5px;line-height:1.55;color:#5A5B61">Members skip the waitlist: the access code drops in the Discord first. Plus fit checks from real people and drops we rate.</p>
         <a href="${DISCORD}" style="display:inline-block;padding:13px 22px;border-radius:12px;background:#1C1C1A;color:#FFFFFF;font-size:14.5px;font-weight:700;text-decoration:none">Join the Discord &rarr;</a>
       </td></tr></table>
     </td></tr>
@@ -99,7 +99,7 @@ export function confirmationEmail(opts: { site: string; email: string; lane: str
     'What you’re getting:',
     ...PILLARS.map(([t, d], i) => `${i + 1}. ${t}: ${d}`),
     '',
-    `The Vision Club gets in first. Join the Discord: ${DISCORD}`,
+    `The Vision Club gets in first: members skip the waitlist with the access code from the Discord. Join: ${DISCORD}`,
     '',
     'Speak soon,',
     'Dee, Founder, DVYZE',
