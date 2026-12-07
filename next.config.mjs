@@ -7,6 +7,12 @@ const nextConfig = {
       { protocol: 'https', hostname: '*.supabase.co' },
     ],
   },
+  async redirects() {
+    return [
+      { source: '/breakdown', destination: '/wheres-that-from', permanent: true },
+      { source: '/wtf', destination: '/wheres-that-from', permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

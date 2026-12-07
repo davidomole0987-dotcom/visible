@@ -6,7 +6,7 @@ import { createServerClient } from '@supabase/ssr';
 // PREVIEW_KEY lets you in: visit /?preview=<key> once and a cookie keeps you in.
 const OPEN_APIS = ['/api/waitlist', '/api/cron/', '/api/stripe/webhook', '/api/breakdown'];
 // Public pages that stay open while the rest of DVYZE is behind the waitlist.
-const OPEN_PAGES = ['/waitlist', '/privacy', '/unsubscribe', '/breakdown', '/fit'];
+const OPEN_PAGES = ['/waitlist', '/privacy', '/unsubscribe', '/wheres-that-from', '/fit'];
 
 function cover(req: NextRequest): NextResponse | null {
   if (process.env.WAITLIST_MODE === '0') return null;

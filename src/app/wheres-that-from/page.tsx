@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { BreakdownTool } from './tool';
+import { BreakdownTool } from '@/app/breakdown/tool';
 
 export const metadata: Metadata = {
   title: 'Where’s that from? | DVYZE',

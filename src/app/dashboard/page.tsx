@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ArrowUp, Settings2, Plus } from 'lucide-react';
 import { useData, useItemImages, useProfile, useStyle } from '@/lib/data/store';
-import { BreakdownWidget } from '@/app/breakdown/tool';
+import { FinderLauncher } from '@/components/finder';
 import { useRecommendations, useSignals, useSpend, useStories, useWeather } from '@/lib/hooks';
 import { buildOutfit } from '@/lib/engine/stylist';
 import { analyseWardrobe } from '@/lib/engine/wardrobe';
@@ -103,7 +103,7 @@ export default function HomePage() {
           <h2 className="text-[26px] font-bold leading-tight tracking-[-0.035em] sm:text-[32px]">Where’s that from?</h2>
           <p className="mx-auto mt-1.5 max-w-[460px] text-[14px] text-ink/60">Paste a TikTok or drop a screenshot of any fit. We’ll find every piece, where it’s sold and cheaper versions.</p>
         </div>
-        <BreakdownWidget />
+        <div className="mx-auto max-w-[620px]"><FinderLauncher /></div>
       </section>
 
       {/* Row 1: today's look + key trend */}

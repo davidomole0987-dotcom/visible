@@ -7,7 +7,7 @@ export function BreakdownHeader() {
     <header className="relative z-10 mx-auto flex max-w-[1240px] items-center justify-between px-5 pt-6 sm:px-10 sm:pt-8">
       <Link href="/" aria-label="DVYZE home"><Wordmark sub className="text-[24px] sm:text-[28px]" /></Link>
       <nav className="flex items-center gap-2">
-        <Link href="/breakdown" className="hidden rounded-[12px] px-3.5 py-2.5 text-[14px] font-medium text-ink/70 hover:text-ink sm:block">Where’s that from?</Link>
+        <Link href="/wheres-that-from" className="hidden rounded-[12px] px-3.5 py-2.5 text-[14px] font-medium text-ink/70 hover:text-ink sm:block">Where’s that from?</Link>
         <Link href="/" className="rounded-[12px] bg-ink px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-ink/85">Join the waitlist</Link>
       </nav>
     </header>

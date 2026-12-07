@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
+  ScanSearch,
   Home, Shirt, Sparkles, TrendingUp, Tag, Newspaper, Sunrise, Wallet, Bookmark, CalendarDays, Droplets, ShoppingBag, Fingerprint, Settings,
   PanelLeftClose, PanelLeftOpen, LayoutGrid, X, Crown, Bell, ChevronDown,
 } from 'lucide-react';
@@ -12,6 +13,7 @@ import { cx } from './ui';
 // Primary navigation for the signed-in app.
 export const PRIMARY_NAV = [
   { href: '/dashboard', label: 'Home', icon: Home },
+  { href: '/from', label: 'Where’s that from?', icon: ScanSearch },
   { href: '/styled', label: 'Fashion AI', icon: Sparkles },
   { href: '/hot', label: 'Trend Intelligence', icon: TrendingUp },
   { href: '/discover', label: 'Recommendations', icon: Tag },
@@ -30,7 +32,7 @@ export const MORE_NAV = [
 ] as const;
 export const NAV = [...PRIMARY_NAV, ...MORE_NAV, { href: '/settings', label: 'Settings', icon: Settings }] as const;
 
-const MOBILE_TABS = ['/dashboard', '/styled', '/discover', '/wardrobe'];
+const MOBILE_TABS = ['/dashboard', '/from', '/styled', '/wardrobe'];
 
 const isActive = (path: string, href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
 
@@ -52,7 +54,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [more, setMore] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => { if (MORE_NAV.some((n) => isActive(path, n.href))) setMoreOpen(true); }, [path]);
-  const bare = path === '/' || path === '/waitlist' || path === '/privacy' || path === '/unsubscribe' || path === '/breakdown' || path === '/fit' || path.startsWith('/b/') || path.startsWith('/login') || path.startsWith('/welcome');
+  const bare = path === '/' || path === '/waitlist' || path === '/privacy' || path === '/unsubscribe' || path === '/wheres-that-from' || path === '/fit' || path.startsWith('/b/') || path.startsWith('/login') || path.startsWith('/welcome');
 
   useEffect(() => { try { setCollapsed(localStorage.getItem('form:ui:collapsed') === '1'); } catch {} }, []);
   useEffect(() => setMore(false), [path]);
@@ -150,7 +152,7 @@ export function Shell({ children }: { children: ReactNode }) {
             return (
               <Link key={href} href={href} className={cx('flex h-[60px] flex-col items-center justify-center gap-1 text-[10px] tracking-[0.04em]', active ? 'text-ink' : 'text-ink/40')}>
                 <n.icon className="h-[20px] w-[20px]" strokeWidth={active ? 1.7 : 1.3} />
-                {n.label.replace('My ', '').replace('Fashion AI', 'AI').replace('Recommendations', 'For you')}
+                {n.label.replace('My ', '').replace('Fashion AI', 'AI').replace('Recommendations', 'For you').replace('Where’s that from?', 'Find')}
               </Link>
             );
           })}

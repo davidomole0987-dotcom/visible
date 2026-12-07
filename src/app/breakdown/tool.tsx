@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, BadgeCheck, ImagePlus, Loader2, Link2 } from 'lucide-react';
-import { BreakdownView } from '@/components/breakdown-view';
+import { BreakdownView, type Media } from '@/components/breakdown-view';
 import { BreakdownFooter, BreakdownHeader } from '@/components/breakdown-chrome';
 import { MoreDvyze } from '@/components/more-dvyze';
 import type { BreakdownItem } from '@/lib/breakdown/types';
@@ -11,7 +11,7 @@ import type { BreakdownItem } from '@/lib/breakdown/types';
 const STEPS = ['Reading the fit', 'Spotting each piece', 'Finding where it’s sold', 'Looking for cheaper versions'];
 
 /** Shrinks a photo to a JPEG under ~1600px so it uploads fast (also converts iPhone HEIC in Safari). */
-async function toJpeg(file: File): Promise<string> {
+export async function toJpeg(file: File): Promise<string> {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
@@ -23,7 +23,13 @@ async function toJpeg(file: File): Promise<string> {
   } finally { URL.revokeObjectURL(url); }
 }
 
-export function BreakdownWidget({ compact, onResult }: { compact?: boolean; onResult?: (r: { src: string; items: BreakdownItem[] } | null) => void }) {
+export interface FinderResult { media: Media; items: BreakdownItem[]; id?: string; author?: string | null }
+
+/**
+ * The paste-or-upload box. Public pages send TikTok links to their public page;
+ * with `inline` (inside the app) every result comes back to `onResult` instead.
+ */
+export function BreakdownWidget({ compact, onResult, inline, initial }: { compact?: boolean; onResult?: (r: FinderResult | null) => void; inline?: boolean; initial?: { url?: string; image?: string } | null }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState('');
@@ -31,7 +37,16 @@ export function BreakdownWidget({ compact, onResult }: { compact?: boolean; onRe
   const [step, setStep] = useState(0);
   const [error, setError] = useState('');
   const [limit, setLimit] = useState(false);
-  const [result, setResult] = useState<{ src: string; items: BreakdownItem[] } | null>(null);
+  const [result, setResult] = useState<FinderResult | null>(null);
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (!initial || started.current) return;
+    started.current = true;
+    if (initial.url) { setUrl(initial.url); void runLink(initial.url); }
+    else if (initial.image) void runImage(initial.image);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initial]);
 
   useEffect(() => {
     if (!busy) return;
@@ -51,20 +66,34 @@ export function BreakdownWidget({ compact, onResult }: { compact?: boolean; onRe
     finally { setBusy(false); }
   }
 
+  const deliver = (r: FinderResult) => { if (onResult) onResult(r); else setResult(r); };
+
+  async function runLink(link: string) {
+    setResult(null); onResult?.(null);
+    const j = await run({ url: link.trim() });
+    if (!j?.id) return;
+    if (!inline) { router.push(`/b/${j.id}`); return; }
+    const b = await fetch(`/api/breakdown/${j.id}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (b?.video_id) deliver({ media: { kind: 'tiktok', videoId: b.video_id }, items: b.items, id: b.id, author: b.author });
+    else setError('Couldn’t load that breakdown. Try again.');
+  }
+
+  async function runImage(src: string) {
+    setResult(null); onResult?.(null);
+    const j = await run({ image: src });
+    if (j?.items) deliver({ media: { kind: 'image', src }, items: j.items });
+  }
+
   async function onLink(e: FormEvent) {
     e.preventDefault();
-    if (!url.trim()) return;
-    const j = await run({ url: url.trim() });
-    if (j?.id) router.push(`/b/${j.id}`);
+    if (url.trim()) await runLink(url);
   }
 
   async function onFile(f: File | undefined) {
     if (!f) return;
     let src = '';
     try { src = await toJpeg(f); } catch { setError('We couldn’t open that picture. Try a screenshot.'); return; }
-    setResult(null); onResult?.(null);
-    const j = await run({ image: src });
-    if (j?.items) { if (onResult) onResult({ src, items: j.items }); else setResult({ src, items: j.items }); }
+    await runImage(src);
   }
 
   return (
@@ -103,7 +132,7 @@ export function BreakdownWidget({ compact, onResult }: { compact?: boolean; onRe
       {result && (
         <div className="mt-12">
           <p className="mb-6 text-center text-[13px] text-ink/50">Private to you. Your picture isn’t saved.</p>
-          <BreakdownView items={result.items} media={{ kind: 'image', src: result.src }} />
+          <BreakdownView items={result.items} media={result.media} />
         </div>
       )}
     </div>
@@ -114,7 +143,7 @@ interface Recent { id: string; author: string | null; title: string | null; veri
 
 export function BreakdownTool() {
   const [recent, setRecent] = useState<Recent[]>([]);
-  const [result, setResult] = useState<{ src: string; items: BreakdownItem[] } | null>(null);
+  const [result, setResult] = useState<FinderResult | null>(null);
   useEffect(() => { fetch('/api/breakdown').then((r) => r.json()).then((j) => setRecent(j.items ?? [])).catch(() => {}); }, []);
   useEffect(() => { if (result) document.getElementById('result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [result]);
 
@@ -149,7 +178,7 @@ export function BreakdownTool() {
       {result && (
         <section id="result" className="relative z-10 mx-auto mt-16 max-w-[1240px] scroll-mt-6 px-5 sm:px-10">
           <p className="mb-6 text-center text-[13px] text-ink/50">Private to you. Your picture isn’t saved.</p>
-          <BreakdownView items={result.items} media={{ kind: 'image', src: result.src }} upsell />
+          <BreakdownView items={result.items} media={result.media} upsell />
         </section>
       )}
       <BreakdownFooter />

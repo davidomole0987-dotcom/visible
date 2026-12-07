@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { isAdmin } from '@/lib/breakdown/engine';
-import { rest } from '@/lib/breakdown/db';
+import { dbConfigured, rest } from '@/lib/breakdown/db';
 import type { Breakdown } from '@/lib/breakdown/types';
 
 export const runtime = 'nodejs';
@@ -16,4 +16,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (typeof body.hidden === 'boolean') patch.hidden = body.hidden;
   await rest(`breakdowns?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify(patch) });
   return NextResponse.json({ ok: true });
+}
+
+// Public read of one breakdown, used by the in-app finder to show TikTok results without leaving the app.
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!dbConfigured() || !/^[A-Za-z0-9]{4,16}$/.test(id)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  const rows = await rest<Breakdown[]>(`breakdowns?id=eq.${id}&hidden=eq.false&select=*&limit=1`).catch(() => []);
+  return rows[0] ? NextResponse.json(rows[0]) : NextResponse.json({ error: 'Not found' }, { status: 404 });
 }

@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 // dvyze.com/fit -> the founder's latest verified fit (FOUNDER_HANDLE, e.g. @dee), else the latest verified fit.
 export async function GET(req: Request) {
-  const home = new URL('/breakdown', req.url);
+  const home = new URL('/wheres-that-from', req.url);
   if (!dbConfigured()) return NextResponse.redirect(home);
   const handle = process.env.FOUNDER_HANDLE?.trim();
   const who = handle ? `&author=eq.${encodeURIComponent(handle.startsWith('@') ? handle : `@${handle}`)}` : '';
