@@ -9,7 +9,8 @@ export const maxDuration = 60;
 // Results are read by /api/signals once the runs finish, usually within minutes.
 export async function GET(req: Request) {
   // The daily cron sends the secret; the founder can also open this URL in a browser with the preview cookie.
-  const cron = !!process.env.CRON_SECRET && req.headers.get('authorization') === `Bearer ${process.env.CRON_SECRET}`;
+  const secret = process.env.CRON_SECRET;
+  const cron = !!secret && (req.headers.get('authorization') === `Bearer ${secret}` || new URL(req.url).searchParams.get('key') === secret);
   if (!cron && !isAdmin(req.headers.get('cookie'))) return NextResponse.json({ error: 'unauthorised' }, { status: 401 });
   if (!apifyConfigured()) return NextResponse.json({ error: 'APIFY_TOKEN not set (add it in Vercel, then redeploy)' }, { status: 501 });
   if (!process.env.CRON_SECRET) console.warn('CRON_SECRET not set, the 6am job will not run');
