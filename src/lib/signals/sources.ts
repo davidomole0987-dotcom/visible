@@ -22,6 +22,8 @@ export const FEEDS: FeedSource[] = [
   { id: 'hypebeast', name: 'Hypebeast', url: 'https://hypebeast.com/fashion/feed', lane: 'Streetwear', checked: true },
   { id: 'highsnobiety', name: 'Highsnobiety', url: 'https://www.highsnobiety.com/feed/', lane: 'Streetwear', checked: false },
   { id: 'sneakernews', name: 'Sneaker News', url: 'https://sneakernews.com/feed/', lane: 'Streetwear', checked: false },
+  { id: 'hypebeast-footwear', name: 'Hypebeast Footwear', url: 'https://hypebeast.com/footwear/feed', lane: 'Streetwear', checked: false },
+  { id: 'sneakerfreaker', name: 'Sneaker Freaker', url: 'https://www.sneakerfreaker.com/feed', lane: 'Streetwear', checked: false },
 
   // Smart casual and classic menswear
   { id: 'permanentstyle', name: 'Permanent Style', url: 'https://www.permanentstyle.com/feed', lane: 'Smart casual', checked: true },
@@ -38,4 +40,5 @@ export const FEEDS: FeedSource[] = [
   { id: 'vogue', name: 'Vogue', url: 'https://www.vogue.com/feed/rss', lane: 'High fashion', filter: true, checked: false },
   { id: 'dazed', name: 'Dazed', url: 'https://www.dazeddigital.com/rss', lane: 'High fashion', filter: true, checked: true },
   { id: 'i-d', name: 'i-D', url: 'https://i-d.co/feed/', lane: 'High fashion', filter: true, checked: true },
+  { id: 'theface', name: 'The Face', url: 'https://theface.com/feed', lane: 'High fashion', filter: true, checked: false },
 ];

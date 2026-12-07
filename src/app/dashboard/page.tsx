@@ -1,9 +1,11 @@
 'use client';
 import Link from 'next/link';
+import { StoryImage } from '@/components/story-image';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ArrowUp, Settings2, Plus } from 'lucide-react';
 import { useData, useItemImages, useProfile, useStyle } from '@/lib/data/store';
 import { FinderLauncher } from '@/components/finder';
+import { ViralRow } from '@/components/viral-row';
 import { useRecommendations, useSignals, useSpend, useStories, useWeather } from '@/lib/hooks';
 import { buildOutfit } from '@/lib/engine/stylist';
 import { analyseWardrobe } from '@/lib/engine/wardrobe';
@@ -105,6 +107,7 @@ export default function HomePage() {
         </div>
         <div className="mx-auto max-w-[620px]"><FinderLauncher /></div>
       </section>
+      <div className="mt-6"><ViralRow compact /></div>
 
       {/* Row 1: today's look + key trend */}
       {(show('edit') || (show('hot') && lead)) && (
@@ -138,7 +141,7 @@ export default function HomePage() {
                 <p className="mt-2 line-clamp-3 text-[13.5px] leading-snug text-ink/60">{lead.headline}</p>
               </div>
               <Link href="/hot" className="relative z-10 mt-4 inline-flex h-10 items-center gap-2 rounded-[11px] bg-ink px-4 text-[13.5px] font-semibold text-white hover:bg-ink/85">Explore the trend <ArrowRight className="h-4 w-4" strokeWidth={2} /></Link>
-              <SmartImage src={lead.image} alt="" className="absolute bottom-4 right-4 top-4 w-[40%] !rounded-[16px]" />
+              <StoryImage story={lead} className="absolute bottom-4 right-4 top-4 w-[40%] !rounded-[16px]" />
             </section>
           )}
         </div>
@@ -175,7 +178,7 @@ export default function HomePage() {
             <div className="mt-2 divide-y divide-ink/[0.07]">
               {side.map((s) => (
                 <a key={s.id} href={s.source_url} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 py-3.5 last:pb-0">
-                  <SmartImage src={s.image} alt="" className="h-[78px] w-[104px] shrink-0 !rounded-[12px]" />
+                  <StoryImage story={s} className="h-[78px] w-[104px] shrink-0 !rounded-[12px]" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5 text-[12px] text-ink/55"><span className="h-1.5 w-1.5 rounded-full bg-ink/40" />{s.kind}, {s.trend}</span>
                     <span className="mt-1 line-clamp-2 block text-[15px] font-bold leading-snug tracking-[-0.01em] group-hover:underline decoration-1 underline-offset-4">{s.headline}</span>

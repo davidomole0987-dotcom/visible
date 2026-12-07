@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ArrowUp, Bookmark, CalendarPlus, ShoppingBag, Sparkles, RotateCcw } from 'lucide-react';
+import { ArrowUp, Bookmark, CalendarPlus, ShoppingBag, Sparkles, RotateCcw, Users } from 'lucide-react';
+import { DISCORD_URL } from '@/components/landing-hero';
 import { useData, useItemImages, useStyle } from '@/lib/data/store';
 import { useSpend, useStylistAllowance, useWeather } from '@/lib/hooks';
 import { localStylist, type StylistReply } from '@/lib/engine/stylist';
@@ -12,7 +13,8 @@ import { Badge, Button, SmartImage, cx } from '@/components/ui';
 
 interface Msg { role: 'user' | 'assistant'; content: string; result?: StylistReply }
 
-const PROMPTS = ['What should I wear today?', 'Build me an outfit for a date', 'What should I wear to a wedding?', 'How can I style my pleated wool trousers?', 'What goes with my suede jacket?', 'What outfits can I create with my wardrobe?', 'What am I missing?', 'Help me build a capsule wardrobe', 'Find alternatives to my Saturday outfit'];
+const CHAT_KEY = 'dvyze_stylist_chat';
+const PROMPTS = ['What goes with a trench coat?', 'What should I wear today?', 'Build me an outfit for a date', 'What should I wear to a wedding?', 'How can I style my pleated wool trousers?', 'What goes with my suede jacket?', 'What outfits can I create with my wardrobe?', 'What am I missing?', 'Help me build a capsule wardrobe', 'Find alternatives to my Saturday outfit'];
 
 export default function Page() { return <Suspense><Styled /></Suspense>; }
 
@@ -31,6 +33,10 @@ function Styled() {
   const sentInitial = useRef(false);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [msgs, busy]);
+  // The conversation is kept on this device, so it picks up where you left off.
+  const loaded = useRef(false);
+  useEffect(() => { try { const raw = localStorage.getItem(CHAT_KEY); if (raw) setMsgs(JSON.parse(raw)); } catch { /* ignore */ } loaded.current = true; }, []);
+  useEffect(() => { if (!loaded.current) return; try { localStorage.setItem(CHAT_KEY, JSON.stringify(msgs.slice(-30))); } catch { /* full */ } }, [msgs]);
 
   const send = async (text: string) => {
     const t = text.trim();
@@ -79,28 +85,28 @@ function Styled() {
       {!msgs.length ? (
         <div className="mb-12 grid items-end gap-8 border-b border-mist pb-10 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div>
-            <p className="label">Get Styled</p>
-            <h1 className="h-serif mt-4 text-display">Your stylist knows your wardrobe.</h1>
-            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink/60">Every outfit is built from the {data.wardrobe_items.length} pieces you own, the weather{weather ? ` (${Math.round(weather.temp)}° in ${weather.place})` : ''} and your style. Purchase ideas are always labelled.</p>
+            <p className="label">Fashion AI</p>
+            <h1 className="mt-2 text-display font-bold">Ask it like you’d ask a mate.</h1>
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink/60">What goes with what, what to wear tonight, what to pack, what to do when an order doesn’t show. It knows your {data.wardrobe_items.length} pieces{weather ? `, the weather (${Math.round(weather.temp)}° in ${weather.place})` : ''} and your style.</p>
           </div>
           <SmartImage src={img.hallway} alt="" className="hidden aspect-[4/5] sm:block" />
         </div>
       ) : (
         <div className="mb-10 flex items-center justify-between border-b border-mist pb-6">
-          <h1 className="h-serif text-[32px]">Get Styled</h1>
-          <Button variant="ghost" size="sm" onClick={() => setMsgs([])}><RotateCcw className="h-4 w-4" /> New conversation</Button>
+          <h1 className="text-[28px] font-bold tracking-[-0.03em]">Fashion AI</h1>
+          <Button variant="ghost" size="sm" onClick={() => { setMsgs([]); try { localStorage.removeItem(CHAT_KEY); } catch { /* ignore */ } }}><RotateCcw className="h-4 w-4" /> New conversation</Button>
         </div>
       )}
 
       <div className="space-y-6">
         {msgs.map((m, i) => m.role === 'user' ? (
-          <div key={i} className="flex justify-end"><p className="max-w-[85%] bg-stone px-5 py-3.5 text-[15px] text-ink">{m.content}</p></div>
+          <div key={i} className="flex justify-end"><p className="max-w-[85%] rounded-[18px] rounded-br-[6px] bg-ink px-4 py-3 text-[15px] text-white">{m.content}</p></div>
         ) : (
           <div key={i} className="animate-rise">
             <div className="flex items-start gap-3">
-              <span className="mt-1 font-serif text-[13px] uppercase tracking-[0.2em] text-ink/40">D</span>
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink text-[12px] font-extrabold text-white">D</span>
               <div className="min-w-0 flex-1">
-                <p className="text-[15px] leading-relaxed text-ink/85">{m.content}</p>
+                <p className="rounded-[18px] rounded-tl-[6px] bg-white/80 px-4 py-3 text-[15px] leading-relaxed text-ink/85">{m.content}</p>
                 <div className="mt-4 space-y-4">
                   {m.result?.outfits.map((o, j) => {
                     const its = o.item_ids.map((id) => data.wardrobe_items.find((w) => w.id === id)).filter(Boolean) as typeof data.wardrobe_items;
@@ -133,19 +139,27 @@ function Styled() {
                     </div>
                   )}
                 </div>
-                <p className="mt-2 text-[11px] text-ink/35">{m.result?.engine === 'claude' ? 'Styled by Claude with your wardrobe data' : 'Styled by DVYZE’s outfit engine (add ANTHROPIC_API_KEY for conversational AI)'}</p>
+                {m.result?.club_nudge && (
+                  <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center gap-3 rounded-[16px] border border-white/90 bg-white/60 p-3.5 transition hover:bg-white/90">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-ink text-white"><Users className="h-4 w-4" strokeWidth={1.8} /></span>
+                    <span className="text-[13.5px] leading-snug"><b className="font-semibold">Want real eyes on it?</b> <span className="text-ink/60">Post the fit in The Vision Club and see what the community says.</span></span>
+                  </a>
+                )}
+                {i === msgs.length - 1 && !busy && !!m.result?.quick_replies?.length && (
+                  <div className="mt-3 flex flex-wrap gap-2">{m.result.quick_replies.map((q) => <button key={q} onClick={() => send(q)} className="h-9 rounded-full bg-white/85 px-3.5 text-[13px] font-semibold text-ink shadow-[0_0_0_0.5px_rgba(20,20,30,0.1)] hover:bg-ink hover:text-white">{q}</button>)}</div>
+                )}
               </div>
             </div>
           </div>
         ))}
         {busy && <div className="flex items-center gap-3 text-[13.5px] text-ink/50"><Sparkles className="h-4 w-4 animate-pulse text-ink/40" strokeWidth={1.4} /> Looking through your wardrobe…</div>}
-        <div ref={endRef} />
+        <div ref={endRef} className="scroll-mb-56 lg:scroll-mb-40" />
       </div>
 
-      <div className={cx('sticky bottom-20 z-20 mt-8 lg:bottom-6')}>
-        {!msgs.length && <div className="scroller mb-3 !gap-2">{PROMPTS.map((p) => <button key={p} onClick={() => send(p)} className="h-9 whitespace-nowrap bg-ivory px-3.5 text-[13px] text-ink/65 hover:text-ink">{p}</button>)}</div>}
-        <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-end gap-2 border border-mist bg-white p-2">
-          <textarea rows={1} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }} placeholder="Ask anything, “what goes with my camel coat?”" className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[16px] outline-none placeholder:text-ink/35" aria-label="Message your stylist" />
+      <div className={cx('sticky bottom-[68px] z-20 -mx-3 mt-8 rounded-[24px] bg-[#e7e8ec]/80 p-3 pb-2 backdrop-blur-xl lg:bottom-6')}>
+        {!msgs.length && <div className="scroller mb-3 !gap-2">{PROMPTS.map((p) => <button key={p} onClick={() => send(p)} className="h-9 whitespace-nowrap rounded-full bg-white/70 px-3.5 text-[13px] text-ink/70 shadow-[0_0_0_0.5px_rgba(20,20,30,0.08)] hover:bg-white hover:text-ink">{p}</button>)}</div>}
+        <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-end gap-2 rounded-[20px] border border-white/90 bg-white/85 p-2 shadow-[0_20px_40px_-30px_rgba(20,22,30,0.5)] backdrop-blur-xl">
+          <textarea rows={1} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }} placeholder="Ask your stylist anything" className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[16px] outline-none placeholder:text-ink/35" aria-label="Message your stylist" />
           <Button type="submit" className="!h-10 !w-10 !px-0" disabled={!input.trim() || busy} aria-label="Send"><ArrowUp className="h-5 w-5" /></Button>
         </form>
         <p className="mt-2 text-center text-[11px] text-ink/40">{allowance.isMember ? 'DVYZE Intelligence: unlimited styling' : <>{allowance.left} of {FREE_STYLIST_MESSAGES_PER_DAY} free messages left today · <Link href="/membership" className="link-underline">Unlimited with Intelligence</Link></>}</p>

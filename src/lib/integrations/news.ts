@@ -2,6 +2,7 @@ import 'server-only';
 import type { TrendStory } from '@/lib/types';
 import { TREND_STORIES } from '@/lib/catalogue/trend-stories';
 import { getSignalsCached } from '@/lib/signals/cached';
+import { proxied } from '@/lib/img-proxy';
 import { WATCH_TERMS, classifyKind, matchTerms } from '@/lib/signals/terms';
 import type { HeatStatus } from '@/lib/signals/heat';
 
@@ -49,8 +50,8 @@ export async function getStories(): Promise<{ stories: TrendStory[]; live: boole
       const term = n.terms[0];
       const h = term ? heatOf(term) : undefined;
       out.push({
-        id: `feed-${n.id}`, headline: n.title, summary: n.summary, why_it_matters: n.why,
-        image: n.image, image_credit: n.image ? `Image via ${n.source}` : '',
+        id: `feed-${n.id}`, headline: n.hook || n.title, summary: n.hook && n.hook !== n.title ? `${n.title}. ${n.summary}` : n.summary, why_it_matters: n.why,
+        image: proxied(n.image), image_credit: n.image ? `Image via ${n.source}` : '',
         source_name: n.source, source_url: n.url, published_at: n.published_at,
         trend: term ?? n.lane, trend_stage: h ? STAGE[h.status] : 'established', signal_type: h?.evidence.length ? 'verified' : 'qualitative',
         kind: n.kind, lane: n.lane, live: true,
@@ -67,7 +68,7 @@ export async function getStories(): Promise<{ stories: TrendStory[]; live: boole
         const text = `${a.title} ${a.description ?? ''}`;
         out.push({
           id: `api-${i}`, headline: a.title, summary: a.description ?? '', why_it_matters: '',
-          image: a.image ?? '', image_credit: a.image ? `Image via ${a.source}` : '',
+          image: proxied(a.image), image_credit: a.image ? `Image via ${a.source}` : '',
           source_name: a.source, source_url: a.url, published_at: a.publishedAt, trend: matchTerms(text)[0]?.label ?? 'Menswear news',
           trend_stage: 'established', signal_type: 'qualitative', kind: classifyKind(text), live: true, related_categories: [],
         });
@@ -77,5 +78,6 @@ export async function getStories(): Promise<{ stories: TrendStory[]; live: boole
 
   const curated = TREND_STORIES.map((s) => ({ ...s, lane: s.lane ?? matchTerms(`${s.headline} ${s.trend}`)[0]?.lane ?? (s.kind === 'Runway' ? 'High fashion' as const : 'Smart casual' as const) }));
   const live = out.length > 0;
-  return { stories: [...out.sort((a, b) => (b.published_at ?? '').localeCompare(a.published_at ?? '')), ...curated], live, provider, sources, error };
+  // Live stories arrive already ranked (importance, then freshness); NewsAPI extras go after them.
+  return { stories: [...out, ...curated], live, provider, sources, error };
 }

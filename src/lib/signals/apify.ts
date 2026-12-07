@@ -14,7 +14,16 @@ export const apifyConfigured = () => Boolean(token());
 /** Videos pulled per TikTok search term per day. 22 terms x 20 = ~440 results a day. */
 const TIKTOK_PER_TERM = Number(process.env.APIFY_TIKTOK_PER_TERM ?? 20);
 
+/** What we search TikTok for to find the fits blowing up this week. Edit freely. */
+export const VIRAL_QUERIES = ['mens fit check', 'mens outfit', 'menswear', 'streetwear outfit men', 'old money outfit men', 'mens fashion trend', 'smart casual men', 'mens style'];
+const VIRAL_PER_QUERY = Number(process.env.APIFY_VIRAL_PER_QUERY ?? 25);
+
 export const TASKS = {
+  tiktokViral: {
+    name: 'dvyze-tiktok-viral', actId: 'clockworks~tiktok-scraper',
+    input: () => ({ searchQueries: VIRAL_QUERIES, resultsPerPage: VIRAL_PER_QUERY, videoSearchDateFilter: 'PAST_WEEK', shouldDownloadVideos: false, shouldDownloadCovers: false }),
+    enabled: () => true,
+  },
   tiktokTerms: {
     name: 'dvyze-tiktok-terms', actId: 'clockworks~tiktok-scraper',
     input: () => ({ searchQueries: WATCH_TERMS.map((w) => w.tiktok), resultsPerPage: TIKTOK_PER_TERM, videoSearchDateFilter: 'PAST_WEEK', shouldDownloadVideos: false, shouldDownloadCovers: false }),

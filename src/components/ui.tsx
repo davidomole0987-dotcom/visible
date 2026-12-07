@@ -178,7 +178,7 @@ export function SmartImage({ src, alt, className, fallbackLabel, imgClassName }:
         </div>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img ref={ref} src={src!} alt={alt} loading="lazy" decoding="async" onLoad={() => setState('ok')} onError={() => setState('error')} className={cx('h-full w-full object-cover transition-[opacity,transform] duration-[900ms] ease-out', state === 'ok' ? 'opacity-100' : 'opacity-0', imgClassName)} />
+        <img ref={ref} src={src!} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" onLoad={() => setState('ok')} onError={() => setState('error')} className={cx('h-full w-full object-cover transition-[opacity,transform] duration-[900ms] ease-out', state === 'ok' ? 'opacity-100' : 'opacity-0', imgClassName)} />
       )}
     </div>
   );

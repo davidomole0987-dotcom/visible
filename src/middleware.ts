@@ -5,7 +5,7 @@ import { CLUB_COOKIE, clubToken } from '@/lib/club/token';
 // Waitlist cover. While WAITLIST_MODE is anything but "0", visitors only see the
 // cover at "/". Everything else redirects there, and app APIs are closed.
 // PREVIEW_KEY lets you in: visit /?preview=<key> once and a cookie keeps you in.
-const OPEN_APIS = ['/api/waitlist', '/api/cron/', '/api/stripe/webhook', '/api/breakdown', '/api/club'];
+const OPEN_APIS = ['/api/waitlist', '/api/cron/', '/api/stripe/webhook', '/api/breakdown', '/api/club', '/api/img'];
 // Public pages that stay open while the rest of DVYZE is behind the waitlist.
 const OPEN_PAGES = ['/waitlist', '/privacy', '/unsubscribe', '/wheres-that-from', '/fit', '/club', '/login'];
 

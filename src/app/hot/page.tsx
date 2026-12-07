@@ -1,5 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
+import { StoryImage } from '@/components/story-image';
+import { ViralRow } from '@/components/viral-row';
 import { ArrowDown, ArrowUp, ArrowUpRight, Flame, Minus, Play } from 'lucide-react';
 import type { TrendStory } from '@/lib/types';
 import { useRecommendations, useSignals, useStories, type SignalsPayload } from '@/lib/hooks';
@@ -117,6 +119,8 @@ export default function HotPage() {
         <Segmented value={lane} onChange={setLane} options={LANES.map((l) => ({ value: l, label: l }))} />
       </header>
 
+      <div className="mb-8"><ViralRow /></div>
+
       <div className="grid gap-4 lg:grid-cols-[1.25fr_1fr] lg:items-start">
         <HeatBoard rows={heat} data={data} loading={sLoading} />
         <Figures data={data} lane={lane} />
@@ -130,7 +134,7 @@ export default function HotPage() {
       {loading && !stories.length ? <div className="shimmer mt-5 h-[420px] rounded-[20px]" /> : !lead ? <p className="py-20 text-center text-[17px] text-ink/50">No stories in this filter right now.</p> : (
         <>
           <a href={lead.source_url} target="_blank" rel="noopener noreferrer" className="glass group mt-5 grid gap-6 overflow-hidden p-4 sm:p-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-8">
-            <SmartImage src={lead.image} alt="" className="aspect-[4/3] !rounded-[16px] lg:aspect-[5/4]" imgClassName="group-hover:scale-[1.015]" />
+            <StoryImage story={lead} className="aspect-[4/3] !rounded-[16px] lg:aspect-[5/4]" imgClassName="group-hover:scale-[1.015]" />
             <div className="flex flex-col lg:py-3 lg:pr-3">
               <p className="label">{KIND_LABEL[lead.kind] ?? lead.kind}{lead.lane ? `, ${lead.lane}` : ''}</p>
               <h2 className="mt-3 text-[clamp(1.7rem,2.8vw,2.5rem)] font-bold leading-[1.06] tracking-[-0.035em] group-hover:underline decoration-2 underline-offset-[6px]">{lead.headline}</h2>
@@ -144,7 +148,7 @@ export default function HotPage() {
             {rest.slice(0, 30).map((s) => (
               <article key={s.id} className="glass flex flex-col p-3.5">
                 <a href={s.source_url} target="_blank" rel="noopener noreferrer" className="group block">
-                  <SmartImage src={s.image} alt="" className="aspect-[16/10] !rounded-[14px]" imgClassName="group-hover:scale-[1.02]" />
+                  <StoryImage story={s} className="aspect-[16/10] !rounded-[14px]" imgClassName="group-hover:scale-[1.02]" />
                   <p className="mt-3 px-1 text-[12px] font-semibold text-ink/50">{KIND_LABEL[s.kind] ?? s.kind}{s.lane ? `, ${s.lane}` : ''}</p>
                   <h3 className="mt-1 px-1 text-[17px] font-bold leading-snug tracking-[-0.02em] group-hover:underline decoration-1 underline-offset-4">{s.headline}</h3>
                 </a>

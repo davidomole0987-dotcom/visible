@@ -7,7 +7,7 @@ import { analyseWardrobe } from './wardrobe';
 // purchase ideas are returned separately and labelled as such.
 
 export interface StyledOutfit { name: string; item_ids: string[]; why: string }
-export interface StylistReply { reply: string; outfits: StyledOutfit[]; suggestions: { category: string; idea: string }[]; engine: 'claude' | 'form-rules' }
+export interface StylistReply { reply: string; outfits: StyledOutfit[]; suggestions: { category: string; idea: string }[]; quick_replies?: string[]; club_nudge?: boolean; engine: 'claude' | 'form-rules' }
 export interface StylistContext { wardrobe: WardrobeItem[]; style: StylePreferences; weather?: { temp: number; summary: string } | null; budgetRemaining?: number }
 
 type Slot = 'top' | 'layer' | 'bottom' | 'outer' | 'shoes' | 'acc';
@@ -90,13 +90,77 @@ function findMentioned(text: string, items: WardrobeItem[]) {
     .sort((a, b) => b.hits - a.hits)[0]?.i;
 }
 
+
+// ─── "What goes with X?" know-how for when the AI isn't connected ──────────────
+interface Pairing { match: RegExp; name: string; category: Category; ask: string; quick: string[]; smart: string; casual: string; colour: string }
+const PAIRINGS: Pairing[] = [
+  { match: /trench/, name: 'trench coat', category: 'Coats', ask: 'What colour is it, and are you going smarter or more casual?', quick: ['It’s black', 'It’s beige', 'Loafer vibe', 'More casual'],
+    smart: 'Smarter, go fine knit or a crisp shirt, tailored trousers and loafers. Belt it or leave it open and let it hang.',
+    casual: 'Casual, a hoodie or tee underneath, straight or wide jeans and clean trainers. Throwing a trench over streetwear is a cheat code.',
+    colour: 'If it’s black, an all-black fit goes hard. If it’s beige or stone, play it off navy, cream or chocolate brown.' },
+  { match: /overcoat|top ?coat|wool coat/, name: 'overcoat', category: 'Coats', ask: 'What colour is the coat, and where are you wearing it?', quick: ['It’s camel', 'It’s navy', 'It’s black', 'Night out'],
+    smart: 'Smart, roll neck or funnel neck, pleated trousers, loafers or Chelsea boots.', casual: 'Casual, hoodie, relaxed jeans and chunky trainers. The coat does the heavy lifting.',
+    colour: 'Camel loves navy, cream and brown. Navy and black work with almost anything.' },
+  { match: /pea ?coat/, name: 'peacoat', category: 'Coats', ask: 'Navy or black, and how dressed up?', quick: ['Navy', 'Black', 'Smart', 'Casual'],
+    smart: 'Smart, cable knit, grey wool trousers and loafers.', casual: 'Casual, Breton or plain tee, straight raw denim and boots or retro runners.',
+    colour: 'Navy with cream, grey and brown is timeless.' },
+  { match: /leather jacket/, name: 'leather jacket', category: 'Jackets', ask: 'What style is it, biker, bomber or more of a blazer cut?', quick: ['Biker', 'Bomber', 'Blazer cut', 'Night out'],
+    smart: 'Smarter, fine knit or polo, tailored trousers, loafers. Leather over tailoring looks expensive.', casual: 'Casual, white tee, straight black or washed jeans, boots or clean trainers.',
+    colour: 'Black leather keeps it sharp. Brown leather pairs with denim, cream and olive.' },
+  { match: /suede/, name: 'suede jacket', category: 'Jackets', ask: 'What colour is the suede?', quick: ['Brown', 'Tan', 'Black', 'Smart casual'],
+    smart: 'Smart casual, knit polo or roll neck, cream or grey trousers, loafers.', casual: 'Casual, tee and straight denim, keep shoes clean.',
+    colour: 'Brown and tan suede love cream, navy, light denim and olive.' },
+  { match: /bomber/, name: 'bomber', category: 'Jackets', ask: 'What colour, and is it more street or smart?', quick: ['Black', 'Olive', 'Suede', 'Smart'],
+    smart: 'Smarter, fine knit and wool trousers with loafers.', casual: 'Street, hoodie or tee, cargos or wide jeans, chunky trainers.', colour: 'Black and olive bombers work with nearly everything.' },
+  { match: /loafer/, name: 'loafers', category: 'Shoes & boots', ask: 'What colour are they, and smart or relaxed?', quick: ['Black', 'Burgundy', 'Brown suede', 'Relaxed'],
+    smart: 'Smart, tailored or pleated trousers with a little break, knit or shirt on top.', casual: 'Relaxed, wide or straight jeans with white socks, a knit or rugby shirt.',
+    colour: 'Burgundy and brown loafers pop with cream, grey and navy. Black keeps it sharp.' },
+  { match: /flare|bootcut/, name: 'flared jeans', category: 'Jeans', ask: 'What wash, and what shoes are you thinking?', quick: ['Dark wash', 'Light wash', 'Loafers', 'Boots'],
+    smart: 'Smarter, tucked knit or shirt, leather jacket, pointed boots or loafers.', casual: 'Casual, fitted tee, cropped jacket, boots so the flare sits right.', colour: 'Dark indigo is the easiest. Light washes want earthy tones up top.' },
+  { match: /pleated trouser|pleated pant|trouser/, name: 'trousers', category: 'Trousers', ask: 'What colour, and what are they for?', quick: ['Black', 'Grey', 'Cream', 'Night out'],
+    smart: 'Smart, knit or open-collar shirt, loafers.', casual: 'Casual, oversized tee or hoodie, clean trainers, a chore or bomber jacket.', colour: 'Grey and black go with everything; cream wants brown, navy or black.' },
+  { match: /henley/, name: 'henley', category: 'T-shirts', ask: 'What colour, and what are you layering over it?', quick: ['White', 'Grey', 'Black', 'Under a coat'],
+    smart: 'Smarter, under an overcoat with tailored trousers and boots.', casual: 'Casual, straight jeans and boots or retro runners, chore jacket on top.', colour: 'Neutral henleys work with denim and earth tones.' },
+];
+
+const art = (name: string) => (/s$/.test(name) ? name : `a ${name}`);
+
+function pairingReply(text: string, items: WardrobeItem[], ctx: StylistContext): StylistReply | null {
+  if (!/(go(es)? with|wear with|pair|style (my|a|an|this)|match with|what.*with (my|a|an))/.test(text)) return null;
+  const p = PAIRINGS.find((x) => x.match.test(text));
+  if (!p) return null;
+  const owned = findMentioned(text, items);
+  const smart = /loafer|smart|dinner|date|work|office/.test(text);
+  const casual = /casual|street|chill|weekend|trainers?/.test(text);
+  const temp = ctx.weather?.temp ?? 10;
+  const intent = smart ? { tags: ['Smart casual', 'Date'], formality: 2.5, label: 'smart' } : { tags: ['Everyday', 'Weekend'], formality: 1.2, label: 'casual' };
+  const look = buildOutfit(items, { tags: intent.tags, formality: intent.formality, temp, anchor: owned ?? undefined });
+  const outfits: StyledOutfit[] = look.length >= 3 ? [{ name: owned ? `Your ${p.name}, styled` : `What I’d pull from your wardrobe`, item_ids: look.map((i) => i.id), why: explain(look, intent.label, temp) }] : [];
+  const lines = [
+    `Love ${art(p.name)}. ${p.colour}`,
+    smart ? p.smart : casual ? p.casual : `${p.smart} ${p.casual}`,
+    outfits.length ? (owned ? 'Here’s how I’d wear yours from what you’ve got.' : `You haven’t saved ${art(p.name)} yet, but here’s what I’d pull from your wardrobe to go with ${/s$/.test(p.name) ? 'them' : 'one'}.`) : 'Add a few more pieces and I’ll build the full fit around it.',
+    p.ask,
+  ];
+  return {
+    reply: lines.join(' '),
+    outfits,
+    suggestions: owned ? [] : [{ category: p.category, idea: `${art(p.name).replace(/^a /, 'A ')} that fits the vibe above` }],
+    quick_replies: p.quick,
+    club_nudge: true,
+    engine: 'form-rules',
+  };
+}
+
 export function localStylist(message: string, ctx: StylistContext): StylistReply {
   const text = message.toLowerCase();
   const temp = ctx.weather?.temp ?? 10;
   const items = ctx.wardrobe;
   const report = analyseWardrobe(items);
 
-  if (!items.length) return { reply: 'Your wardrobe is empty, so I can’t build outfits yet. Add a few pieces in My Wardrobe. Even five or six core items are enough to start.', outfits: [], suggestions: [], engine: 'form-rules' };
+  const paired = pairingReply(text, items, ctx);
+  if (paired) return paired;
+  if (!items.length) return { reply: 'Your wardrobe’s empty right now, so I can’t build full fits yet. Add five or six go-to pieces in My Wardrobe and I’ll get to work.', outfits: [], suggestions: [], engine: 'form-rules' };
 
   if (/missing|gap|need to buy|what should i buy/.test(text)) {
     const miss = report.missing.slice(0, 4);
@@ -136,13 +200,13 @@ export function localStylist(message: string, ctx: StylistContext): StylistReply
 
   const suggestions: StylistReply['suggestions'] = [];
   let reply = anchor
-    ? `Built around your ${anchor.name.toLowerCase()}. `
-    : intent.key === 'today' ? `For today${ctx.weather ? ` (${Math.round(temp)}°C and ${ctx.weather.summary.toLowerCase()})` : ''}: ` : `For a ${intent.label}: `;
-  reply += outfits.length ? 'everything below is already in your wardrobe.' : 'I couldn’t make a complete outfit from what’s saved.';
+    ? `Right, built around your ${anchor.name.toLowerCase()}. `
+    : intent.key === 'today' ? `For today${ctx.weather ? ` (${Math.round(temp)}°C and ${ctx.weather.summary.toLowerCase()})` : ''}, here’s what I’d throw on. ` : `For a ${intent.label}, here’s the move. `;
+  reply += outfits.length ? 'All from your wardrobe. Want it smarter or more relaxed?' : 'I couldn’t make a full fit from what’s saved yet. Add a couple more pieces and I’ll sort you out.';
   if (intent.key === 'wedding' && !items.some((i) => i.category === 'Suits & formalwear')) {
     reply += ' You don’t have a suit saved, so this is the smartest combination available. For a formal wedding a navy or charcoal suit would be worth considering.';
     suggestions.push({ category: 'Suits & formalwear', idea: 'Navy or charcoal two-piece suit, the one formal piece missing' });
   }
   if (temp < 6 && !items.some((i) => i.category === 'Coats')) suggestions.push({ category: 'Coats', idea: 'A wool overcoat, it’s cold and you have no coat saved' });
-  return { reply, outfits, suggestions, engine: 'form-rules' };
+  return { reply, outfits, suggestions, quick_replies: outfits.length ? ['Smarter', 'More relaxed', 'Another option'] : [], club_nudge: intent.key === 'wedding' || intent.key === 'date', engine: 'form-rules' };
 }

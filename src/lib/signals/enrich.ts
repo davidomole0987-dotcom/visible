@@ -21,27 +21,41 @@ const parseJson = <T,>(text: string, fallback: T): T => {
   } catch { return fallback; }
 };
 
-const explainBatch = unstable_cache(async (batch: { id: string; title: string; summary: string; source: string }[]) => {
+export interface StoryTake { why: string; score: number; hook: string }
+
+const explainBatch = unstable_cache(async (batch: { id: string; title: string; summary: string; source: string }[]): Promise<Record<string, StoryTake>> => {
   const client = new Anthropic({ apiKey: key() });
   const res = await client.messages.create({
-    model: FAST(), max_tokens: 1500,
-    system: `You write the "What it means for you" line in DVYZE, a fashion app for style-conscious UK men who mix streetwear, smart casual and some high fashion. ${RULES}`,
-    messages: [{ role: 'user', content: `For each story, write one sentence (max 28 words) on what it means for the reader's wardrobe or shopping, based only on the headline and summary. If it has no practical meaning for him, return an empty string.\nReturn JSON: [{"id": "...", "why": "..."}]\n\n${JSON.stringify(batch)}` }],
+    model: FAST(), max_tokens: 3000,
+    system: `You are the news editor of DVYZE, a fashion app for style-conscious young UK men who mix streetwear, smart casual and some high fashion. Your readers live on TikTok and know their stuff. ${RULES}`,
+    messages: [{ role: 'user', content: `For each story, based only on its title and summary:
+1. "score" 1 to 5: how much would our reader care? 5 = a drop, collab, creative director move, viral moment or cultural flashpoint people will be talking about. 3 = useful but niche. 1 = generic listicle, sales roundup, sponsored filler, womenswear-only or beauty.
+2. "hook": the headline rewritten the way you'd tell a mate, max 12 words, still accurate. No clickbait that the story doesn't back up.
+3. "why": one sentence (max 28 words) on what it means for his wardrobe or shopping. Empty string if nothing practical.
+Return JSON: [{"id": "...", "score": 3, "hook": "...", "why": "..."}]
+
+${JSON.stringify(batch)}` }],
   });
   const text = res.content.map((c) => (c.type === 'text' ? c.text : '')).join('');
-  return Object.fromEntries(parseJson<{ id: string; why: string }[]>(text, []).map((r) => [r.id, String(r.why ?? '').replace(/—/g, ',')]));
-}, ['dvyze-news-why-v1'], { revalidate: 60 * 60 * 24 * 7 });
+  const clean = (v: unknown) => String(v ?? '').replace(/\u2014/g, ',').trim();
+  return Object.fromEntries(parseJson<{ id: string; why: string; score: number; hook: string }[]>(text, []).map((r) => [r.id, { why: clean(r.why), hook: clean(r.hook), score: Math.max(1, Math.min(5, Number(r.score) || 3)) }]));
+}, ['dvyze-news-take-v2'], { revalidate: 60 * 60 * 24 * 7 });
 
-/** Adds a one-line "what it means for you" to the newest stories. */
-export async function explainNews(items: FeedItem[], max = 18): Promise<Record<string, string>> {
+/** Rates, re-headlines and explains the newest stories. */
+export async function explainNews(items: FeedItem[], max = 40): Promise<Record<string, StoryTake>> {
   if (!key() || !items.length) return {};
-  const batch = items.slice(0, max).map((i) => ({ id: i.url, title: i.title, summary: i.summary, source: i.source }));
-  try { return await explainBatch(batch); } catch { return {}; }
+  const out: Record<string, StoryTake> = {};
+  const list = items.slice(0, max).map((i) => ({ id: i.url, title: i.title, summary: i.summary.slice(0, 280), source: i.source }));
+  // Batches of 20 keep each call quick and each cached result small.
+  for (let k = 0; k < list.length; k += 20) {
+    try { Object.assign(out, await explainBatch(list.slice(k, k + 20))); } catch { /* skip this batch */ }
+  }
+  return out;
 }
 
 export interface OutfitRead { look: string; terms: string[] }
 
-const describeOne = unstable_cache(async (id: string, image: string, caption: string): Promise<OutfitRead | null> => {
+export const describeOne = unstable_cache(async (id: string, image: string, caption: string): Promise<OutfitRead | null> => {
   const img = await fetch(image, { signal: AbortSignal.timeout(12000) });
   if (!img.ok) return null;
   const type = (img.headers.get('content-type') ?? 'image/jpeg').split(';')[0];

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { StoryImage } from '@/components/story-image';
 import { useMemo } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useData, useItemImages, useProfile } from '@/lib/data/store';
@@ -52,7 +53,7 @@ export default function BriefingPage() {
         <div className="grid gap-4 md:grid-cols-3">
           {stories.slice(0, 3).map((s, i) => (
             <a key={s.id} href={s.source_url} target="_blank" rel="noopener noreferrer" className={`glass hover-lift reveal reveal-${i + 1} group block p-3`}>
-              <SmartImage src={s.image} alt="" className="aspect-[16/10]" />
+              <StoryImage story={s} className="aspect-[16/10]" />
               <div className="p-3">
                 <p className="label">{s.kind} · {s.trend_stage}</p>
                 <h3 className="mt-2 line-clamp-2 text-[16px] font-semibold leading-snug">{s.headline}</h3>

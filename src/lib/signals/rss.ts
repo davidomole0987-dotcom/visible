@@ -1,4 +1,5 @@
 import 'server-only';
+import { unstable_cache } from 'next/cache';
 import { XMLParser } from 'fast-xml-parser';
 import { FEEDS, type FeedSource, type Lane } from './sources';
 import { classifyKind, isRelevant, matchTerms, type Kind } from './terms';
@@ -102,4 +103,25 @@ export async function readAllFeeds(): Promise<{ items: FeedItem[]; status: FeedS
   });
   items.sort((a, b) => (b.published_at ?? '').localeCompare(a.published_at ?? ''));
   return { items, status };
+}
+
+// Many feeds send no picture. The article page almost always has one (og:image), so we read it once and cache it.
+const ogImage = unstable_cache(async (url: string): Promise<string> => {
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; DVYZE/1.0)', Accept: 'text/html' }, signal: AbortSignal.timeout(5000), cache: 'no-store' });
+    if (!r.ok || !r.body) return '';
+    const reader = r.body.getReader();
+    let html = '';
+    while (html.length < 250_000) { const { done, value } = await reader.read(); if (done) break; html += new TextDecoder().decode(value); if (/<\/head>/i.test(html)) break; }
+    reader.cancel().catch(() => {});
+    const m = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image)["'][^>]*content=["']([^"']+)["']/i) || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image|twitter:image)["']/i);
+    return m ? new URL(m[1].replace(/&amp;/g, '&'), url).toString() : '';
+  } catch { return ''; }
+}, ['dvyze-og-image-v1'], { revalidate: 60 * 60 * 24 * 30 });
+
+export async function fillCoverImages(items: FeedItem[], max = 40): Promise<FeedItem[]> {
+  const missing = items.slice(0, max).filter((i) => !i.image);
+  const found = await Promise.all(missing.map((i) => ogImage(i.url)));
+  const map = new Map(missing.map((i, k) => [i.url, found[k]]));
+  return items.map((i) => (i.image ? i : { ...i, image: map.get(i.url) ?? '' }));
 }
