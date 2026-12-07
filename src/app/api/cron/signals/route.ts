@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { startDailyRuns, apifyConfigured } from '@/lib/signals/apify';
+import { isAdmin } from '@/lib/breakdown/engine';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -7,8 +8,11 @@ export const maxDuration = 60;
 // Daily (vercel.json). Starts today's TikTok and style-figure runs on Apify.
 // Results are read by /api/signals once the runs finish, usually within minutes.
 export async function GET(req: Request) {
-  if (!process.env.CRON_SECRET || req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) return NextResponse.json({ error: 'unauthorised' }, { status: 401 });
-  if (!apifyConfigured()) return NextResponse.json({ error: 'APIFY_TOKEN not set' }, { status: 501 });
+  // The daily cron sends the secret; the founder can also open this URL in a browser with the preview cookie.
+  const cron = !!process.env.CRON_SECRET && req.headers.get('authorization') === `Bearer ${process.env.CRON_SECRET}`;
+  if (!cron && !isAdmin(req.headers.get('cookie'))) return NextResponse.json({ error: 'unauthorised' }, { status: 401 });
+  if (!apifyConfigured()) return NextResponse.json({ error: 'APIFY_TOKEN not set (add it in Vercel, then redeploy)' }, { status: 501 });
+  if (!process.env.CRON_SECRET) console.warn('CRON_SECRET not set, the 6am job will not run');
   try {
     return NextResponse.json({ ok: true, runs: await startDailyRuns() });
   } catch (e) {
