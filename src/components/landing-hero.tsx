@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { foundingLine, useFounding, usePlusLinks } from '@/components/plus-offer';
+import { usePlusLinks } from '@/components/plus-offer';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
@@ -83,13 +83,14 @@ export function LandingNav() {
 }
 
 function HeroCTAs() {
-  const founding = useFounding();
   const { plus } = usePlusLinks();
   return (
     <div>
-      <Link href={plus} className="flex h-[58px] w-full items-center justify-center gap-2 rounded-[18px] bg-ink px-6 text-[16px] font-semibold text-white shadow-[0_24px_50px_-24px_rgba(20,22,30,0.8)] transition hover:bg-ink/85">Get DVYZE Plus · £3.99/mo <ArrowRight className="h-4 w-4" strokeWidth={2} /></Link>
-      <Link href="/wheres-that-from" className="mt-3 flex h-[52px] w-full items-center justify-center rounded-[18px] border border-white/90 bg-white/70 px-6 text-[15px] font-semibold text-ink backdrop-blur hover:bg-white">Try it free</Link>
-      <p className="mt-3 text-[13px] font-semibold text-ink/65">{founding?.open === false ? 'Founding spots have gone. Plus is £5.99 a month.' : foundingLine(founding)?.replace('Founding price: first 500 members only', 'First 500 members lock in £3.99 for life')}</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <Link href={plus} className="flex h-[58px] items-center justify-center gap-2 rounded-[18px] bg-ink px-7 text-[16px] font-semibold text-white shadow-[0_24px_50px_-24px_rgba(20,22,30,0.8)] transition hover:bg-ink/85">Get DVYZE Plus · £4.99/mo <ArrowRight className="h-4 w-4" strokeWidth={2} /></Link>
+        <Link href="/wheres-that-from" className="flex h-[58px] items-center justify-center rounded-[18px] border border-white/90 bg-white/70 px-7 text-[16px] font-semibold text-ink backdrop-blur hover:bg-white">Try it free</Link>
+      </div>
+      <p className="mt-3 text-[13px] font-medium text-ink/60">7 days free when you sign up. No card needed.</p>
     </div>
   );
 }
@@ -297,16 +298,16 @@ export function LandingHero() {
       <LandingNav />
 
       <div className="relative z-20 mx-auto max-w-[1320px] px-6 pt-6 text-center sm:px-10 sm:pt-10">
-        <p className="hero-enter hero-up text-[13px] font-semibold uppercase tracking-[0.26em] text-ink/85 sm:text-[15px]" style={{ animationDelay: '120ms' }}>Your fashion dashboard</p>
-        <h1 className="hero-enter hero-up mx-auto mt-6 max-w-[760px] text-[clamp(2.5rem,4.4vw,4rem)] font-bold leading-[1.02] tracking-[-0.045em]" style={{ animationDelay: '220ms' }}>
-          <span className="block">Find a fit.</span>
-          <span className="block text-[#4D4E54]">Plan a fit.</span>
-          <span className="block text-[#4D4E54]">Style a fit.</span>
+        <p className="hero-enter hero-up text-[13px] font-semibold uppercase tracking-[0.26em] text-ink/85 sm:text-[15px]" style={{ animationDelay: '120ms' }}>Find a fit · Plan a fit · Style a fit</p>
+        <h1 className="hero-enter hero-up mx-auto mt-6 max-w-[720px] text-[clamp(2.3rem,3.15vw,2.95rem)] font-bold leading-[1.06] tracking-[-0.04em]" style={{ animationDelay: '220ms' }}>
+          <span className="block sm:whitespace-nowrap">Your personal fashion dashboard.</span>
+          <span className="block text-[#4D4E54]">Find, plan and style every fit.</span>
+          <span className="block text-[#4D4E54]">Trends and shopping, figured out.</span>
         </h1>
-        <p className="hero-enter hero-up mx-auto mt-7 max-w-[620px] text-[17px] leading-[1.55] text-ink/80 sm:text-[19px]" style={{ animationDelay: '340ms' }}>
-          DVYZE is your fashion pal. Drop any fit to find every piece, plan what you’re wearing for what’s coming up, and style what you already own.
+        <p className="hero-enter hero-up mx-auto mt-7 max-w-[640px] text-[17px] leading-[1.55] text-ink/80 sm:text-[19px]" style={{ animationDelay: '340ms' }}>
+          Drop any fit to find every piece, plan what you’re wearing for what’s coming up and style what you already own. Plus what’s trending and what’s actually worth buying.
         </p>
-        <div className="hero-enter hero-scale mx-auto mt-9 max-w-[440px]" style={{ animationDelay: '460ms' }}><HeroCTAs /></div>
+        <div className="hero-enter hero-scale mx-auto mt-9 max-w-[560px]" style={{ animationDelay: '460ms' }}><HeroCTAs /></div>
       </div>
 
       {/* Floating cards - desktop */}

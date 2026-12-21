@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { getStripe, PRICE_IDS } from '@/lib/stripe';
 import { getServerSupabase, getAdminSupabase } from '@/lib/supabase/server';
 import { SITE_URL, type PlanKey } from '@/lib/config';
-import { foundingLeft } from '@/lib/membership';
 
 export const runtime = 'nodejs';
 
@@ -16,8 +15,6 @@ export async function POST(req: Request) {
   const { data } = (await sb?.auth.getUser()) ?? { data: { user: null } };
   const user = data.user;
   if (!user) return NextResponse.json({ error: 'Sign in to subscribe.' }, { status: 401 });
-
-  if (plan === 'founding' && (await foundingLeft()) <= 0) return NextResponse.json({ error: 'All 500 founding spots have gone. Plus is still available monthly or yearly.', soldOut: true }, { status: 409 });
 
   const admin = getAdminSupabase();
   const { data: sub } = (await admin?.from('subscriptions').select('stripe_customer_id,status,plan,stripe_subscription_id').eq('user_id', user.id).maybeSingle()) ?? { data: null };

@@ -6,4 +6,4 @@ export function getStripe() {
   if (!key) return null;
   return new Stripe(key);
 }
-export const PRICE_IDS = { founding: process.env.STRIPE_PRICE_FOUNDING, monthly: process.env.STRIPE_PRICE_MONTHLY, annual: process.env.STRIPE_PRICE_ANNUAL };
+export const PRICE_IDS = { monthly: process.env.STRIPE_PRICE_MONTHLY, annual: process.env.STRIPE_PRICE_ANNUAL };

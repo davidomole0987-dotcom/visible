@@ -1,6 +1,6 @@
 import 'server-only';
 import { getAdminSupabase, getServerSupabase } from '@/lib/supabase/server';
-import { FOUNDING_LIMIT, TRIAL_DAYS } from '@/lib/config';
+import { TRIAL_DAYS } from '@/lib/config';
 
 export interface Viewer { userId: string | null; email: string | null; member: boolean; plan: string | null }
 
@@ -29,11 +29,3 @@ export async function ensureTrial(userId: string) {
   return data ?? row;
 }
 
-/** How many founding spots are taken. */
-export async function foundingTaken(): Promise<number> {
-  const admin = getAdminSupabase();
-  if (!admin) return 0;
-  const { count } = await admin.from('subscriptions').select('user_id', { count: 'exact', head: true }).eq('plan', 'founding').in('status', ['active', 'past_due']);
-  return count ?? 0;
-}
-export const foundingLeft = async () => Math.max(0, FOUNDING_LIMIT - (await foundingTaken()));

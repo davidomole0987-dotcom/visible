@@ -1,19 +1,17 @@
 import 'server-only';
 import { getAdminSupabase } from '@/lib/supabase/server';
 import { ipHash } from '@/lib/breakdown/engine';
-import { FOUNDING_LIMIT, PLANS, SITE_URL } from '@/lib/config';
-import { foundingLeft } from '@/lib/membership';
+import { PLANS, SITE_URL } from '@/lib/config';
 
-// The day before someone's free week ends: "Your week with DVYZE" + keep it all at the founding price.
+// The day before someone's free week ends: "Your week with DVYZE" + keep it all with Plus.
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
-interface Week { name: string | null; wardrobe: number; breakdowns: number; events: number; saved: number; left: number }
+interface Week { name: string | null; wardrobe: number; breakdowns: number; events: number; saved: number }
 
 export function recapEmail(w: Week, site = SITE_URL) {
   const font = `-apple-system, BlinkMacSystemFont, 'Inter Tight', 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif`;
-  const open = w.left > 0;
-  const price = open ? PLANS.founding.price : PLANS.monthly.price;
-  const link = `${site}/membership?plan=${open ? 'founding' : 'monthly'}&go=1`;
+  const price = PLANS.monthly.price;
+  const link = `${site}/membership?plan=monthly&go=1`;
   const stats: [string, string][] = [
     [String(w.wardrobe), w.wardrobe === 1 ? 'piece in your wardrobe' : 'pieces in your wardrobe'],
     [String(w.breakdowns), w.breakdowns === 1 ? 'fit broken down' : 'fits broken down'],
@@ -34,7 +32,7 @@ export function recapEmail(w: Week, site = SITE_URL) {
     ${stats.map(([n, l]) => `<tr><td style="padding:10px 0;border-bottom:1px solid #EEEEF0;font-family:${font}"><span style="font-size:28px;font-weight:800;letter-spacing:-1px;color:#1C1C1A">${n}</span><span style="font-size:15px;color:#5A5B61">&nbsp; ${l}</span></td></tr>`).join('')}
   </table></td></tr>
   <tr><td style="padding:30px 40px 0;font-family:${font};color:#1C1C1A">
-    <p style="margin:0;font-size:16px;line-height:1.6;color:#4A4B50">Keep it all: unlimited breakdowns, Fashion AI, planning and instant price alerts.${open ? ` The first ${FOUNDING_LIMIT} members lock in £${price} a month for life, and there are <b>${w.left} spots left</b>.` : ''}</p>
+    <p style="margin:0;font-size:16px;line-height:1.6;color:#4A4B50">Keep it all: unlimited breakdowns, Fashion AI, planning and instant price alerts, for £${price} a month.</p>
     <a href="${link}" style="display:inline-block;margin-top:22px;padding:15px 26px;border-radius:14px;background:#1C1C1A;color:#FFFFFF;font-size:15px;font-weight:700;text-decoration:none">Keep DVYZE Plus for £${price} a month &rarr;</a>
     <p style="margin:16px 0 0;font-size:13.5px;line-height:1.55;color:#7C7D82">If you don’t, nothing is charged. Your wardrobe stays, with one breakdown a week.</p>
   </td></tr>
@@ -42,8 +40,8 @@ export function recapEmail(w: Week, site = SITE_URL) {
 </table>
 <p style="font-family:${font};font-size:12px;color:#7C7D82;text-align:center;padding:20px">You’re getting this because your DVYZE free trial is ending. <a href="${site}/terms" style="color:#4A4B50">Terms</a> · <a href="${site}/privacy" style="color:#4A4B50">Privacy</a></p>
 </td></tr></table></body></html>`;
-  const text = [`${hi} week with DVYZE.`, 'Your free week ends tomorrow. Here’s what you built:', ...stats.map(([n, l]) => `${n} ${l}`), '', `Keep DVYZE Plus for £${price} a month${open ? ` (founding price for life, ${w.left} spots left)` : ''}: ${link}`, 'If you don’t, nothing is charged. Your wardrobe stays, with one breakdown a week.', '', 'Dee, Founder, DVYZE'].join('\n');
-  return { subject: open ? `Your free week ends tomorrow (${w.left} founding spots left)` : 'Your free week ends tomorrow', html, text };
+  const text = [`${hi} week with DVYZE.`, 'Your free week ends tomorrow. Here’s what you built:', ...stats.map(([n, l]) => `${n} ${l}`), '', `Keep DVYZE Plus for £${price} a month: ${link}`, 'If you don’t, nothing is charged. Your wardrobe stays, with one breakdown a week.', '', 'Dee, Founder, DVYZE'].join('\n');
+  return { subject: 'Your free week with DVYZE ends tomorrow', html, text };
 }
 
 /** Finds trials ending in the next 36 hours and sends each one recap, once. */
@@ -55,7 +53,6 @@ export async function sendTrialRecaps(): Promise<{ sent: number; skipped: number
   const { data: ending } = await db.from('subscriptions').select('user_id,current_period_end').eq('plan', 'trial').eq('status', 'trialing')
     .gt('current_period_end', new Date(now).toISOString()).lt('current_period_end', new Date(now + 36 * 36e5).toISOString());
   let sent = 0, skipped = 0;
-  const left = await foundingLeft().catch(() => FOUNDING_LIMIT);
   for (const t of ending ?? []) {
     const uid = t.user_id as string;
     const { count: already } = await db.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('kind', 'trial_recap');
@@ -70,14 +67,14 @@ export async function sendTrialRecaps(): Promise<{ sent: number; skipped: number
       db.from('profiles').select('display_name').eq('id', uid).maybeSingle(),
       db.from('breakdown_log').select('ip_hash', { count: 'exact', head: true }).eq('ip_hash', ipHash(`user:${uid}`)).gte('created_at', since),
     ]);
-    const m = recapEmail({ name: (profile.data?.display_name as string | null) ?? null, wardrobe, breakdowns: logs.count ?? 0, events, saved, left });
+    const m = recapEmail({ name: (profile.data?.display_name as string | null) ?? null, wardrobe, breakdowns: logs.count ?? 0, events, saved });
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from, to: [email], subject: m.subject, html: m.html, text: m.text, reply_to: process.env.EMAIL_REPLY_TO || undefined }),
       signal: AbortSignal.timeout(10000),
     }).catch(() => null);
     if (!r?.ok) { skipped++; continue; }
-    await db.from('notifications').insert({ user_id: uid, kind: 'trial_recap', title: 'Your free week ends tomorrow', body: 'Keep everything at the founding price.', link: '/membership?plan=founding&go=1', read: false });
+    await db.from('notifications').insert({ user_id: uid, kind: 'trial_recap', title: 'Your free week ends tomorrow', body: 'Get Plus to keep everything.', link: '/membership?plan=monthly&go=1', read: false });
     sent++;
   }
   return { sent, skipped };

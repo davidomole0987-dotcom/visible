@@ -226,7 +226,7 @@ export function LandingFeatures() {
       <div className="mt-24 space-y-36">
         {RANKED.map((f, i) => (
           <div key={f.kicker} id={`feature-${i + 1}`} className="grid scroll-mt-32 items-center gap-12 lg:grid-cols-2 lg:gap-20">
-            <Reveal className={cx(i % 2 && 'lg:order-2')}>
+            <Reveal from={i % 2 ? 'right' : 'left'} className={cx(i % 2 && 'lg:order-2')}>
               <div className="flex items-center gap-3">
                 <span className="text-[13px] font-bold tabular-nums text-ink/30">0{i + 1}</span>
                 <span className="h-px w-8 bg-ink/20" />
@@ -240,7 +240,7 @@ export function LandingFeatures() {
                 ))}
               </ul>
             </Reveal>
-            <Reveal delay={140} className={cx('relative', i % 2 && 'lg:order-1')}>
+            <Reveal from={i % 2 ? 'left' : 'right'} delay={140} className={cx('relative', i % 2 && 'lg:order-1')}>
               <div className="pointer-events-none absolute -inset-10 -z-10 rounded-[60px] bg-[radial-gradient(closest-side,rgba(255,255,255,0.9),rgba(255,255,255,0))]" />
               <div className="hero-float" style={{ animationDelay: `${i * 700}ms` }}>{f.panel}</div>
             </Reveal>
@@ -250,7 +250,7 @@ export function LandingFeatures() {
 
       <div className="mt-36 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {MORE.map((m, i) => (
-          <Reveal key={m.title} delay={i * 80} className="glass hover-lift p-6">
+          <Reveal key={m.title} from="scale" delay={i * 90} className="glass hover-lift p-6">
             <m.icon className="h-5 w-5" strokeWidth={1.5} />
             <h4 className="mt-6 text-[17px] font-bold tracking-[-0.02em]">{m.title}</h4>
             <p className="mt-2 text-[14px] leading-relaxed text-ink/60">{m.body}</p>

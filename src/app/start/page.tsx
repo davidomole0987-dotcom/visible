@@ -169,7 +169,7 @@ function Start() {
               <p className="mt-4 text-[15px] text-ink/65">Your 7 days of DVYZE Plus have started: unlimited breakdowns, Fashion AI and planning. No card needed.</p>
               <Button size="lg" className="mt-7 w-full" onClick={() => router.replace(next)}>See my dashboard <ArrowRight className="h-4 w-4" /></Button>
               <div className="mt-8 border-t border-ink/[0.07] pt-6 text-left">
-                <p className="mb-3 text-center text-[14px] font-semibold">Already sold? Lock in the founding price now.</p>
+                <p className="mb-3 text-center text-[14px] font-semibold">Already sold? Get Plus now and keep everything.</p>
                 <PlusOffer variant="inline" need="plus" />
               </div>
             </div>

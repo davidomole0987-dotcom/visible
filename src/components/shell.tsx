@@ -114,7 +114,7 @@ export function Shell({ children }: { children: ReactNode }) {
             ) : (
               <Link href="/membership" className="mt-3 block rounded-[16px] border border-white/85 bg-white/60 p-3.5 text-[12.5px] leading-snug transition hover:bg-white/85">
                 <span className="flex items-center gap-1.5 font-semibold"><Crown className="h-3.5 w-3.5" strokeWidth={1.7} />{isMember ? 'Plus member' : 'DVYZE Plus'}</span>
-                <span className="mt-1 block text-ink/50">{isMember ? 'Manage membership' : 'Founding price £3.99/mo'}</span>
+                <span className="mt-1 block text-ink/50">{isMember ? 'Manage membership' : '7 days free, then £4.99/mo'}</span>
               </Link>
             )}
             {!collapsed && <Link href="/" className="mt-3 block px-3 text-[12px] text-ink/40 hover:text-ink">About DVYZE</Link>}
@@ -187,7 +187,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 </Link>
               ))}
             </div>
-            <Link href="/membership" className="my-5 flex items-center justify-between text-[13px]"><span className="flex items-center gap-2"><Crown className="h-4 w-4" strokeWidth={1.4} /> {isMember ? 'DVYZE Plus member' : 'DVYZE Plus'}</span><span className="text-ink/45">{isMember ? 'Manage' : '£3.99/mo'}</span></Link>
+            <Link href="/membership" className="my-5 flex items-center justify-between text-[13px]"><span className="flex items-center gap-2"><Crown className="h-4 w-4" strokeWidth={1.4} /> {isMember ? 'DVYZE Plus member' : 'DVYZE Plus'}</span><span className="text-ink/45">{isMember ? 'Manage' : '£4.99/mo'}</span></Link>
           </div>
         </div>
       )}

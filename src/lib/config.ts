@@ -5,8 +5,7 @@ export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 
 export const PLANS = {
-  founding: { label: 'Founding member', price: 3.99, interval: 'month' },
-  monthly: { label: 'Monthly', price: 5.99, interval: 'month' },
+  monthly: { label: 'Monthly', price: 4.99, interval: 'month' },
   annual: { label: 'Annual', price: 49, interval: 'year' },
 } as const;
 export type PlanKey = keyof typeof PLANS;
@@ -15,8 +14,7 @@ export type PlanKey = keyof typeof PLANS;
 export const LAUNCH_AT = Date.parse(process.env.NEXT_PUBLIC_LAUNCH_AT ?? '2027-01-01T12:00:00Z');
 export const isLaunched = () => Date.now() >= LAUNCH_AT;
 
-// The first 500 members lock in the founding price for life.
-export const FOUNDING_LIMIT = 500;
+// Promo prices (e.g. a founding-member code) are Stripe promotion codes, entered at checkout. They're not shown on the site.
 // Every new account gets DVYZE Plus free for 7 days, no card needed.
 export const TRIAL_DAYS = 7;
 // Without Plus: one breakdown a week (people without an account get one to try).
