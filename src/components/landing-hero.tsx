@@ -301,8 +301,7 @@ export function LandingHero() {
         <p className="hero-enter hero-up text-[13px] font-semibold uppercase tracking-[0.26em] text-ink/85 sm:text-[15px]" style={{ animationDelay: '120ms' }}>Find a fit · Plan a fit · Style a fit</p>
         <h1 className="hero-enter hero-up mx-auto mt-6 max-w-[720px] text-[clamp(2.3rem,3.15vw,2.95rem)] font-bold leading-[1.06] tracking-[-0.04em]" style={{ animationDelay: '220ms' }}>
           <span className="block sm:whitespace-nowrap">Your personal fashion dashboard.</span>
-          <span className="block text-[#4D4E54]">Find, plan and style every fit.</span>
-          <span className="block text-[#4D4E54]">Trends and shopping, figured out.</span>
+          <span className="block text-[#4D4E54]">Style, trends and shopping, figured out.</span>
         </h1>
         <p className="hero-enter hero-up mx-auto mt-7 max-w-[640px] text-[17px] leading-[1.55] text-ink/80 sm:text-[19px]" style={{ animationDelay: '340ms' }}>
           Drop any fit to find every piece, plan what you’re wearing for what’s coming up and style what you already own. Plus what’s trending and what’s actually worth buying.
