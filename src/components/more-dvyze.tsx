@@ -1,3 +1,5 @@
+'use client';
+import { PlusOffer, useShowPlus } from '@/components/plus-offer';
 import { Flame, LifeBuoy, ScanFace, Shirt, Wallet } from 'lucide-react';
 import { WaitlistForm } from '@/components/waitlist-form';
 import { SkipQueue } from '@/components/club-prompt';
@@ -12,9 +14,10 @@ const FEATURES = [
 
 /** The other half of the breakdown pages: what else DVYZE does, and the way in. */
 export function MoreDvyze({ source }: { source?: string }) {
+  const showPlus = useShowPlus();
   return (
     <aside id="join" className="scroll-mt-24 rounded-[26px] border border-white/90 bg-white/55 p-6 shadow-[0_40px_80px_-50px_rgba(20,22,30,0.55)] backdrop-blur-xl sm:p-8">
-      <p className="text-[12.5px] font-semibold uppercase tracking-[0.2em] text-ink/50">Coming soon</p>
+      <p className="text-[12.5px] font-semibold uppercase tracking-[0.2em] text-ink/50">{showPlus ? 'Your fashion dashboard' : 'Coming soon'}</p>
       <h2 className="mt-2 text-[28px] font-bold leading-[1.05] tracking-[-0.04em] sm:text-[32px]">Breakdowns are just the start.</h2>
       <p className="mt-2 text-[14.5px] leading-relaxed text-ink/60">DVYZE is your personal fashion dashboard. Give it your wardrobe and it handles the rest.</p>
       <ul className="mt-6 space-y-4">
@@ -26,10 +29,12 @@ export function MoreDvyze({ source }: { source?: string }) {
         ))}
       </ul>
       <div className="mt-7 border-t border-ink/[0.07] pt-6">
-        <p className="mb-3 text-[15px] font-bold tracking-[-0.015em]">Get in before everyone else.</p>
-        <WaitlistForm source={source} />
+        {showPlus ? <PlusOffer variant="inline" /> : <>
+          <p className="mb-3 text-[15px] font-bold tracking-[-0.015em]">Get in before everyone else.</p>
+          <WaitlistForm source={source} />
+        </>}
       </div>
-      <div className="mt-5"><SkipQueue /></div>
+      {!showPlus && <div className="mt-5"><SkipQueue /></div>}
     </aside>
   );
 }

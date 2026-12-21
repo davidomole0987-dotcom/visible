@@ -6,10 +6,12 @@ import { BreakdownFooter, BreakdownHeader } from '@/components/breakdown-chrome'
 import { BreakdownWidget } from '@/app/breakdown/tool';
 import { MoreDvyze } from '@/components/more-dvyze';
 import { AskTheClub } from '@/components/club-prompt';
+import { PlusOffer, useShowPlus } from '@/components/plus-offer';
 import type { Breakdown } from '@/lib/breakdown/types';
 
 export function BreakdownPage({ initial, admin }: { initial: Breakdown; admin: boolean }) {
   const [b, setB] = useState(initial);
+  const showPlus = useShowPlus();
   const [saving, setSaving] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
   async function save(patch: Partial<Breakdown>) {
@@ -49,6 +51,7 @@ export function BreakdownPage({ initial, admin }: { initial: Breakdown; admin: b
           <BreakdownView items={b.items} media={{ kind: 'tiktok', videoId: b.video_id }} admin={admin} onChange={(items) => setB({ ...b, items })} upsell />
         ) : null}
 
+        {showPlus && <div className="mx-auto mt-12 max-w-[560px]"><PlusOffer /></div>}
         <AskTheClub />
 
         {b.author_url && <p className="mt-8 text-center text-[13px] text-ink/50">Post by <a href={b.author_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline underline-offset-4">{b.author}</a> on TikTok. Not affiliated with DVYZE.</p>}

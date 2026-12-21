@@ -1,5 +1,13 @@
+'use client';
 import Link from 'next/link';
 import { Wordmark } from '@/components/shell';
+import { usePlusLinks, useShowPlus } from '@/components/plus-offer';
+
+function HeaderCTA() {
+  const show = useShowPlus();
+  const { plus } = usePlusLinks();
+  return <Link href={show ? plus : '/'} className="rounded-[12px] bg-ink px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-ink/85">{show ? 'Get DVYZE Plus' : 'Join the waitlist'}</Link>;
+}
 
 /** Header and footer shared by the public "Where's that from?" pages. */
 export function BreakdownHeader() {
@@ -8,7 +16,7 @@ export function BreakdownHeader() {
       <Link href="/" aria-label="DVYZE home"><Wordmark sub className="text-[24px] sm:text-[28px]" /></Link>
       <nav className="flex items-center gap-2">
         <Link href="/wheres-that-from" className="hidden rounded-[12px] px-3.5 py-2.5 text-[14px] font-medium text-ink/70 hover:text-ink sm:block">Where’s that from?</Link>
-        <Link href="/" className="rounded-[12px] bg-ink px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-ink/85">Join the waitlist</Link>
+        <HeaderCTA />
       </nav>
     </header>
   );

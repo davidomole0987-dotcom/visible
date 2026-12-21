@@ -154,7 +154,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, [adapter, toast]);
 
   const sub = data.subscriptions[0];
-  const liveMember = !!sub && (sub.status === 'active' || sub.status === 'trialing');
+  const liveMember = !!sub && (sub.status === 'active' || sub.status === 'past_due' || (sub.status === 'trialing' && (!sub.current_period_end || Date.parse(sub.current_period_end) > Date.now())));
   const isMember = adapter?.mode === 'demo' ? demoMember : liveMember;
 
   const value = useMemo<Ctx>(() => ({

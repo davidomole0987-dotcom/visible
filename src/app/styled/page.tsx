@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowUp, Bookmark, CalendarPlus, ShoppingBag, Sparkles, RotateCcw, Users } from 'lucide-react';
 import { DISCORD_URL } from '@/components/landing-hero';
+import { PlusOffer } from '@/components/plus-offer';
 import { useData, useItemImages, useStyle } from '@/lib/data/store';
 import { useSpend, useStylistAllowance, useWeather } from '@/lib/hooks';
 import { localStylist, type StylistReply } from '@/lib/engine/stylist';
@@ -41,7 +42,7 @@ function Styled() {
   const send = async (text: string) => {
     const t = text.trim();
     if (!t || busy) return;
-    if (allowance.left <= 0) { toast('You’ve used today’s free styling sessions', 'error'); return; }
+    if (allowance.left <= 0) { toast('Fashion AI is part of DVYZE Plus', 'error'); return; }
     const next: Msg[] = [...msgs, { role: 'user', content: t }];
     setMsgs(next); setInput(''); setBusy(true); allowance.consume();
     const ctx = { wardrobe: data.wardrobe_items, style, weather: weather ? { temp: weather.temp, summary: weather.summary } : null, budgetRemaining: remaining };
@@ -158,11 +159,18 @@ function Styled() {
 
       <div className={cx('sticky bottom-[68px] z-20 -mx-3 mt-8 rounded-[24px] bg-[#e7e8ec]/80 p-3 pb-2 backdrop-blur-xl lg:bottom-6')}>
         {!msgs.length && <div className="scroller mb-3 !gap-2">{PROMPTS.map((p) => <button key={p} onClick={() => send(p)} className="h-9 whitespace-nowrap rounded-full bg-white/70 px-3.5 text-[13px] text-ink/70 shadow-[0_0_0_0.5px_rgba(20,20,30,0.08)] hover:bg-white hover:text-ink">{p}</button>)}</div>}
+        {!allowance.isMember && allowance.left <= 0 ? (
+          <div className="rounded-[20px] border border-white/90 bg-white/85 p-5 backdrop-blur-xl">
+            <p className="mb-4 text-center text-[14.5px] font-semibold">Fashion AI is part of DVYZE Plus. It knows your wardrobe, plans your fits and checks in before the day.</p>
+            <PlusOffer variant="inline" need="plus" />
+          </div>
+        ) : (
         <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-end gap-2 rounded-[20px] border border-white/90 bg-white/85 p-2 shadow-[0_20px_40px_-30px_rgba(20,22,30,0.5)] backdrop-blur-xl">
-          <textarea rows={1} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }} placeholder="Ask your stylist anything" className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[16px] outline-none placeholder:text-ink/35" aria-label="Message your stylist" />
-          <Button type="submit" className="!h-10 !w-10 !px-0" disabled={!input.trim() || busy} aria-label="Send"><ArrowUp className="h-5 w-5" /></Button>
-        </form>
-        <p className="mt-2 text-center text-[11px] text-ink/40">{allowance.isMember ? 'DVYZE Intelligence: unlimited styling' : <>{allowance.left} of {FREE_STYLIST_MESSAGES_PER_DAY} free messages left today · <Link href="/membership" className="link-underline">Unlimited with Intelligence</Link></>}</p>
+            <textarea rows={1} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }} placeholder="Ask your stylist anything" className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[16px] outline-none placeholder:text-ink/35" aria-label="Message your stylist" />
+            <Button type="submit" className="!h-10 !w-10 !px-0" disabled={!input.trim() || busy} aria-label="Send"><ArrowUp className="h-5 w-5" /></Button>
+          </form>
+        )}
+        <p className="mt-2 text-center text-[11px] text-ink/40">{allowance.isMember ? 'DVYZE Plus: unlimited styling' : allowance.left > 0 ? <>{allowance.left} of {FREE_STYLIST_MESSAGES_PER_DAY} free messages left today · <Link href="/membership" className="link-underline">Unlimited with Plus</Link></> : null}</p>
       </div>
     </div>
   );

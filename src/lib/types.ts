@@ -146,7 +146,7 @@ export interface GroomingItem extends Base {
 }
 
 export interface Subscription extends Base {
-  plan: 'monthly' | 'annual' | null;
+  plan: 'founding' | 'monthly' | 'annual' | 'trial' | null;
   status: 'active' | 'trialing' | 'past_due' | 'canceled' | 'inactive';
   current_period_end: string | null;
   cancel_at_period_end: boolean;

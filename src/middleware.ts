@@ -1,16 +1,18 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { CLUB_COOKIE, clubToken } from '@/lib/club/token';
+import { isLaunched } from '@/lib/config';
 
 // Waitlist cover. While WAITLIST_MODE is anything but "0", visitors only see the
 // cover at "/". Everything else redirects there, and app APIs are closed.
 // PREVIEW_KEY lets you in: visit /?preview=<key> once and a cookie keeps you in.
-const OPEN_APIS = ['/api/waitlist', '/api/cron/', '/api/stripe/webhook', '/api/breakdown', '/api/club', '/api/img'];
+const OPEN_APIS = ['/api/waitlist', '/api/cron/', '/api/stripe/webhook', '/api/breakdown', '/api/club', '/api/img', '/api/founding', '/api/stats'];
 // Public pages that stay open while the rest of DVYZE is behind the waitlist.
-const OPEN_PAGES = ['/waitlist', '/privacy', '/unsubscribe', '/wheres-that-from', '/fit', '/club', '/login'];
+const OPEN_PAGES = ['/waitlist', '/privacy', '/terms', '/unsubscribe', '/wheres-that-from', '/fit', '/club', '/login'];
 
 async function cover(req: NextRequest): Promise<NextResponse | null> {
-  if (process.env.WAITLIST_MODE === '0') return null;
+  // The cover comes down by itself at launch (noon, 1 January).
+  if (process.env.WAITLIST_MODE === '0' || isLaunched()) return null;
   const key = process.env.PREVIEW_KEY;
   const path = req.nextUrl.pathname;
   if (key && req.nextUrl.searchParams.get('preview') === key) {

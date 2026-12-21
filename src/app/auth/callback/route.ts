@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSupabase } from '@/lib/supabase/server';
 import type { EmailOtpType } from '@supabase/supabase-js';
+import { ensureTrial } from '@/lib/membership';
 
 // Where sign-in and confirmation emails land. Swaps the code for a session, then into the app.
 export async function GET(req: Request) {
@@ -15,7 +16,12 @@ export async function GET(req: Request) {
     const { error } = code ? await sb.auth.exchangeCodeForSession(code)
       : tokenHash && type ? await sb.auth.verifyOtp({ token_hash: tokenHash, type })
       : { error: new Error('missing code') };
-    if (!error) return NextResponse.redirect(new URL(safe, u.origin));
+    if (!error) {
+      // New account: start the 7-day Plus trial straight away.
+      const { data } = await sb.auth.getUser();
+      if (data.user) await ensureTrial(data.user.id).catch(() => null);
+      return NextResponse.redirect(new URL(safe, u.origin));
+    }
   }
   return NextResponse.redirect(new URL('/login?error=link', u.origin));
 }

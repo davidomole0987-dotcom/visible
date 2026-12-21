@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ScanSearch,
   Users,
@@ -49,20 +49,27 @@ export function Wordmark({ className, sub }: { className?: string; sub?: boolean
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const { ready, mode, authRequired, toasts, isMember, data } = useData();
+  const { ready, mode, authRequired, toasts, isMember, data, reload } = useData();
   const profile = useProfile();
   const [collapsed, setCollapsed] = useState(false);
   const [more, setMore] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => { if (MORE_NAV.some((n) => isActive(path, n.href))) setMoreOpen(true); }, [path]);
-  const bare = path === '/' || path === '/waitlist' || path === '/privacy' || path === '/unsubscribe' || path === '/wheres-that-from' || path === '/fit' || path === '/club' || path.startsWith('/b/') || path.startsWith('/auth/') || path.startsWith('/login') || path.startsWith('/welcome');
+  const bare = path === '/' || path === '/waitlist' || path === '/privacy' || path === '/terms' || path === '/start' || path === '/unsubscribe' || path === '/wheres-that-from' || path === '/fit' || path === '/club' || path.startsWith('/b/') || path.startsWith('/auth/') || path.startsWith('/login') || path.startsWith('/welcome');
 
   useEffect(() => { try { setCollapsed(localStorage.getItem('form:ui:collapsed') === '1'); } catch {} }, []);
   useEffect(() => setMore(false), [path]);
   useEffect(() => {
     if (ready && authRequired && !bare) router.replace('/');
-    if (ready && mode === 'supabase' && !authRequired && data.profiles[0] && !data.profiles[0].onboarded && path !== '/style') router.replace('/style?onboarding=1');
+    if (ready && mode === 'supabase' && !authRequired && data.profiles[0] && !data.profiles[0].onboarded && path !== '/style' && path !== '/start' && path !== '/membership') router.replace('/start');
   }, [ready, authRequired, bare, router, mode, data.profiles, path]);
+  // Accounts with no plan yet (e.g. a password sign-up that skipped the email link) get their 7-day trial here.
+  const trialAsked = useRef(false);
+  useEffect(() => {
+    if (!ready || mode !== 'supabase' || authRequired || data.subscriptions.length || trialAsked.current) return;
+    trialAsked.current = true;
+    fetch('/api/trial', { method: 'POST' }).then((r) => (r.ok ? reload() : null)).catch(() => {});
+  }, [ready, mode, authRequired, data.subscriptions.length, reload]);
 
   const toggle = () => { setCollapsed((c) => { try { localStorage.setItem('form:ui:collapsed', c ? '0' : '1'); } catch {} return !c; }); };
   const unread = data.notifications.filter((n) => !n.read).length;
@@ -106,8 +113,8 @@ export function Shell({ children }: { children: ReactNode }) {
               <button onClick={toggle} aria-label="Expand sidebar" className="mt-2 rounded-[10px] p-2 text-ink/30 hover:text-ink"><PanelLeftOpen className="h-4 w-4" strokeWidth={1.5} /></button>
             ) : (
               <Link href="/membership" className="mt-3 block rounded-[16px] border border-white/85 bg-white/60 p-3.5 text-[12.5px] leading-snug transition hover:bg-white/85">
-                <span className="flex items-center gap-1.5 font-semibold"><Crown className="h-3.5 w-3.5" strokeWidth={1.7} />{isMember ? 'Intelligence member' : 'DVYZE Intelligence'}</span>
-                <span className="mt-1 block text-ink/50">{isMember ? 'Manage membership' : 'Unlimited AI, £5.99/mo'}</span>
+                <span className="flex items-center gap-1.5 font-semibold"><Crown className="h-3.5 w-3.5" strokeWidth={1.7} />{isMember ? 'Plus member' : 'DVYZE Plus'}</span>
+                <span className="mt-1 block text-ink/50">{isMember ? 'Manage membership' : 'Founding price £3.99/mo'}</span>
               </Link>
             )}
             {!collapsed && <Link href="/" className="mt-3 block px-3 text-[12px] text-ink/40 hover:text-ink">About DVYZE</Link>}
@@ -180,7 +187,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 </Link>
               ))}
             </div>
-            <Link href="/membership" className="my-5 flex items-center justify-between text-[13px]"><span className="flex items-center gap-2"><Crown className="h-4 w-4" strokeWidth={1.4} /> {isMember ? 'DVYZE Intelligence member' : 'DVYZE Intelligence'}</span><span className="text-ink/45">{isMember ? 'Manage' : '£5.99/mo'}</span></Link>
+            <Link href="/membership" className="my-5 flex items-center justify-between text-[13px]"><span className="flex items-center gap-2"><Crown className="h-4 w-4" strokeWidth={1.4} /> {isMember ? 'DVYZE Plus member' : 'DVYZE Plus'}</span><span className="text-ink/45">{isMember ? 'Manage' : '£3.99/mo'}</span></Link>
           </div>
         </div>
       )}

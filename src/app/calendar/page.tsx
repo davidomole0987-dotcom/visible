@@ -6,11 +6,13 @@ import type { CalendarEntry, Occasion, WardrobeItem } from '@/lib/types';
 import { useData, useItemImages } from '@/lib/data/store';
 import { Badge, Button, Chip, Field, Modal, PageHeader, Segmented, SmartImage, cx, daysUntil, fmtDate } from '@/components/ui';
 import { OccasionList } from '@/components/widgets';
+import { PremiumGate } from '@/components/commerce';
 
 const KINDS = ['Wedding', 'Date', 'Birthday', 'Holiday', 'Work event', 'Party', 'Formal', 'Other'];
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export default function Page() { return <Suspense><CalendarPage /></Suspense>; }
+// Planning fits for events and trips is part of DVYZE Plus (and the 7-day trial).
+export default function Page() { return <Suspense><PremiumGate feature="planning"><CalendarPage /></PremiumGate></Suspense>; }
 
 function CalendarPage() {
   const params = useSearchParams();

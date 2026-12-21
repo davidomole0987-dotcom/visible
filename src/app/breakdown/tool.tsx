@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, BadgeCheck, ImagePlus, Loader2, Link2 } from 'lucide-react';
 import { BreakdownView, type Media } from '@/components/breakdown-view';
+import { PlusOffer, useShowPlus } from '@/components/plus-offer';
 import { BreakdownFooter, BreakdownHeader } from '@/components/breakdown-chrome';
 import { MoreDvyze } from '@/components/more-dvyze';
 import { AskTheClub } from '@/components/club-prompt';
@@ -37,9 +38,10 @@ export function BreakdownWidget({ compact, onResult, inline, initial }: { compac
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
   const [error, setError] = useState('');
-  const [limit, setLimit] = useState(false);
+  const [limit, setLimit] = useState<false | 'trial' | 'plus' | 'wait'>(false);
   const [result, setResult] = useState<FinderResult | null>(null);
   const started = useRef(false);
+  const showPlus = useShowPlus();
 
   useEffect(() => {
     if (!initial || started.current) return;
@@ -61,7 +63,7 @@ export function BreakdownWidget({ compact, onResult, inline, initial }: { compac
     try {
       const r = await fetch('/api/breakdown', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { setError(j.error || 'Something went wrong. Try again.'); setLimit(Boolean(j.limit)); return null; }
+      if (!r.ok) { setError(j.error || 'Something went wrong. Try again.'); setLimit(j.limit ? (j.need ?? 'trial') : false); return null; }
       return j;
     } catch { setError('Couldn’t reach DVYZE. Check your connection.'); return null; }
     finally { setBusy(false); }
@@ -125,7 +127,7 @@ export function BreakdownWidget({ compact, onResult, inline, initial }: { compac
         {error && (
           <div role="alert" className="mt-5 rounded-[16px] bg-white/80 p-4 text-center text-[14px] text-ink/75">
             {error}
-            {limit && <Link href="/" className="mt-3 flex justify-center font-semibold text-ink underline underline-offset-4">Join the waitlist</Link>}
+            {limit && limit !== 'wait' && (showPlus ? <PlusOffer variant="inline" need={limit} className="mt-4" /> : <Link href="/" className="mt-3 flex justify-center font-semibold text-ink underline underline-offset-4">Join the waitlist</Link>)}
           </div>
         )}
       </div>
@@ -143,6 +145,7 @@ export function BreakdownWidget({ compact, onResult, inline, initial }: { compac
 interface Recent { id: string; author: string | null; title: string | null; verified: boolean; pieces: string[] }
 
 export function BreakdownTool() {
+  const showPlus = useShowPlus();
   const [recent, setRecent] = useState<Recent[]>([]);
   const [result, setResult] = useState<FinderResult | null>(null);
   useEffect(() => { fetch('/api/breakdown').then((r) => r.json()).then((j) => setRecent(j.items ?? [])).catch(() => {}); }, []);
@@ -154,7 +157,7 @@ export function BreakdownTool() {
       <BreakdownHeader />
       <section className="relative z-10 mx-auto grid max-w-[1240px] gap-10 px-5 pt-12 sm:px-10 sm:pt-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-14">
         <div className="lg:pt-6">
-          <span className="hero-enter hero-fade inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/60 px-3.5 py-1.5 text-[12.5px] font-semibold backdrop-blur">3 free a day</span>
+          <span className="hero-enter hero-fade inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/60 px-3.5 py-1.5 text-[12.5px] font-semibold backdrop-blur">{showPlus ? 'Try one free' : 'Free to try'}</span>
           <h1 className="hero-enter hero-up mt-5 text-[clamp(2.6rem,5.4vw,4.2rem)] font-bold leading-[0.98] tracking-[-0.05em]" style={{ animationDelay: '100ms' }}>Where’s that from?</h1>
           <p className="hero-enter hero-up mt-4 max-w-[500px] text-[16.5px] leading-relaxed text-ink/65" style={{ animationDelay: '200ms' }}>Paste a TikTok or upload a screenshot of any fit. DVYZE finds every piece, where it’s sold and cheaper versions.</p>
           <div className="hero-enter hero-scale mt-8" style={{ animationDelay: '300ms' }}><BreakdownWidget compact onResult={setResult} /></div>
@@ -180,6 +183,7 @@ export function BreakdownTool() {
         <section id="result" className="relative z-10 mx-auto mt-16 max-w-[1240px] scroll-mt-6 px-5 sm:px-10">
           <p className="mb-6 text-center text-[13px] text-ink/50">Private to you. Your picture isn’t saved.</p>
           <BreakdownView items={result.items} media={result.media} upsell />
+          {showPlus && <div className="mx-auto mt-12 max-w-[560px]"><PlusOffer /></div>}
           <AskTheClub />
         </section>
       )}

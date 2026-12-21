@@ -5,11 +5,14 @@ import { visionConfigured } from '@/lib/breakdown/vision';
 import { searchConfigured } from '@/lib/breakdown/search';
 import { isTikTok, tiktokPost } from '@/lib/breakdown/tiktok';
 import type { Breakdown } from '@/lib/breakdown/types';
+import { getViewer } from '@/lib/membership';
+import { FREE_BREAKDOWNS, FREE_BREAKDOWN_WINDOW_DAYS, isLaunched } from '@/lib/config';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
-const DAILY = Number(process.env.BREAKDOWNS_PER_DAY ?? 3);
+// Plus members get unlimited breakdowns; this daily cap only stops runaway use of the search budget.
+const PLUS_DAILY_CAP = Number(process.env.BREAKDOWNS_PLUS_DAILY_CAP ?? 40);
 
 // POST { url: "https://www.tiktok.com/..." }  -> public breakdown page (cached per post)
 // POST { image: "data:image/jpeg;base64,..." } -> private breakdown, nothing stored
@@ -32,13 +35,22 @@ export async function POST(req: Request) {
     }
   }
 
-  // Daily limit per person (the founder's preview cookie skips it).
+  // Limits: no account = 1 free try, Plus (paid or 7-day trial) = unlimited, signed in without Plus = 1 a week.
+  // The founder's preview cookie skips it.
   const admin = isAdmin(req.headers.get('cookie'));
-  const ip = ipHash((req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown');
+  const viewer = await getViewer().catch(() => ({ userId: null, member: false }));
+  const ip = ipHash(viewer.userId ? `user:${viewer.userId}` : (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown');
   if (!admin) {
-    const since = new Date(Date.now() - 864e5).toISOString();
+    const windowMs = viewer.member ? 864e5 : FREE_BREAKDOWN_WINDOW_DAYS * 864e5;
+    const allowed = viewer.member ? PLUS_DAILY_CAP : FREE_BREAKDOWNS;
+    const since = new Date(Date.now() - windowMs).toISOString();
     const used = await rest<{ ip_hash: string }[]>(`breakdown_log?ip_hash=eq.${ip}&created_at=gte.${since}&select=ip_hash`).catch(() => []);
-    if (used.length >= DAILY) return NextResponse.json({ error: `That’s your ${DAILY} free breakdowns for today. Join the waitlist to get more when DVYZE opens.`, limit: true }, { status: 429 });
+    if (used.length >= allowed) {
+      const error = viewer.member ? 'That’s a lot of breakdowns for one day. Give it a rest and go again tomorrow.'
+        : viewer.userId ? 'You’ve had your free breakdown this week. Get DVYZE Plus for unlimited breakdowns.'
+        : isLaunched() ? 'That was your free breakdown. Start 7 days of DVYZE free, or get Plus, for unlimited breakdowns.' : 'That was your free breakdown. Join the waitlist: DVYZE opens on 1 January.';
+      return NextResponse.json({ error, limit: true, need: viewer.member ? 'wait' : viewer.userId ? 'plus' : 'trial' }, { status: 429 });
+    }
   }
 
   try {

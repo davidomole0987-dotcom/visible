@@ -4,6 +4,7 @@ import { ArrowUpRight, BadgeCheck, Bell, Lock, ScanFace, Shirt } from 'lucide-re
 import type { BreakdownItem, Match } from '@/lib/breakdown/types';
 import { cx } from '@/components/ui';
 import { InAppActions } from '@/components/breakdown-actions';
+import { affiliate } from '@/lib/affiliate';
 
 export type Media =
   | { kind: 'tiktok'; videoId: string }
@@ -20,7 +21,7 @@ const money = (m: Match) => {
 
 function MatchRow({ m, label }: { m: Match; label?: string }) {
   return (
-    <a href={m.link} target="_blank" rel="nofollow sponsored noopener noreferrer" className="group flex items-center gap-3 rounded-[14px] p-2 transition hover:bg-white">
+    <a href={affiliate(m.link)} target="_blank" rel="nofollow sponsored noopener noreferrer" className="group flex items-center gap-3 rounded-[14px] p-2 transition hover:bg-white">
       <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[10px] bg-white shadow-[0_0_0_0.5px_rgba(20,20,30,0.08)]">
         {m.thumbnail && /* eslint-disable-next-line @next/next/no-img-element */ <img src={m.thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />}
       </span>
@@ -57,7 +58,7 @@ function ItemCard({ item, admin, onChange, refCb, active, onHover, upsell, inApp
       </div>
 
       {v?.url && (
-        <a href={v.url} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-4 flex items-center gap-3 rounded-[14px] bg-ink p-3 text-white">
+        <a href={affiliate(v.url)} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-4 flex items-center gap-3 rounded-[14px] bg-ink p-3 text-white">
           <BadgeCheck className="h-5 w-5 shrink-0" strokeWidth={1.8} />
           <span className="min-w-0 flex-1"><span className="block text-[11px] font-semibold text-white/60">Verified exact piece</span><span className="block truncate text-[14px] font-semibold">{v.store}</span></span>
           {v.price && <span className="text-[14px] font-bold">{v.price}</span>}

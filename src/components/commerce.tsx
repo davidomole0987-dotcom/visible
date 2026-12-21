@@ -121,11 +121,11 @@ export function PremiumGate({ feature, children, compact }: { feature: PremiumFe
     <div className={cx('glass', compact ? 'p-6' : 'p-8')}>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-md">
-          <p className="label flex items-center gap-2"><Lock className="h-3 w-3" strokeWidth={1.5} /> DVYZE Intelligence</p>
+          <p className="label flex items-center gap-2"><Lock className="h-3 w-3" strokeWidth={1.5} /> DVYZE Plus</p>
           <p className="h-serif mt-3 text-[26px] leading-tight">{PREMIUM_FEATURES[feature]}</p>
-          <p className="mt-2 text-[13.5px] text-ink/55">£5.99 a month or £59.99 a year. Your wardrobe, budget, calendar and feed stay free.</p>
+          <p className="mt-2 text-[13.5px] text-ink/55">Founding price £3.99 a month for life. Your wardrobe and saved pieces stay free.</p>
         </div>
-        <Link href="/membership" className="shrink-0"><Button variant="secondary" size="sm"><Crown className="h-3.5 w-3.5" strokeWidth={1.5} /> See membership</Button></Link>
+        <Link href="/membership" className="shrink-0"><Button variant="secondary" size="sm"><Crown className="h-3.5 w-3.5" strokeWidth={1.5} /> Get DVYZE Plus</Button></Link>
       </div>
     </div>
   );
