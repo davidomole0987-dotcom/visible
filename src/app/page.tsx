@@ -1,7 +1,6 @@
 'use client';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Check, Sparkles, Shirt, Flame, Compass, Wallet, CalendarDays } from 'lucide-react';
-import { img } from '@/lib/images';
 import { SmartImage, cx } from '@/components/ui';
 import { Wordmark } from '@/components/shell';
 import { Parallax, Reveal } from '@/components/motion';
@@ -14,7 +13,8 @@ import { LandingPillars } from '@/components/landing-pillars';
 
 
 
-const STRIP = [img.blackCoatPavement, img.tieStreet, img.greenGarden, img.storefrontWalk, img.coatShoulder, img.hallway, img.crosswalk, img.bwSuit];
+// Curated fits for the moving strip (public/brand/strip).
+const STRIP = ['camo-street', 'knit-suede', 'snow-coat', 'stripe-polo', 'leather-bomber', 'fur-collar', 'suede-gloves', 'trench-gloves'].map((n) => `/brand/strip/${n}.jpg`);
 
 export default function Welcome() {
   return (
@@ -24,7 +24,7 @@ export default function Welcome() {
       {/* Editorial strip */}
       <section className="mt-24 overflow-hidden" aria-label="Editorial imagery">
         <div className="flex w-max animate-marquee gap-4 [animation-duration:120s]">
-          {[...STRIP, ...STRIP].map((src, i) => <SmartImage key={i} src={src} alt="" className={cx('w-[220px] shrink-0 sm:w-[280px]', i % 3 === 1 ? 'aspect-[3/4] mt-10' : 'aspect-[4/5]')} />)}
+          {[...STRIP, ...STRIP].map((src, i) => <SmartImage key={i} src={src} alt="" className={cx('w-[220px] shrink-0 overflow-hidden rounded-[18px] shadow-[0_30px_60px_-35px_rgba(20,22,30,0.6)] sm:w-[280px] [&_img]:object-[50%_22%]', i % 3 === 1 ? 'aspect-[3/4] mt-10' : 'aspect-[4/5]')} />)}
         </div>
       </section>
 
