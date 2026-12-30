@@ -45,7 +45,7 @@ export async function middleware(req: NextRequest) {
   const q = req.nextUrl.searchParams;
   if (!req.nextUrl.pathname.startsWith('/auth/') && (q.get('code') || (q.get('token_hash') && q.get('type')))) {
     const to = req.nextUrl.clone();
-    to.pathname = '/auth/callback';
+    to.pathname = q.get('code') ? '/auth/callback' : '/auth/confirm';
     if (!q.get('next')) to.searchParams.set('next', '/start');
     return NextResponse.redirect(to);
   }
