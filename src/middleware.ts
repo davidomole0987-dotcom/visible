@@ -40,6 +40,15 @@ async function cover(req: NextRequest): Promise<NextResponse | null> {
 
 // Keeps the Supabase session cookie fresh. No-op in demo mode.
 export async function middleware(req: NextRequest) {
+  // A sign-in or confirmation link that landed anywhere but /auth/callback (Supabase falls back to the
+  // Site URL when the redirect isn't on its allow-list): finish signing in instead of showing the waitlist.
+  const q = req.nextUrl.searchParams;
+  if (!req.nextUrl.pathname.startsWith('/auth/') && (q.get('code') || (q.get('token_hash') && q.get('type')))) {
+    const to = req.nextUrl.clone();
+    to.pathname = '/auth/callback';
+    if (!q.get('next')) to.searchParams.set('next', '/start');
+    return NextResponse.redirect(to);
+  }
   const gate = await cover(req);
   if (gate) return gate;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

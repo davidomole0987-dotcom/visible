@@ -1,5 +1,6 @@
 'use client';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { getSupabase } from '@/lib/supabase/client';
 import { ArrowRight, Check, Loader2 } from 'lucide-react';
 import { DashboardWindow, DISCORD_URL } from '@/components/landing-hero';
 import { Wordmark } from '@/components/shell';
@@ -9,6 +10,15 @@ const LANES = ['Streetwear', 'Smart casual', 'High fashion', 'Bit of everything'
 const POINTS = ['Shows what your wardrobe is missing', 'Builds outfits from what you own', 'Tracks what’s actually trending', 'Tells you what’s worth buying'];
 
 export function WaitlistCover() {
+  // A sign-in link that arrives here with the session in the URL hash: sign in and go to setup.
+  useEffect(() => {
+    if (!/access_token=|refresh_token=/.test(window.location.hash)) return;
+    const sb = getSupabase();
+    if (!sb) return;
+    const h = new URLSearchParams(window.location.hash.slice(1));
+    const access_token = h.get('access_token'), refresh_token = h.get('refresh_token');
+    if (access_token && refresh_token) void sb.auth.setSession({ access_token, refresh_token }).then(({ error }) => { if (!error) window.location.replace('/start'); });
+  }, []);
   const [email, setEmail] = useState('');
   const [lane, setLane] = useState<string | null>(null);
   const [company, setCompany] = useState('');
