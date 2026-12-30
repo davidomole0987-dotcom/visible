@@ -22,6 +22,10 @@ export async function GET(req: Request) {
       if (data.user) await ensureTrial(data.user.id).catch(() => null);
       return NextResponse.redirect(new URL(safe, u.origin));
     }
+    console.error('auth callback failed:', error?.message);
+    // Already signed in (e.g. the link was opened twice): carry on instead of showing an error.
+    const { data } = await sb.auth.getUser();
+    if (data.user) { await ensureTrial(data.user.id).catch(() => null); return NextResponse.redirect(new URL(safe, u.origin)); }
   }
-  return NextResponse.redirect(new URL('/login?error=link', u.origin));
+  return NextResponse.redirect(new URL(`/login?error=link&next=${encodeURIComponent(safe)}`, u.origin));
 }

@@ -71,7 +71,7 @@ export default function LoginPage() {
             {mode === 'signup' && <Field label="First name"><input className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" /></Field>}
             <Field label="Email"><input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></Field>
             {mode !== 'magic' && <Field label="Password"><input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} required /></Field>}
-            {linkError && !msg && <p className="rounded-xl bg-[#EFD7D2] px-4 py-3 text-sm text-[#8A3B34]">That link has expired or was already used. Send a new one.</p>}
+            {linkError && !msg && <p className="rounded-xl bg-white/80 px-4 py-3 text-sm text-ink/75">That link’s already been used. If you’ve just confirmed your email, you’re all set: sign in below to carry on.</p>}
             {msg && <p className={cx('rounded-xl px-4 py-3 text-sm', msg.tone === 'err' ? 'bg-[#EFD7D2] text-[#8A3B34]' : 'bg-[#DCE3CF] text-[#3F5A2B]')}>{msg.text}</p>}
             <Button type="submit" size="lg" className="w-full" loading={busy}>{mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Send link'}</Button>
             {!canJoin && <p className="text-[13px] text-ink/60">New here? DVYZE is invite-only for now. <Link href="/club" className="font-semibold text-ink underline underline-offset-4">Got a Vision Club code?</Link> Otherwise <Link href="/" className="font-semibold text-ink underline underline-offset-4">join the waitlist</Link>.</p>}
