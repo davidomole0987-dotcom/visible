@@ -10,7 +10,8 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as { plan?: PlanKey };
   const plan: PlanKey | undefined = body.plan && body.plan in PRICE_IDS ? body.plan : undefined;
   const price = plan ? PRICE_IDS[plan] : undefined;
-  if (!stripe || !price) return NextResponse.json({ error: 'Payments aren’t configured yet (STRIPE_SECRET_KEY / STRIPE_PRICE_*).' }, { status: 501 });
+  // Payments not switched on yet: a friendly note (new accounts already have 7 days of Plus free).
+  if (!stripe || !price) return NextResponse.json({ error: 'Payments open very soon. Your 7 days of DVYZE Plus are free in the meantime, so everything’s unlocked.' }, { status: 503 });
   const sb = await getServerSupabase();
   const { data } = (await sb?.auth.getUser()) ?? { data: { user: null } };
   const user = data.user;
