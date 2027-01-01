@@ -68,7 +68,9 @@ export async function POST(req: Request) {
     if (!m) return NextResponse.json({ error: 'Upload a JPG, PNG or WebP screenshot.' }, { status: 400 });
     const bytes = Buffer.from(m[2], 'base64');
     if (bytes.length > 6 * 1024 * 1024) return NextResponse.json({ error: 'That picture is too big. Try a screenshot.' }, { status: 413 });
-    const stash = await stashUpload(bytes, m[1]);
+    // The picture is held privately for a few minutes so the shop search can see it. If that fails,
+    // still name every piece (without shops) rather than failing the whole breakdown.
+    const stash = await stashUpload(bytes, m[1]).catch((e) => { console.error('[breakdown] storage', e); return { path: '', url: '' }; });
     try {
       const items = await breakDown({ data: m[2], type: m[1] }, stash.url, body.caption ?? null);
       await rest('breakdown_log', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ ip_hash: ip }) }).catch(() => null);
@@ -79,7 +81,9 @@ export async function POST(req: Request) {
     }
   } catch (e) {
     console.error('[breakdown]', e);
-    return NextResponse.json({ error: 'Something went wrong reading that fit. Try again.' }, { status: 502 });
+    // The founder (preview cookie) sees what actually broke.
+    const detail = admin ? ` (founder view: ${e instanceof Error ? e.message : String(e)})`.slice(0, 300) : '';
+    return NextResponse.json({ error: `Something went wrong reading that fit. Try again.${detail}` }, { status: 502 });
   }
 }
 

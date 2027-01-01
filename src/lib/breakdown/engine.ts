@@ -8,7 +8,7 @@ import type { BreakdownItem } from './types';
 export async function breakDown(image: { data: string; type: string }, imageUrl: string, caption: string | null): Promise<BreakdownItem[]> {
   const pieces = await readFit(image, caption);
   return Promise.all(pieces.map(async (p, i): Promise<BreakdownItem> => {
-    const found = await findPiece(imageUrl, p.query).catch(() => []);
+    const found = imageUrl ? await findPiece(imageUrl, p.query).catch((e) => { console.error('[breakdown] search', e); return []; }) : [];
     return { ...p, n: i + 1, ...splitMatches(found), verified: null };
   }));
 }
