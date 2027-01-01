@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getStripe, PRICE_IDS } from '@/lib/stripe';
 import { getServerSupabase, getAdminSupabase } from '@/lib/supabase/server';
-import { SITE_URL, type PlanKey } from '@/lib/config';
+import type { PlanKey } from '@/lib/config';
+import { originOf } from '@/lib/stripe-sync';
 
 export const runtime = 'nodejs';
 
@@ -30,8 +31,8 @@ export async function POST(req: Request) {
     client_reference_id: user.id,
     subscription_data: { metadata: { user_id: user.id, plan: plan! } },
     allow_promotion_codes: true,
-    success_url: `${SITE_URL}/membership?status=success`,
-    cancel_url: `${SITE_URL}/membership?status=cancelled`,
+    success_url: `${originOf(req)}/membership?status=success&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${originOf(req)}/membership?status=cancelled`,
   });
   return NextResponse.json({ url: session.url });
 }

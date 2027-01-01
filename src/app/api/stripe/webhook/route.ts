@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type Stripe from 'stripe';
 import { getStripe } from '@/lib/stripe';
 import { getAdminSupabase } from '@/lib/supabase/server';
+import { saveSubscription } from '@/lib/stripe-sync';
 
 export const runtime = 'nodejs';
 
@@ -20,20 +21,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'bad_signature' }, { status: 400 });
   }
 
-  const save = async (s: Stripe.Subscription) => {
-    const user_id = s.metadata.user_id;
-    if (!user_id) return;
-    const item = s.items.data[0];
-    await admin.from('subscriptions').upsert({
-      user_id,
-      stripe_customer_id: typeof s.customer === 'string' ? s.customer : s.customer.id,
-      stripe_subscription_id: s.id,
-      plan: s.metadata.plan ?? (item?.price.recurring?.interval === 'year' ? 'annual' : 'monthly'),
-      status: s.status === 'active' || s.status === 'trialing' || s.status === 'past_due' || s.status === 'canceled' ? s.status : 'inactive',
-      current_period_end: item?.current_period_end ? new Date(item.current_period_end * 1000).toISOString() : null,
-      cancel_at_period_end: s.cancel_at_period_end,
-    }, { onConflict: 'user_id' });
-  };
+  const save = (s: Stripe.Subscription) => saveSubscription(admin, s);
 
   switch (event.type) {
     case 'checkout.session.completed': {

@@ -13,12 +13,30 @@ export default function Page() { return <Suspense><Membership /></Suspense>; }
 
 function Membership() {
   const params = useSearchParams();
-  const { isMember, mode, data, setDemoMembership, toast } = useData();
+  const { isMember, mode, data, setDemoMembership, toast, reload } = useData();
   const asked = params.get('plan') as PlanKey | null;
   const [plan, setPlan] = useState<PlanKey>(asked && asked in PLANS ? asked : 'monthly');
   const [busy, setBusy] = useState(false);
   const sub = data.subscriptions[0];
   const status = params.get('status');
+  // Back from checkout: switch Plus on straight away (don't wait for Stripe's webhook).
+  const confirmed = useRef(false);
+  const [restoring, setRestoring] = useState(false);
+  useEffect(() => {
+    const sid = params.get('session_id');
+    if (confirmed.current || status !== 'success' || !sid || mode !== 'supabase') return;
+    confirmed.current = true;
+    fetch('/api/stripe/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session_id: sid }) })
+      .then(() => reload()).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, mode]);
+  const restore = async () => {
+    setRestoring(true);
+    const r = await fetch('/api/stripe/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) { await reload(); toast('Welcome back to DVYZE Plus'); } else toast(j.error ?? 'Couldn’t find a membership', 'error');
+    setRestoring(false);
+  };
   const paid = !!sub && sub.plan !== 'trial' && (sub.status === 'active' || sub.status === 'past_due');
   const trialLeft = sub?.plan === 'trial' && sub.current_period_end ? Math.ceil((Date.parse(sub.current_period_end) - Date.now()) / 864e5) : null;
 
@@ -48,7 +66,7 @@ function Membership() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      {status === 'success' && <p className="mb-8 border-l-2 border-[#435636] py-1 pl-4 text-[13.5px] text-[#435636]">Payment received. Your membership activates as soon as Stripe confirms it, usually a few seconds.</p>}
+      {status === 'success' && <p className="mb-8 border-l-2 border-[#435636] py-1 pl-4 text-[13.5px] text-[#435636]">{paid ? 'You’re in. Welcome to DVYZE Plus.' : 'Payment received. Switching on your membership…'}</p>}
       {status === 'cancelled' && <p className="mb-8 border-l-2 border-ink/30 py-1 pl-4 text-[13.5px] text-ink/70">Checkout cancelled. Nothing was charged.</p>}
 
       <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
@@ -78,6 +96,7 @@ function Membership() {
               <p className="mt-4 text-[13px] text-ink/55">Got a promo code? Add it at checkout.</p>
               <Button size="lg" className="mt-6 w-full" onClick={() => checkout()} loading={busy}>{mode === 'demo' ? 'Try membership (demo, no charge)' : 'Get DVYZE Plus'}</Button>
               <p className="mt-3 text-[12px] text-ink/45">Payments by Stripe. Cancel any time in one tap from this page and you keep Plus until the end of the period.</p>
+              {mode === 'supabase' && <button onClick={restore} disabled={restoring} className="mt-2 text-[12.5px] font-semibold text-ink/60 underline underline-offset-4 hover:text-ink">{restoring ? 'Checking…' : 'Already paid? Restore my membership'}</button>}
             </>
           )}
         </div>
