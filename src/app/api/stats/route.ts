@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAdminSupabase } from '@/lib/supabase/server';
 import { isAdmin } from '@/lib/breakdown/engine';
+import { serpSearchesLeft } from '@/lib/alerts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,5 +27,6 @@ export async function GET(req: Request) {
     count(db.from('waitlist').select('email', { count: 'exact', head: true })),
     count(db.from('breakdown_log').select('ip_hash', { count: 'exact', head: true }).gte('created_at', day)),
   ]);
-  return NextResponse.json({ accounts, new_accounts_24h: newToday, trials_running: trials, paying_members: paid, waitlist, breakdowns_24h: breakdowns24h, at: now });
+  const searchesLeft = await serpSearchesLeft().catch(() => null);
+  return NextResponse.json({ image_searches_left: searchesLeft, accounts, new_accounts_24h: newToday, trials_running: trials, paying_members: paid, waitlist, breakdowns_24h: breakdowns24h, at: now });
 }

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { startDailyRuns, apifyConfigured } from '@/lib/signals/apify';
 import { isAdmin } from '@/lib/breakdown/engine';
 import { sendTrialRecaps } from '@/lib/trial/recap';
+import { checkSearchBudget } from '@/lib/alerts';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -15,9 +16,10 @@ export async function GET(req: Request) {
   if (!cron && !isAdmin(req.headers.get('cookie'))) return NextResponse.json({ error: 'unauthorised' }, { status: 401 });
   // The same daily job sends "your free week ends tomorrow" recaps.
   const recaps = await sendTrialRecaps().catch((e) => ({ error: e instanceof Error ? e.message : 'failed' }));
+  const searchesLeft = await checkSearchBudget().catch(() => null);
   if (!apifyConfigured()) return NextResponse.json({ recaps, error: 'APIFY_TOKEN not set (add it in Vercel, then redeploy)' }, { status: 501 });
   try {
-    return NextResponse.json({ ok: true, recaps, runs: await startDailyRuns() });
+    return NextResponse.json({ ok: true, recaps, searchesLeft, runs: await startDailyRuns() });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : 'failed' }, { status: 502 });
   }

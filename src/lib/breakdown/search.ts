@@ -16,7 +16,13 @@ export async function findPiece(imageUrl: string, query: string): Promise<Match[
     hl: 'en', country: process.env.SEARCH_COUNTRY || 'gb', api_key: process.env.SERPAPI_API_KEY ?? '',
   });
   const r = await fetch(`https://serpapi.com/search?${params}`, { signal: AbortSignal.timeout(25000), cache: 'no-store' });
-  if (!r.ok) throw new Error(`search ${r.status}`);
+  if (!r.ok) {
+    // Out of searches: email Dee (once a day) so he can top up.
+    if (r.status === 429 || /run out of searches/i.test(await r.clone().text().catch(() => ''))) {
+      void import('@/lib/alerts').then((a) => a.alertFounder('serpapi-out', 'Image searches have run out', 'SerpApi has run out of searches, so new breakdowns can’t find shops.\n\nUpgrade at https://serpapi.com/manage-api-key (plans and billing), no code changes needed.'));
+    }
+    throw new Error(`search ${r.status}`);
+  }
   const j = (await r.json()) as { visual_matches?: LensMatch[] };
   const seen = new Set<string>();
   return (j.visual_matches ?? [])
