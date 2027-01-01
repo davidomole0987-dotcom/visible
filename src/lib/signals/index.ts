@@ -55,7 +55,7 @@ export async function getSignals(): Promise<Signals> {
 
   return {
     news, heat, figures: figures.map((f) => ({ ...f, image: proxied(f.image) })),
-    viral: viral.map((v) => ({ ...v, cover: proxied(v.cover) })),
+    viral: viral.map((v) => ({ ...v, cover: proxied(v.cover, v.url) })),
     status: {
       feeds: feeds.status,
       tiktok: !apify ? 'not_connected' : !socialOk ? 'error' : social.length ? 'live' : 'waiting_first_run',
